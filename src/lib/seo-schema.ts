@@ -130,7 +130,7 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
         about: { "@id": `${pageUrl}#service` },
         speakable: {
           "@type": "SpeakableSpecification",
-          cssSelector: [".aeo-quick-answer", ".city-hero-h1", ".faq-list"],
+          cssSelector: [".city-hero-h1", ".faq-list"],
         },
       },
       {
@@ -190,7 +190,7 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
         ],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: `All ${FULL_PRODUCTS_CATALOG.length} Signage Products & Services in ${city.name}, ${stateLabel}`,
+          name: `All ${FULL_PRODUCTS_CATALOG.length} Signage Products & Services in ${loc}`,
           itemListElement: FULL_PRODUCTS_CATALOG.map((p) => ({
             "@type": "Offer",
             itemOffered: {
@@ -211,14 +211,24 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
       {
         "@type": "FAQPage",
         "@id": `${pageUrl}#faq`,
-        mainEntity: city.faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: f.a,
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: `Complete ${city.name} LED & ACP Signage Guide — Quick Overview`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: city.quickAnswer,
+            },
           },
-        })),
+          ...city.faqs.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: f.a,
+            },
+          })),
+        ],
       },
       {
         "@type": "HowTo",

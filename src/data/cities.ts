@@ -541,8 +541,8 @@ export function resolveCityProfile(rawSlug: string): ResolvedCityProfile | null 
       a: `Yes! Send your ${record.name} shop name, logo, facade photo, and preferred ACP, 3D Acrylic, Golden Mirror, SS 304, or Neon finish on WhatsApp (+91 76888 17000) and our designers will prepare a custom layout mockup before production.`,
     },
     {
-      q: `Which commercial areas of ${record.name}, ${stateLabel} do you cover?`,
-      a: `We serve all retail markets, jewellery hubs, malls, hospitals, hotels, industrial areas, and highways across ${locLabel} — including ${popularMarkets.join(", ")} and nearby towns in ${stateLabel}.`,
+      q: `Which commercial areas of ${locLabel} do you cover?`,
+      a: `We serve all retail markets, jewellery hubs, malls, hospitals, hotels, industrial areas, and highways across ${locLabel} — including ${popularMarkets.join(", ")} and nearby towns in ${broaderArea}.`,
     },
   ];
 

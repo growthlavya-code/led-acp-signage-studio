@@ -185,22 +185,10 @@ export default function CityLandingView({
           </div>
         </section>
 
-        {/* WHITE SECTION: AEO QUICK ANSWER + GEO HUB FACTS */}
+        {/* WHITE SECTION: GEO HUB FACTS & TRUST METRICS */}
         <section className="section section-white" style={{ paddingBottom: 48 }}>
           <div className="container">
-            <article className="aeo-quick-answer glass-light">
-              <div className="aeo-badge-row">
-                <span className="aeo-tag">
-                  <Sparkles size={12} /> Quick Answer · {city.name} Signage Guide
-                </span>
-                <span style={{ fontSize: 12, color: "var(--ink-muted)", fontWeight: 600 }}>
-                  Updated <DynamicYear /> · Direct Factory Manufacturing
-                </span>
-              </div>
-              <p>{city.quickAnswer}</p>
-            </article>
-
-            <div className="trust-grid" style={{ marginTop: 28 }}>
+            <div className="trust-grid">
               <div className="trust-card glass-light">
                 <span className="icon-box-badge" aria-hidden="true">
                   <Truck size={20} />
@@ -545,12 +533,15 @@ export default function CityLandingView({
               <h2>LED &amp; ACP Signboard FAQs for {city.name}</h2>
             </div>
             <div className="faq-list">
-              {city.faqs.map((faq, idx) => (
-                <details
-                  key={faq.q}
-                  className="faq-item glass-light"
-                  open={idx === 0}
-                >
+              <details className="faq-item glass-light">
+                <summary>
+                  Complete {city.name} LED &amp; ACP Signage Guide — Quick
+                  Overview (Updated <DynamicYear />)
+                </summary>
+                <p>{city.quickAnswer}</p>
+              </details>
+              {city.faqs.map((faq) => (
+                <details key={faq.q} className="faq-item glass-light">
                   <summary>{faq.q}</summary>
                   <p>{faq.a}</p>
                 </details>
