@@ -18,24 +18,35 @@
         <span class="brand-emblem" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </span>
-        <span>
+        <span class="brand-text">
           Nanoh Galaxy Signage
           <span class="brand-sub">LED &amp; ACP Boards</span>
         </span>
       </a>
 
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="#materials">ACP &amp; LED Materials</a>
-        <a href="#projects">Recent Boards</a>
-        <a href="#process">How It Works</a>
-        <a href="#quote">Get Quote</a>
-        <a href="./studio.html" class="nav-studio-link">3D Live Board Studio</a>
+        <a href="#materials">Materials</a>
+        <a href="#projects">Projects</a>
+        <a href="#process">Process</a>
+        <a href="#quote">Quote</a>
+        <a href="./studio.html" class="nav-studio-link">3D Studio</a>
       </nav>
 
       <div class="nav-cta-group">
         <a href="./studio.html" class="btn btn-gold" id="nav-open-studio">Design in 3D →</a>
+        <button id="btn-mobile-menu" class="nav-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
       </div>
     </div>
+
+    <nav id="mobile-nav-drawer" class="mobile-nav-drawer" hidden aria-label="Mobile navigation">
+      <a href="#materials">ACP &amp; LED Materials</a>
+      <a href="#projects">Recent Boards</a>
+      <a href="#process">How It Works</a>
+      <a href="#quote">Get Quote</a>
+      <a href="./studio.html" class="nav-studio-link">3D Live Board Studio →</a>
+    </nav>
   </header>
 
   <main>
@@ -353,6 +364,20 @@
         toggleText.textContent = "Play Video";
         toggleBtn.setAttribute("aria-label", "Play background video");
       }
+    });
+
+    const mobileBtn = document.getElementById("btn-mobile-menu");
+    const mobileDrawer = document.getElementById("mobile-nav-drawer");
+    mobileBtn.addEventListener("click", () => {
+      const opening = mobileDrawer.hidden;
+      mobileDrawer.hidden = !opening;
+      mobileBtn.setAttribute("aria-expanded", String(opening));
+    });
+    mobileDrawer.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        mobileDrawer.hidden = true;
+        mobileBtn.setAttribute("aria-expanded", "false");
+      });
     });
   </script>
 </body>
