@@ -1,4 +1,4 @@
-# Nanoh Galaxy Signage — LED & ACP Signboard Maker Website + Live 3D Board Studio
+# Namho Galaxy Signage — LED & ACP Signboard Maker Website + Live 3D Board Studio
 
 A complete business website and interactive **3D Live LED & ACP Signboard Studio** for custom shop signboard makers.
 

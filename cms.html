@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual CMS Editor — Namho Galaxy Signage (Shopify + Elementor Mix)</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23008060'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='14' fill='%23ffffff'%3ENG%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/site.css" />
+  <link rel="stylesheet" href="./css/cms.css" />
+</head>
+<body>
+  <div class="cms-shell">
+    <!-- Shopify + Elementor Top Bar -->
+    <header class="cms-topbar">
+      <div class="cms-bar-left">
+        <a id="link-live-site" href="./index.html" class="cms-exit-link" title="View Live Website">← Live Site</a>
+        <select id="sel-page" class="cms-page-select" aria-label="Select page to edit"></select>
+        <button id="btn-new-page" class="cms-btn cms-btn-dark" title="Create a new website page">+ New Page</button>
+      </div>
+
+      <div class="cms-bar-center">
+        <div class="cms-vp-group" role="group" aria-label="Preview viewport">
+          <button class="cms-vp-btn is-active" data-vp="desktop">Desktop</button>
+          <button class="cms-vp-btn" data-vp="tablet">Tablet</button>
+          <button class="cms-vp-btn" data-vp="mobile">Mobile</button>
+        </div>
+      </div>
+
+      <div class="cms-bar-right">
+        <button id="btn-undo" class="cms-btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button id="btn-redo" class="cms-btn" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        <button id="btn-export-html" class="cms-btn" title="Export clean standalone HTML for this page">Export HTML</button>
+        <button id="btn-publish" class="cms-btn cms-btn-save" title="Save &amp; Publish changes to live site">Save &amp; Publish</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Visual CMS Workspace -->
+    <div class="cms-workspace">
+      <!-- Left Shopify Panel: Sections / Pages / Brand Settings -->
+      <aside class="cms-left" aria-label="Sections and Pages Manager">
+        <div class="cms-left-tabs" role="tablist">
+          <button class="cms-tab-btn is-active" data-left-tab="sections" role="tab" aria-selected="true">Sections</button>
+          <button class="cms-tab-btn" data-left-tab="pages" role="tab" aria-selected="false">Pages</button>
+          <button class="cms-tab-btn" data-left-tab="brand" role="tab" aria-selected="false">Site Info</button>
+        </div>
+
+        <!-- Tab 1: Sections Tree + Add Section -->
+        <div id="left-sections" class="cms-panel-scroll">
+          <ul id="cms-sec-list" class="cms-sec-list"></ul>
+          <button id="btn-toggle-add-sec" class="cms-btn cms-btn-dark" style="width:100%;">+ Add Section</button>
+          <div id="cms-catalog-box" class="cms-catalog-grid" hidden></div>
+        </div>
+
+        <!-- Tab 2: Multi-Page Manager -->
+        <div id="left-pages" class="cms-panel-scroll" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:12px;">Website Pages</strong>
+            <button id="btn-new-page-side" class="cms-link-btn">+ Add Page</button>
+          </div>
+          <div id="cms-pages-list"></div>
+          <div id="cms-page-seo-box" style="margin-top:14px;"></div>
+        </div>
+
+        <!-- Tab 3: Global Brand / Contact Settings -->
+        <div id="left-brand" class="cms-panel-scroll" hidden>
+          <div id="cms-brand-form" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div class="cms-left-footer">
+          <button id="btn-backup-json" class="cms-btn" title="Download full CMS JSON backup">Backup JSON</button>
+          <button id="btn-import-json" class="cms-btn" title="Restore CMS JSON backup">Restore</button>
+          <button id="btn-reset-cms" class="cms-btn" title="Reset to default Namho Galaxy data">Reset</button>
+          <input id="inp-import-json" type="file" accept="application/json,.json" hidden />
+        </div>
+      </aside>
+
+      <!-- Center Live Interactive Canvas -->
+      <main class="cms-stage" aria-label="Live Website Preview">
+        <div id="cms-viewport" class="cms-viewport vp-desktop">
+          <div id="cms-canvas"></div>
+        </div>
+      </main>
+
+      <!-- Right Elementor Inspector: Content | Style | Advanced -->
+      <aside class="cms-right" aria-label="Section Inspector">
+        <div class="cms-right-head">
+          <h2 id="insp-heading" class="cms-right-title">Edit Section</h2>
+          <div style="display:flex;gap:4px;">
+            <button id="btn-insp-dup" class="cms-mini-icon" title="Duplicate Section">⧉</button>
+            <button id="btn-insp-del" class="cms-mini-icon danger" title="Delete Section">✕</button>
+          </div>
+        </div>
+        <div class="cms-insp-tabs" role="tablist">
+          <button class="cms-insp-tab is-active" data-insp="content" role="tab" aria-selected="true">Content</button>
+          <button class="cms-insp-tab" data-insp="style" role="tab" aria-selected="false">Style</button>
+          <button class="cms-insp-tab" data-insp="advanced" role="tab" aria-selected="false">Advanced</button>
+        </div>
+        <div id="cms-insp-body" class="cms-insp-body"></div>
+      </aside>
+    </div>
+
+    <!-- Add New Page Modal -->
+    <div id="modal-new-page" class="cms-modal-bg" hidden role="dialog" aria-modal="true">
+      <div class="cms-modal">
+        <div class="cms-modal-head">
+          <h2>Create New Website Page</h2>
+          <button id="btn-close-newpage" class="cms-mini-icon">✕</button>
+        </div>
+        <form id="form-new-page" class="cms-modal-body">
+          <div class="cms-field">
+            <label for="np-title">Page Title</label>
+            <input id="np-title" class="cms-input" type="text" placeholder="e.g. Neon Signboards Jodhpur" required />
+          </div>
+          <div class="cms-field">
+            <label for="np-slug">URL Slug</label>
+            <input id="np-slug" class="cms-input" type="text" placeholder="e.g. neon-signboards" />
+          </div>
+          <div class="cms-field">
+            <label for="np-tpl">Starter Layout</label>
+            <select id="np-tpl" class="cms-select">
+              <option value="service">Service / Product Page (Banner + Products + CTA)</option>
+              <option value="landing">Campaign Landing Page (Video Hero + Trust + Quote)</option>
+              <option value="blank">Simple Page (Banner + CTA)</option>
+            </select>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+            <button type="button" id="btn-cancel-newpage" class="cms-btn">Cancel</button>
+            <button type="submit" class="cms-btn cms-btn-save">Create Page</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Export Page HTML Modal -->
+    <div id="modal-export" class="cms-modal-bg" hidden role="dialog" aria-modal="true">
+      <div class="cms-modal wide">
+        <div class="cms-modal-head">
+          <h2 id="exp-title">Export Page HTML</h2>
+          <div style="display:flex;gap:8px;">
+            <button id="btn-copy-html" class="cms-btn">Copy HTML</button>
+            <button id="btn-dl-html" class="cms-btn cms-btn-save">Download .html</button>
+            <button id="btn-close-export" class="cms-mini-icon">✕</button>
+          </div>
+        </div>
+        <div class="cms-modal-body">
+          <pre id="exp-code" class="cms-code"><code></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div id="cms-toast" class="cms-toast" hidden role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./js/cms-editor.js"></script>
+</body>
+</html>

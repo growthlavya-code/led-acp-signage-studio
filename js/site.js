@@ -1,5 +1,5 @@
 /**
- * Nanoh Galaxy Signage — Shared Site Interactions, Scroll Motions,
+ * Namho Galaxy Signage — Shared Site Interactions, Scroll Motions,
  * Mobile Navigation Drawer, Interactive Anatomy Diagram & Gallery Filters
  */
 
@@ -125,8 +125,8 @@ if (quoteForm) {
     }
     const waLink = document.getElementById("q-wa-direct");
     if (waLink) {
-      const msg = `Hi Nanoh Galaxy Signage! Name: ${name}, Phone: ${phone}, Board: ${type}, Details: ${notes}`;
-      waLink.href = `https://wa.me/919810000000?text=${encodeURIComponent(msg)}`;
+      const msg = `Hi Namho Galaxy Signage! Name: ${name}, Phone: ${phone}, Board: ${type}, Details: ${notes}`;
+      waLink.href = `https://wa.me/917688817000?text=${encodeURIComponent(msg)}`;
       waLink.hidden = false;
     }
   });

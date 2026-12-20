@@ -1,0 +1,729 @@
+/**
+ * Namho Galaxy Signage — Unified Site Data Store & Shopify/Elementor CMS Engine
+ * Pre-populated with authentic Namho Galaxy Signage business details (Est. 2009, Jodhpur / Pali / Mumbai).
+ */
+
+export const CMS_STORAGE_KEY = "namho_galaxy_cms_v1";
+
+let uidSeq = 1;
+export function genId(prefix = "sec") {
+  uidSeq += 1;
+  return `${prefix}_${Date.now().toString(36)}_${uidSeq.toString(36)}`;
+}
+
+export function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+export function defaultSectionStyle(surface = "white", overrides = {}) {
+  return {
+    surface, // 'white' | 'soft' | 'black'
+    align: "left",
+    paddingY: 80,
+    customBg: "",
+    accentColor: "",
+    radius: 16,
+    animation: "reveal",
+    hideMobile: false,
+    anchorId: "",
+    ...overrides
+  };
+}
+
+export const SECTION_TYPES = [
+  {
+    type: "hero-video",
+    label: "Video Hero",
+    desc: "Full-bleed looping signage video with minimal headline & 3D Studio bar",
+    defaults: () => ({
+      style: defaultSectionStyle("black", { paddingY: 110, align: "center" }),
+      data: {
+        kicker: "NAMHO GALAXY SIGNAGE · EST. 2009",
+        headline: "3D LED & ACP Signboards.",
+        subtitle: "Preview your shop name & logo live in 3D before we craft it.",
+        placeholder: "Apni dukan ka naam likhein (e.g. SHARMA JEWELLERS)",
+        ctaLabel: "Preview in 3D →",
+        secondaryLabel: "Upload Logo in Studio",
+        secondaryHref: "./studio.html",
+        videoSrc: "./assets/hero-bg.mp4",
+        posterSrc: "./assets/jewellery-board.jpg"
+      }
+    })
+  },
+  {
+    type: "page-banner",
+    label: "Page Header Banner",
+    desc: "Clean architectural header banner for inner & custom pages",
+    defaults: () => ({
+      style: defaultSectionStyle("black", { paddingY: 64 }),
+      data: {
+        eyebrow: "NAMHO GALAXY SIGNAGE",
+        headline: "Custom Signage Solutions",
+        subtitle: "Signage is more than brand identification — it is a vital business asset engineered for lasting impact."
+      }
+    })
+  },
+  {
+    type: "trust-strip",
+    label: "Trust Metrics",
+    desc: "4 icon highlight cards (Experience, Warranty, ACP Grade, Delivery)",
+    defaults: () => ({
+      style: defaultSectionStyle("white", { paddingY: 36 }),
+      data: {
+        items: [
+          { icon: "award", value: "Since 2009", label: "17+ Years Craftsmanship" },
+          { icon: "shield", value: "IP67 Rated", label: "Waterproof LED Modules" },
+          { icon: "layers", value: "4mm PVDF", label: "Exterior Weatherproof ACP" },
+          { icon: "clock", value: "3 Branches", label: "Jodhpur · Pali · Mumbai" }
+        ]
+      }
+    })
+  },
+  {
+    type: "anatomy-diagram",
+    label: "3D Anatomy Diagram",
+    desc: "Interactive 5-layer exploded LED ACP signboard engineering SVG",
+    defaults: () => ({
+      style: defaultSectionStyle("soft", { paddingY: 84 }),
+      data: {
+        eyebrow: "ENGINEERING DIAGRAM",
+        heading: "Inside a Namho Galaxy LED & ACP Board",
+        subheading: "Hover or tap any layer to inspect how we build weatherproof, long-lasting signage.",
+        layers: [
+          { id: "frame", num: "01", title: "Heavy MS Steel Tube Frame", desc: "Rust-primed structural grid anchored securely to your storefront facade." },
+          { id: "acp", num: "02", title: "4mm Exterior PVDF ACP Sheet", desc: "CNC groove-routed Matte Black, Gold, Wood, or Silver panels with sealed seams." },
+          { id: "led", num: "03", title: "Waterproof IP67 SMD LED Modules", desc: "Warm White 3000K, Cool White 6500K & RGB LEDs built for heavy Indian monsoons." },
+          { id: "letters", num: "04", title: "3D Acrylic / 304 SS Letter Shell", desc: "Laser-cut 3mm cast acrylic, 15mm solid acrylic, epoxy liquid, or Rose Gold SS 304." },
+          { id: "smps", num: "05", title: "Concealed 12V Waterproof SMPS", desc: "Surge-protected power unit hidden behind the tray with clean zero-wire aesthetics." }
+        ]
+      }
+    })
+  },
+  {
+    type: "products-grid",
+    label: "Products & Rates Grid",
+    desc: "Namho Galaxy Signage products with transparent ₹ rates & 3D Studio links",
+    defaults: () => ({
+      style: defaultSectionStyle("black", { paddingY: 84 }),
+      data: {
+        eyebrow: "PRODUCT CATALOGUE",
+        heading: "LED Signboards, 3D Letters & ACP Elevations",
+        subheading: "Manufactured in-house at our Jodhpur & Pali facilities with pan-India dispatch.",
+        items: [
+          {
+            badge: "ACP LED BOARD",
+            swatchBg: "#141619",
+            swatchColor: "#ffffff",
+            title: "ACP LED Sign Board & Elevations",
+            description: "Indoor & outdoor waterproof IP67 ACP cladding trays with custom 3D acrylic LED letters.",
+            price: "₹550 – ₹600 / sq.ft",
+            linkLabel: "Design in 3D →",
+            linkHref: "./studio.html?acp=matte-black&letter=acrylic-front"
+          },
+          {
+            badge: "3D ACRYLIC LED",
+            swatchBg: "#111827",
+            swatchColor: "#7dd3fc",
+            title: "LED Acrylic 3D Letters",
+            description: "3mm glossy virgin cast acrylic front-lit & backlit SMD LED letters in Warm, Cool & RGB colors.",
+            price: "₹85 – ₹90 / sq.inch",
+            linkLabel: "Try Acrylic 3D →",
+            linkHref: "./studio.html?letter=acrylic-front"
+          },
+          {
+            badge: "SS 304 GOLD",
+            swatchBg: "#18181b",
+            swatchColor: "#f5c556",
+            title: "S.S. 304 Rose Gold & Gold Letters",
+            description: "Matt & glossy SS 304 border letters with acrylic face & ACP tray, plus 15mm solid & liquid epoxy options.",
+            price: "₹135 / sq.inch",
+            linkLabel: "Try Gold SS →",
+            linkHref: "./studio.html?letter=gold-mirror"
+          },
+          {
+            badge: "NEON FLEX",
+            swatchBg: "#191118",
+            swatchColor: "#f472b6",
+            title: "Neon Light Sign Boards",
+            description: "Vibrant shatterproof 12V silicone neon boards for cafes, restaurants, bars & LED selfie points.",
+            price: "₹550 / sq.ft",
+            linkLabel: "Try Neon 3D →",
+            linkHref: "./studio.html?letter=neon-flex"
+          },
+          {
+            badge: "JEWELLERY & HOTEL",
+            swatchBg: "linear-gradient(135deg,#3d2618,#1d120b)",
+            swatchColor: "#fde68a",
+            title: "Jewellery & Hotel Show Boards",
+            description: "Luxury halo-backlit showroom fascias, reception branding & illuminated wall displays.",
+            price: "₹600 / sq.ft",
+            linkLabel: "Preview Style →",
+            linkHref: "./studio.html?shop=AURA%20JEWELS&letter=gold-mirror"
+          },
+          {
+            badge: "P10 & PIXEL LED",
+            swatchBg: "#0f172a",
+            swatchColor: "#34d399",
+            title: "Running & Pixel LED Displays",
+            description: "Programmable P10 scrolling LED boards, full-color outdoor screens, glow sign & lollipop flanges.",
+            price: "₹1,500 / sq.ft",
+            linkLabel: "Get Quote →",
+            linkHref: "./contact.html"
+          }
+        ]
+      }
+    })
+  },
+  {
+    type: "lighting-diagram",
+    label: "Lighting Physics Diagram",
+    desc: "Animated SVG comparing Front-Lit Acrylic, Halo Back-Lit SS & Neon Flex",
+    defaults: () => ({
+      style: defaultSectionStyle("white", { paddingY: 84 }),
+      data: {
+        eyebrow: "LIGHTING PHYSICS",
+        heading: "How each 3D LED letter projects light",
+        subheading: "Pick high-visibility forward acrylic glow, luxury rear halo bounce, or 360° neon diffusion."
+      }
+    })
+  },
+  {
+    type: "acp-finishes",
+    label: "8 ACP Finishes Grid",
+    desc: "Showcase all 8 PVDF ACP sheet finishes with ₹/sq.ft and 3D Studio links",
+    defaults: () => ({
+      style: defaultSectionStyle("black", { paddingY: 84 }),
+      data: {
+        eyebrow: "4MM PVDF EXTERIOR ACP",
+        heading: "8 Architectural ACP Backing Finishes",
+        subheading: "Click any finish to load it straight into our 3D Live Signboard Studio.",
+        items: [
+          { id: "matte-black", badge: "MATTE BLACK", bg: "linear-gradient(160deg,#1e2026,#121418)", color: "#fff", name: "Matte Charcoal Black", desc: "₹280/sq.ft · Ideal for luxury gold halo letters." },
+          { id: "brushed-gold", badge: "BRUSHED GOLD", bg: "linear-gradient(135deg,#c9a24b,#997123,#d9b662)", color: "#111", name: "Brushed Gold ACP", desc: "₹340/sq.ft · Hairline metallic gold showroom fascia." },
+          { id: "brushed-silver", badge: "SILVER METALLIC", bg: "linear-gradient(135deg,#cfd5dc,#98a1ac,#dde2e8)", color: "#111", name: "Brushed Silver ACP", desc: "₹310/sq.ft · Architectural corporate elevation." },
+          { id: "walnut-wood", badge: "WALNUT WOOD", bg: "linear-gradient(145deg,#5a3a26,#3a2316)", color: "#fff", name: "Walnut Wood-Grain", desc: "₹330/sq.ft · Weatherproof timber texture for cafes." },
+          { id: "royal-navy", badge: "ROYAL NAVY", bg: "linear-gradient(155deg,#1b2f52,#0f1d36)", color: "#fff", name: "Royal Navy Blue", desc: "₹290/sq.ft · Crisp dark blue for clinics & retail." },
+          { id: "crimson-red", badge: "CRIMSON RED", bg: "linear-gradient(150deg,#9f1d24,#6b0f15)", color: "#fff", name: "Glossy Crimson Red", desc: "₹295/sq.ft · High-impact sweets & food shops." },
+          { id: "pearl-white", badge: "PEARL WHITE", bg: "linear-gradient(155deg,#f8f7f3,#e7e4dc)", color: "#111", name: "Pure Pearl White", desc: "₹270/sq.ft · Clean daylight base for bold letters." },
+          { id: "dark-marble", badge: "DARK MARBLE", bg: "linear-gradient(135deg,#25262a,#121316)", color: "#f5b832", name: "Dark Granite Marble", desc: "₹350/sq.ft · Stone-textured luxury storefront." }
+        ]
+      }
+    })
+  },
+  {
+    type: "projects-gallery",
+    label: "Projects Gallery",
+    desc: "Filterable showcase of installed LED & ACP boards across Rajasthan & India",
+    defaults: () => ({
+      style: defaultSectionStyle("white", { paddingY: 84 }),
+      data: {
+        eyebrow: "INSTALLED PORTFOLIO",
+        heading: "Showrooms & shopfronts crafted by Namho Galaxy",
+        showFilters: true,
+        items: [
+          {
+            category: "jewellery",
+            image: "./assets/jewellery-board.jpg",
+            spec: "18 × 5 ft · Matte Black ACP + Gold SS Halo",
+            title: "Aura Jewels Flagship",
+            description: "40mm brushed gold 304 stainless steel letters with warm 3000K backlit glow.",
+            city: "Jodhpur, Rajasthan",
+            studioUrl: "./studio.html?shop=AURA%20JEWELS&acp=matte-black&letter=gold-mirror"
+          },
+          {
+            category: "cafe",
+            image: "./assets/cafe-board.jpg",
+            spec: "14 × 4 ft · Walnut Wood ACP + 3D Acrylic",
+            title: "Roast & Co Artisan Cafe",
+            description: "CNC-grooved walnut wood-grain ACP fascia with bright 6500K front-lit acrylic letters.",
+            city: "Pali & Jaipur",
+            studioUrl: "./studio.html?shop=ROAST%20%26%20CO&acp=walnut-wood&letter=acrylic-front"
+          },
+          {
+            category: "retail",
+            image: "./assets/optics-board.jpg",
+            spec: "22 × 4.5 ft · Brushed Silver ACP + Dual LED",
+            title: "Verve Optics Showroom",
+            description: "Full exterior silver metallic ACP cladding with cool white & emerald 3D letters.",
+            city: "Mumbai, Maharashtra",
+            studioUrl: "./studio.html?shop=VERVE%20OPTICS&acp=brushed-silver&letter=acrylic-front"
+          }
+        ]
+      }
+    })
+  },
+  {
+    type: "testimonials",
+    label: "Client Testimonials",
+    desc: "Verified customer reviews from Jodhpur, Pali, Barmer & Mumbai",
+    defaults: () => ({
+      style: defaultSectionStyle("black", { paddingY: 84 }),
+      data: {
+        eyebrow: "VERIFIED REVIEWS",
+        heading: "What our signage clients say",
+        items: [
+          {
+            quote: "मैंने अपनी company outlet के लिए Namho Galaxy Signage से ACP LED Board बनवाया था। सच कहूँ तो बोर्ड की quality, finishing और brightness लाजवाब है!",
+            author: "Company Outlet Owner",
+            role: "Basni Phase 1, Jodhpur"
+          },
+          {
+            quote: "The LED board has definitely improved our hotel's visibility and brand presence. Clear, bright, well-packaged door delivery and prompt installation.",
+            author: "Hotel Krishna Management",
+            role: "Jodhpur, Rajasthan"
+          }
+        ]
+      }
+    })
+  },
+  {
+    type: "faq",
+    label: "FAQ Accordion",
+    desc: "Interactive expandable answers about pricing, warranty & delivery",
+    defaults: () => ({
+      style: defaultSectionStyle("soft", { paddingY: 80 }),
+      data: {
+        eyebrow: "QUESTIONS & ANSWERS",
+        heading: "Frequently asked questions",
+        items: [
+          {
+            question: "What is the price of an ACP LED Sign Board at Namho Galaxy Signage?",
+            answer: "Complete ACP LED signboards typically start at ₹550–₹600 per sq.ft, 3D LED Acrylic letters at ₹85–₹90 per sq.inch, and SS 304 Gold/Rose Gold letters at ₹135 per sq.inch."
+          },
+          {
+            question: "Where are Namho Galaxy Signage workshops located?",
+            answer: "Our Head Office & Manufacturing Unit is at E-408, Rameshwar Nagar, Basni 1st Phase, Near Dev Narayan Temple, Jodhpur (Raj.) 342005, with branches in Pali (Naju Plaza, Opp. New Bus Stand) and Kurla, Mumbai."
+          },
+          {
+            question: "Are your outdoor LED boards waterproof?",
+            answer: "Yes! All outdoor LED signboards use IP67 waterproof SMD LED modules, weatherproof 4mm PVDF ACP sheets, and concealed surge-protected 12V SMPS drivers."
+          }
+        ]
+      }
+    })
+  },
+  {
+    type: "contact-block",
+    label: "Contact & Quote Form",
+    desc: "Real Jodhpur/Pali/Mumbai branch cards, phones + WhatsApp quote form",
+    defaults: () => ({
+      style: defaultSectionStyle("white", { paddingY: 84 }),
+      data: {
+        eyebrow: "DIRECT FACTORY CONTACT",
+        heading: "Visit our workshop or request a quote",
+        subheading: "Call +91 76888 17000 or send your shop dimensions for same-day factory pricing."
+      }
+    })
+  },
+  {
+    type: "cta-band",
+    label: "Rich Text / CTA Banner",
+    desc: "Flexible promotional or About Us band for any custom page",
+    defaults: () => ({
+      style: defaultSectionStyle("soft", { paddingY: 76, align: "center" }),
+      data: {
+        eyebrow: "DESIGN BEFORE YOU ORDER",
+        heading: "Signage Is More Than Identification — It Is A Vital Business Asset.",
+        body: "Use our 3D Live Signboard Studio to test your exact shop name, upload your logo, switch between 8 ACP finishes and 6 3D letter types, and send specs straight to our Jodhpur factory on WhatsApp.",
+        primaryLabel: "Open 3D Live Studio →",
+        primaryHref: "./studio.html",
+        secondaryLabel: "Call +91 76888 17000",
+        secondaryHref: "tel:+917688817000"
+      }
+    })
+  }
+];
+
+export function createSection(type, overrides = {}) {
+  const def = SECTION_TYPES.find((s) => s.type === type) || SECTION_TYPES[SECTION_TYPES.length - 1];
+  const base = def.defaults();
+  return {
+    id: genId(type),
+    type: def.type,
+    hidden: false,
+    style: { ...base.style, ...(overrides.style || {}) },
+    data: { ...base.data, ...(overrides.data || {}) }
+  };
+}
+
+export function createDefaultSiteData() {
+  return {
+    brand: {
+      name: "Namho Galaxy Signage",
+      monogram: "NG",
+      tagline: "LED & ACP Boards · Est. 2009",
+      ceo: "Shrawan",
+      phonePrimary: "+91 76888 17000",
+      phoneOffice: "+91 76888 15000",
+      whatsappDigits: "917688817000",
+      email: "info@namhogalaxysignage.com",
+      gst: "08CPSPS4961P3ZJ",
+      hours: "Mon–Sat: 9:00 AM – 8:00 PM · Sun: 9:00 AM – 2:00 PM",
+      addressJodhpur: "E-408, Rameshwar Nagar, Basni 1st Phase, Near Dev Narayan Temple, Jodhpur, Rajasthan 342005",
+      addressPali: "Naju Plaza, Opp. New Bus Stand, Pali, Rajasthan 306401",
+      addressMumbai: "Bldg No 17/107, Samhita Complex, A K Road, Kurla, Mumbai, Maharashtra 400072",
+      accentColor: "#d99b18"
+    },
+    pages: [
+      {
+        id: "home",
+        slug: "home",
+        title: "Home",
+        navVisible: true,
+        seoTitle: "Namho Galaxy Signage — 3D LED & ACP Signboard Manufacturers | Jodhpur, Pali & Mumbai",
+        seoDescription: "Established in 2009, Namho Galaxy Signage manufactures 3D Acrylic LED letters, SS 304 Rose Gold backlit signage, Neon Flex, and 4mm PVDF ACP shop boards. Preview live in 3D.",
+        sections: [
+          createSection("hero-video"),
+          createSection("trust-strip"),
+          createSection("anatomy-diagram"),
+          createSection("products-grid"),
+          createSection("projects-gallery", { data: { showFilters: false } }),
+          createSection("testimonials"),
+          createSection("cta-band")
+        ]
+      },
+      {
+        id: "materials",
+        slug: "materials",
+        title: "Materials",
+        navVisible: true,
+        seoTitle: "ACP Board & 3D LED Letter Materials & Rates — Namho Galaxy Signage",
+        seoDescription: "Compare 4mm PVDF ACP finishes, 3D Acrylic LED letters (₹85/sq.in), SS 304 Gold/Rose Gold letters (₹135/sq.in), Neon Flex, and complete ACP LED boards (₹550–₹600/sq.ft).",
+        sections: [
+          createSection("page-banner", {
+            data: {
+              eyebrow: "MATERIALS & TRANSPARENT RATES",
+              headline: "Exterior ACP Finishes & 3D LED Systems",
+              subtitle: "Engineered with 4mm PVDF ACP sheets, 3mm virgin cast acrylic, 304-grade stainless steel, and waterproof IP67 LED modules."
+            }
+          }),
+          createSection("lighting-diagram"),
+          createSection("acp-finishes"),
+          createSection("products-grid", { style: defaultSectionStyle("soft", { paddingY: 80 }) })
+        ]
+      },
+      {
+        id: "projects",
+        slug: "projects",
+        title: "Projects",
+        navVisible: true,
+        seoTitle: "Installed LED & ACP Signboards Portfolio — Namho Galaxy Signage",
+        seoDescription: "View completed 3D Acrylic LED, Gold SS Backlit, and ACP elevation boards installed across Jodhpur, Pali, Barmer, Jaipur & Mumbai.",
+        sections: [
+          createSection("page-banner", {
+            data: {
+              eyebrow: "PORTFOLIO GALLERY",
+              headline: "Installed LED & ACP Storefronts",
+              subtitle: "Filter by business category and launch any style straight into our 3D Live Signboard Studio."
+            }
+          }),
+          createSection("projects-gallery"),
+          createSection("testimonials")
+        ]
+      },
+      {
+        id: "contact",
+        slug: "contact",
+        title: "Contact",
+        navVisible: true,
+        seoTitle: "Contact Namho Galaxy Signage — Jodhpur, Pali & Mumbai | +91 76888 17000",
+        seoDescription: "Call +91 76888 17000 or visit Namho Galaxy Signage in Basni, Jodhpur, Pali, or Kurla Mumbai for custom 3D LED & ACP shop signboards.",
+        sections: [
+          createSection("page-banner", {
+            data: {
+              eyebrow: "FACTORY DIRECT QUOTE",
+              headline: "Contact Namho Galaxy Signage",
+              subtitle: "Reach our Jodhpur head office, Pali branch, or Mumbai desk for site surveys, 3D mockups, and factory-direct pricing."
+            }
+          }),
+          createSection("contact-block"),
+          createSection("faq")
+        ]
+      }
+    ]
+  };
+}
+
+export function loadSavedSiteData() {
+  try {
+    const raw = localStorage.getItem(CMS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.brand && Array.isArray(parsed.pages) && parsed.pages.length) {
+      return parsed;
+    }
+  } catch {
+    // Ignore invalid storage
+  }
+  return null;
+}
+
+export function getEffectiveSiteData() {
+  return loadSavedSiteData() || createDefaultSiteData();
+}
+
+export class CMSStore {
+  constructor() {
+    this.listeners = new Set();
+    this.history = [];
+    this.future = [];
+    this.styleClipboard = null;
+    this.data = getEffectiveSiteData();
+    this.activePageId = this.data.pages[0]?.id || "home";
+    this.selectedSectionId = this.getActivePage()?.sections[0]?.id || null;
+  }
+
+  subscribe(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  notify(meta = {}) {
+    for (const fn of this.listeners) {
+      fn(this.data, this.activePageId, this.selectedSectionId, meta);
+    }
+  }
+
+  pushHistory() {
+    this.history.push(deepClone(this.data));
+    if (this.history.length > 50) this.history.shift();
+    this.future = [];
+  }
+
+  undo() {
+    if (!this.history.length) return false;
+    this.future.push(deepClone(this.data));
+    this.data = this.history.pop();
+    if (!this.getActivePage()) this.activePageId = this.data.pages[0]?.id || "home";
+    if (!this.getSelectedSection()) this.selectedSectionId = this.getActivePage()?.sections[0]?.id || null;
+    this.notify({ source: "history" });
+    return true;
+  }
+
+  redo() {
+    if (!this.future.length) return false;
+    this.history.push(deepClone(this.data));
+    this.data = this.future.pop();
+    if (!this.getActivePage()) this.activePageId = this.data.pages[0]?.id || "home";
+    if (!this.getSelectedSection()) this.selectedSectionId = this.getActivePage()?.sections[0]?.id || null;
+    this.notify({ source: "history" });
+    return true;
+  }
+
+  publishToStorage() {
+    localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(this.data));
+  }
+
+  resetToFactoryDefault() {
+    this.pushHistory();
+    this.data = createDefaultSiteData();
+    this.activePageId = this.data.pages[0].id;
+    this.selectedSectionId = this.data.pages[0].sections[0]?.id || null;
+    localStorage.removeItem(CMS_STORAGE_KEY);
+    this.notify({ source: "reset" });
+  }
+
+  getActivePage() {
+    return this.data.pages.find((p) => p.id === this.activePageId) || this.data.pages[0];
+  }
+
+  getSelectedSection() {
+    const page = this.getActivePage();
+    return page?.sections.find((s) => s.id === this.selectedSectionId) || null;
+  }
+
+  selectPage(pageId) {
+    if (this.activePageId === pageId) return;
+    this.activePageId = pageId;
+    this.selectedSectionId = this.getActivePage()?.sections[0]?.id || null;
+    this.notify({ source: "page-change" });
+  }
+
+  selectSection(sectionId) {
+    if (this.selectedSectionId === sectionId) return;
+    this.selectedSectionId = sectionId;
+    this.notify({ source: "selection" });
+  }
+
+  // Page Management (Add New Page / Duplicate Page / Update SEO / Delete Page)
+  addPage({ title, slug, template = "blank" }) {
+    this.pushHistory();
+    const cleanSlug =
+      (slug || title || "new-page")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "") || `page-${Date.now().toString(36)}`;
+    let uniqueSlug = cleanSlug;
+    let i = 2;
+    while (this.data.pages.some((p) => p.slug === uniqueSlug)) {
+      uniqueSlug = `${cleanSlug}-${i++}`;
+    }
+
+    const sections =
+      template === "service"
+        ? [
+            createSection("page-banner", { data: { eyebrow: "NAMHO GALAXY SIGNAGE", headline: title, subtitle: "Custom engineered LED & ACP signage solutions with pan-India delivery." } }),
+            createSection("products-grid", { style: defaultSectionStyle("white", { paddingY: 80 }) }),
+            createSection("cta-band")
+          ]
+        : template === "landing"
+          ? [createSection("hero-video", { data: { headline: title } }), createSection("trust-strip"), createSection("contact-block")]
+          : [createSection("page-banner", { data: { headline: title } }), createSection("cta-band")];
+
+    const page = {
+      id: genId("pg"),
+      slug: uniqueSlug,
+      title: title || "New Page",
+      navVisible: true,
+      seoTitle: `${title || "New Page"} — ${this.data.brand.name}`,
+      seoDescription: `${title} by ${this.data.brand.name}. Call ${this.data.brand.phonePrimary} for custom 3D LED & ACP boards.`,
+      sections
+    };
+    this.data.pages.push(page);
+    this.activePageId = page.id;
+    this.selectedSectionId = page.sections[0]?.id || null;
+    this.notify({ source: "structure" });
+    return page;
+  }
+
+  duplicatePage(pageId) {
+    const src = this.data.pages.find((p) => p.id === pageId);
+    if (!src) return null;
+    this.pushHistory();
+    const copy = deepClone(src);
+    copy.id = genId("pg");
+    copy.title = `${src.title} Copy`;
+    copy.slug = `${src.slug}-copy-${Date.now().toString(36).slice(-3)}`;
+    copy.sections.forEach((s) => (s.id = genId(s.type)));
+    this.data.pages.push(copy);
+    this.activePageId = copy.id;
+    this.selectedSectionId = copy.sections[0]?.id || null;
+    this.notify({ source: "structure" });
+    return copy;
+  }
+
+  updatePageMeta(pageId, patch, record = true) {
+    const page = this.data.pages.find((p) => p.id === pageId);
+    if (!page) return;
+    if (record) this.pushHistory();
+    Object.assign(page, patch);
+    this.notify({ source: "live" });
+  }
+
+  deletePage(pageId) {
+    if (this.data.pages.length <= 1) return false;
+    const idx = this.data.pages.findIndex((p) => p.id === pageId);
+    if (idx === -1) return false;
+    this.pushHistory();
+    this.data.pages.splice(idx, 1);
+    if (this.activePageId === pageId) {
+      this.activePageId = this.data.pages[0].id;
+      this.selectedSectionId = this.data.pages[0].sections[0]?.id || null;
+    }
+    this.notify({ source: "structure" });
+    return true;
+  }
+
+  // Section CRUD + Duplication + Reorder + Copy/Paste Style
+  addSection(type, insertIdx = null) {
+    const page = this.getActivePage();
+    if (!page) return null;
+    this.pushHistory();
+    const sec = createSection(type);
+    if (insertIdx === null || insertIdx < 0 || insertIdx > page.sections.length) {
+      page.sections.push(sec);
+    } else {
+      page.sections.splice(insertIdx, 0, sec);
+    }
+    this.selectedSectionId = sec.id;
+    this.notify({ source: "structure" });
+    return sec;
+  }
+
+  duplicateSection(sectionId) {
+    const page = this.getActivePage();
+    if (!page) return null;
+    const idx = page.sections.findIndex((s) => s.id === sectionId);
+    if (idx === -1) return null;
+    this.pushHistory();
+    const copy = deepClone(page.sections[idx]);
+    copy.id = genId(copy.type);
+    page.sections.splice(idx + 1, 0, copy);
+    this.selectedSectionId = copy.id;
+    this.notify({ source: "structure" });
+    return copy;
+  }
+
+  deleteSection(sectionId) {
+    const page = this.getActivePage();
+    if (!page) return;
+    const idx = page.sections.findIndex((s) => s.id === sectionId);
+    if (idx === -1) return;
+    this.pushHistory();
+    page.sections.splice(idx, 1);
+    if (this.selectedSectionId === sectionId) {
+      this.selectedSectionId = page.sections[idx]?.id || page.sections[idx - 1]?.id || null;
+    }
+    this.notify({ source: "structure" });
+  }
+
+  moveSection(fromIdx, toIdx) {
+    const page = this.getActivePage();
+    if (!page || fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || toIdx >= page.sections.length) return;
+    this.pushHistory();
+    const [moved] = page.sections.splice(fromIdx, 1);
+    page.sections.splice(toIdx, 0, moved);
+    this.notify({ source: "structure" });
+  }
+
+  toggleSectionVisibility(sectionId) {
+    const page = this.getActivePage();
+    const sec = page?.sections.find((s) => s.id === sectionId);
+    if (!sec) return;
+    this.pushHistory();
+    sec.hidden = !sec.hidden;
+    this.notify({ source: "structure" });
+  }
+
+  copyStyle(sectionId) {
+    const sec = this.getActivePage()?.sections.find((s) => s.id === sectionId);
+    if (!sec) return false;
+    this.styleClipboard = deepClone(sec.style);
+    return true;
+  }
+
+  pasteStyle(sectionId) {
+    if (!this.styleClipboard) return false;
+    const sec = this.getActivePage()?.sections.find((s) => s.id === sectionId);
+    if (!sec) return false;
+    this.pushHistory();
+    sec.style = deepClone(this.styleClipboard);
+    this.notify({ source: "structure" });
+    return true;
+  }
+
+  mutateSelected(mutator, { recordHistory = false, rebuildInspector = false } = {}) {
+    const sec = this.getSelectedSection();
+    if (!sec) return;
+    if (recordHistory) this.pushHistory();
+    mutator(sec);
+    this.notify({ source: rebuildInspector ? "structure" : "live" });
+  }
+
+  updateBrand(patch, recordHistory = false) {
+    if (recordHistory) this.pushHistory();
+    Object.assign(this.data.brand, patch);
+    this.notify({ source: "brand" });
+  }
+
+  importJSON(parsed) {
+    if (!parsed || !parsed.brand || !Array.isArray(parsed.pages)) {
+      throw new Error("Invalid Namho Galaxy CMS JSON file.");
+    }
+    this.pushHistory();
+    this.data = parsed;
+    this.activePageId = this.data.pages[0]?.id || "home";
+    this.selectedSectionId = this.data.pages[0]?.sections[0]?.id || null;
+    this.notify({ source: "structure" });
+  }
+}
