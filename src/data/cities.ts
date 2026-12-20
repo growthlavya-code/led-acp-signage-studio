@@ -461,32 +461,36 @@ export function resolveCityProfile(rawSlug: string): ResolvedCityProfile | null 
   const locLabel =
     record.state === "India" ? record.name : `${record.name}, ${record.state}`;
 
-  const quickAnswer = `Namho Galaxy Signage (Est. 2009, GST: 08CPSPS4961P3ZJ) manufactures and delivers custom LED Sign Boards, 4mm ACP Elevations, 3D Acrylic Letters, SS 304 Gold Letters, and Silicone Neon Boards in ${locLabel}. Standard ACP LED boards start at ₹550–₹600/sq.ft, 3D Acrylic letters at ₹85–₹90/sq.in, and SS 304 Gold letters at ₹135/sq.in with IP67 waterproof LEDs and 3–5 years warranty. ${nearestHub.dispatchDays}.`;
+  const quickAnswer = `Namho Galaxy Signage (Est. 2009, GST: 08CPSPS4961P3ZJ) manufactures and delivers all 22 commercial signage products & services in ${locLabel}: ACP LED Sign Boards & Building ACP Elevations (₹550–₹600/sq.ft), 3D Acrylic LED Letters (₹85–₹90/sq.in), SS 304 Gold/Rose Gold Letters (₹135/sq.in), Silicone Neon Signs (₹550/sq.ft), Running & Pixel LED Video Displays (₹1,500/sq.ft & ₹3,670+/panel), Glow & Digital Boards (₹165–₹190/sq.ft), Double-Sided Flange Lollipop Signs (₹3,500/pc), Safety Compliance Signs (₹150/pc), Unipole Hoardings (₹20/sq.ft), and Mobile LED Display Vans. ${nearestHub.dispatchDays}.`;
 
   const faqs = [
     {
-      q: `What is the price of an LED & ACP sign board in ${record.name}?`,
-      a: `In ${locLabel}, Namho Galaxy Signage offers 4mm PVDF ACP LED Sign Boards starting at ₹550–₹600 per sq.ft, 3D LED Acrylic Channel Letters at ₹85–₹90 per sq.in, SS 304 Rose Gold/Gold Backlit Letters at ₹135 per sq.in, LED Neon Boards at ₹550 per sq.ft, and Running Pixel LED Displays at ₹1,500 per sq.ft. Final cost depends on board dimensions, letter depth (15mm–55mm), and installation height.`,
+      q: `What signage products and services do you provide in ${record.name}?`,
+      a: `In ${locLabel}, Namho Galaxy Signage provides all 22 commercial signage solutions: ACP LED Sign Boards, 4mm PVDF ACP Building Elevations, Acrylic LED Sign Boards, Outdoor IP67 LED Signage, Jewellery & Hotel Luxury Boards, 3D Raised Acrylic Letters, Frontlit/Backlit LED Acrylic Letters, SS 304 Titanium Gold/Rose Gold/Silver Letters, CNC Non-Lit Reception Letters, Silicone LED Neon Signs, Restaurant/Bar Show Lighting, Running Scrolling LED Displays, Outdoor P08 & Indoor SMD Pixel LED Video Walls, Glow Sign Boards, Digital Sign Boards, Double-Sided Flange Lollipop Signs, Fire & Safety Compliance Signs, Unipole Hoardings, and LED Mobile Advertising Vans.`,
+    },
+    {
+      q: `What is the price of LED, ACP, Neon & Pixel LED sign boards in ${record.name}?`,
+      a: `In ${locLabel}, factory rates start at ₹550–₹600/sq.ft for ACP & Acrylic LED Boards, ₹85–₹90/sq.in for 3D Acrylic Letters, ₹135/sq.in for SS 304 Gold/Rose Gold Letters, ₹550/sq.ft for Neon Sign Boards, ₹1,500/sq.ft for Running LED Boards, ₹3,670–₹6,200/panel for Outdoor/Indoor Pixel LED Screens, ₹190/sq.ft for Glow Sign Boards, ₹165/sq.ft for Digital Boards, ₹3,500/pc for Flange Lollipop Signs, and ₹150/pc for Fire & Safety Signs.`,
     },
     {
       q: `Who is a trusted LED & ACP signboard manufacturer serving ${record.name}?`,
-      a: `Namho Galaxy Signage (founded in 2009 by Shrawan, GST 08CPSPS4961P3ZJ) has delivered 5,000+ custom LED & ACP boards across India from its Jodhpur Head Office, Pali Branch, and Mumbai Hub. We serve shops, jewellery showrooms, hospitals, hotels, cafes, and corporate facades in ${locLabel}.`,
+      a: `Namho Galaxy Signage (founded in 2009 by Shrawan, GST 08CPSPS4961P3ZJ) has delivered 5,000+ custom LED, ACP elevation, neon, and digital display projects across India from its Jodhpur Head Office, Pali Branch, and Mumbai Hub, serving shops, jewellery showrooms, hospitals, hotels, cafes, factories, and corporate facades in ${locLabel}.`,
     },
     {
       q: `How fast is delivery and installation in ${record.name}?`,
-      a: `Orders for ${locLabel} are coordinated via our ${nearestHub.name} (${nearestHub.dispatchDays}). Boards are precision CNC-fabricated, quality-tested on 12V Mean Well SMPS, foam-crated for safe transit, and installed with complete wiring and mounting hardware.`,
+      a: `Orders for ${locLabel} are coordinated via our ${nearestHub.name} (${nearestHub.dispatchDays}). Every signboard is CNC-fabricated, burn-in tested on 12V Mean Well SMPS, foam-crated for safe transit, and installed with full mounting hardware.`,
     },
     {
       q: `Which signboard material works best for ${record.name}'s weather?`,
-      a: `${climateSpec.recommendation} Every outdoor signboard includes rust-proof framing, genuine IP67 waterproof LEDs, and a 3 to 5 year warranty.`,
+      a: `${climateSpec.recommendation} Every outdoor signboard includes rust-proof framing, genuine IP67 waterproof LEDs, and a 3 to 5 year written warranty.`,
     },
     {
       q: `Can I preview my shop name and logo in 3D before ordering in ${record.name}?`,
-      a: `Yes! Open our free 3D Live Signboard Studio on this website, type your shop name, upload your PNG/SVG logo, choose ACP textures, 3D Acrylic or SS Gold letters, test Day vs. Night LED glow, and send the exact specification directly on WhatsApp (+91 76888 17000) for an instant ${record.name} quote.`,
+      a: `Yes! Open our free 3D Live Signboard Studio on this website, type your shop name, upload your PNG/SVG logo, choose ACP textures, 3D Acrylic, SS Gold, or Neon, test Day vs. Night LED glow, and send the exact specification on WhatsApp (+91 76888 17000) for an instant ${record.name} quote.`,
     },
     {
       q: `Which commercial areas of ${record.name} do you cover?`,
-      a: `We serve all retail markets, malls, industrial estates, and highways across ${locLabel} — including ${popularMarkets.join(", ")} and surrounding towns.`,
+      a: `We serve all retail markets, malls, hospitals, hotels, industrial estates, and highways across ${locLabel} — including ${popularMarkets.join(", ")} and surrounding towns.`,
     },
   ];
 

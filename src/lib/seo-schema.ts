@@ -1,4 +1,5 @@
-import { PRODUCTS_CATALOG, SITE_INFO, SITE_URL } from "@/data/site";
+import { SITE_INFO, SITE_URL } from "@/data/site";
+import { FULL_PRODUCTS_CATALOG } from "@/data/products";
 import type { ResolvedCityProfile } from "@/data/cities";
 
 export function buildOrganizationGraph() {
@@ -77,7 +78,7 @@ export function buildOrganizationGraph() {
  * - WebPage with SpeakableSpecification (Voice Search / AEO)
  * - BreadcrumbList (Rich Snippets)
  * - Service + GeoCoordinates + AreaServed (Local SEO / GEO)
- * - OfferCatalog with explicit INR Prices (AEO / AI Shopping & Citations)
+ * - Complete 22-item OfferCatalog with explicit INR Prices (AEO / AI Shopping & Citations)
  * - FAQPage (People Also Ask + AI Overviews)
  * - HowTo (Step-by-step ordering in that city)
  */
@@ -130,8 +131,9 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
       {
         "@type": "Service",
         "@id": `${pageUrl}#service`,
-        name: `Custom LED & ACP Sign Board Manufacturing in ${loc}`,
-        serviceType: "LED Sign Board, ACP Cladding, 3D Acrylic & SS Gold Letters",
+        name: `Complete LED, ACP, 3D Acrylic, SS Gold, Neon & Pixel LED Signage Services in ${loc}`,
+        serviceType:
+          "ACP LED Sign Boards, ACP Elevations, 3D Acrylic Letters, SS 304 Gold/Rose Gold Letters, Silicone Neon Boards, Pixel & Running LED Displays, Glow & Digital Boards, Flange Lollipop Signs, Safety Signage, Unipole Hoardings & Mobile LED Display Vans",
         provider: {
           "@type": "LocalBusiness",
           "@id": `${SITE_URL}/#organization`,
@@ -155,12 +157,13 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
         },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: `Signboard Price List in ${city.name}`,
-          itemListElement: PRODUCTS_CATALOG.map((p) => ({
+          name: `All 22 Signage Products & Price List in ${city.name}`,
+          itemListElement: FULL_PRODUCTS_CATALOG.map((p) => ({
             "@type": "Offer",
             itemOffered: {
               "@type": "Product",
-              name: `${p.title} in ${city.name}`,
+              name: `${p.name} in ${city.name}`,
+              category: p.category,
               description: p.description,
               brand: {
                 "@type": "Brand",

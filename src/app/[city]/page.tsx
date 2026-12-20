@@ -29,8 +29,8 @@ export async function generateMetadata({
   const loc =
     city.state === "India" ? city.name : `${city.name}, ${city.state}`;
   const canonicalUrl = `${SITE_URL}/${city.slug}/`;
-  const title = `LED & ACP Sign Board Maker in ${city.name} (${year} Rates) | 3D Acrylic, SS Gold & Neon`;
-  const description = `Best LED & ACP Sign Board manufacturer in ${loc} (${year} Price List). Factory rates from ₹550/sq.ft, 3D Acrylic letters ₹85/sq.in, SS 304 Gold ₹135/sq.in, IP67 waterproof LEDs & 3–5 yr warranty. ${city.nearestHub.dispatchDays}.`;
+  const title = `LED & ACP Sign Board Maker in ${city.name} (${year} Rates) | 3D Acrylic, SS Gold, Neon & Pixel LED`;
+  const description = `Complete LED & ACP Sign Board manufacturer in ${loc} (${year} Price List): ACP Elevations, 3D Acrylic Letters (₹85/sq.in), SS 304 Gold (₹135/sq.in), Neon Boards, Pixel & Running LED Displays, Glow & Flange Signs, Safety Signage & Unipoles. ${city.nearestHub.dispatchDays}.`;
 
   return {
     title,
@@ -38,11 +38,16 @@ export async function generateMetadata({
     keywords: [
       `LED sign board in ${city.name}`,
       `ACP sign board maker in ${city.name}`,
+      `ACP elevation contractor ${city.name}`,
       `3D acrylic letters ${city.name}`,
-      `sign board manufacturer ${loc}`,
+      `SS 304 gold backlit letters ${city.name}`,
       `neon sign board ${city.name}`,
-      `shop name board price ${city.name}`,
-      `SS gold letters ${city.name}`,
+      `pixel LED display screen ${city.name}`,
+      `running scrolling LED board ${city.name}`,
+      `glow sign board ${city.name}`,
+      `lollipop flange sign ${city.name}`,
+      `fire safety signs ${city.name}`,
+      `unipole hoarding advertising ${city.name}`,
       `Namho Galaxy Signage ${city.name}`,
     ],
     alternates: {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   MapPin,
@@ -13,9 +13,18 @@ import {
   Building2,
   CloudSun,
   ChevronRight,
+  Clock,
+  Wrench,
+  Ruler,
+  Layers,
 } from "lucide-react";
 import type { ResolvedCityProfile } from "@/data/cities";
-import { PRODUCTS_CATALOG, SITE_INFO, buildWhatsAppUrl } from "@/data/site";
+import { SITE_INFO, buildWhatsAppUrl, withBasePath } from "@/data/site";
+import {
+  FULL_PRODUCTS_CATALOG,
+  PRODUCT_CATEGORIES,
+  type ProductCategory,
+} from "@/data/products";
 import { buildCityJsonLd } from "@/lib/seo-schema";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
@@ -32,21 +41,61 @@ export default function CityLandingView({
   city,
   isDynamicFallback = false,
 }: CityLandingViewProps) {
+  const [selectedCat, setSelectedCat] = useState<"All" | ProductCategory>("All");
+
   const loc =
     city.state === "India" ? city.name : `${city.name}, ${city.state}`;
   const jsonLd = buildCityJsonLd(city);
   const waMsg = `Hi Namho Galaxy Signage, I need a custom LED & ACP signboard in ${loc}. Please share your best price and site visit details.`;
 
+  const filteredProducts = useMemo(() => {
+    if (selectedCat === "All") return FULL_PRODUCTS_CATALOG;
+    return FULL_PRODUCTS_CATALOG.filter((p) => p.category === selectedCat);
+  }, [selectedCat]);
+
   // For dynamic client-side fallback (e.g. unlisted towns on static hosting), update document title & meta dynamically
   useEffect(() => {
     if (!isDynamicFallback) return;
     const yr = new Date().getFullYear();
-    document.title = `LED & ACP Sign Board Maker in ${city.name} (${yr}) | 3D Acrylic & Neon Boards — ${SITE_INFO.brandName}`;
+    document.title = `LED & ACP Sign Board Maker in ${city.name} (${yr}) | 3D Acrylic, SS Gold, Neon & Pixel LED — ${SITE_INFO.brandName}`;
     const desc = document.querySelector('meta[name="description"]');
     if (desc) {
       desc.setAttribute("content", city.quickAnswer);
     }
   }, [city, isDynamicFallback]);
+
+  const cityServices = [
+    {
+      icon: Layers,
+      title: `ACP Elevations & Building Facades in ${city.name}`,
+      desc: `Turnkey 4mm PVDF ACP exterior cladding, aluminum sub-framing, V-grooved folds & showroom front modernization across ${city.name}.`,
+    },
+    {
+      icon: Box,
+      title: `3D Acrylic, SS 304 Gold & Neon Fabrication`,
+      desc: `Laser-cut 15mm–55mm raised 3D letters, Titanium Gold / Rose Gold backlit halo signs, and waterproof 12V silicone neon boards.`,
+    },
+    {
+      icon: Sparkles,
+      title: `Pixel LED Video Walls & Running Boards`,
+      desc: `Outdoor P08 advertising screens, indoor fine-pitch SMD LED displays, and Wi-Fi programmable scrolling LED boards in ${city.name}.`,
+    },
+    {
+      icon: Ruler,
+      title: `Site Sizing, 3D Mockup & Custom Branding`,
+      desc: `Free live 3D shop name & logo preview online plus accurate facade dimension planning before CNC fabrication starts.`,
+    },
+    {
+      icon: Wrench,
+      title: `Turnkey Installation & Waterproof Wiring`,
+      desc: `Complete wall, pole, rooftop, flange, or frame mounting with IP67 Samsung/LG LEDs and surge-protected 12V Mean Well SMPS.`,
+    },
+    {
+      icon: Truck,
+      title: `Safety Signage, Unipoles & Mobile LED Vans`,
+      desc: `Industrial fire/safety compliance signs, highway unipole hoardings, glow/digital shop boards, and roadshow LED display vans.`,
+    },
+  ];
 
   return (
     <>
@@ -76,16 +125,18 @@ export default function CityLandingView({
             </nav>
 
             <p className="eyebrow">
-              <MapPin size={13} /> LED &amp; ACP SIGNBOARD MANUFACTURER IN{" "}
+              <MapPin size={13} /> COMPLETE SIGNAGE MANUFACTURER IN{" "}
               {city.name.toUpperCase()}
             </p>
             <h1 className="city-hero-h1">
               LED &amp; ACP Sign Board Maker in {city.name}
             </h1>
-            <p style={{ maxWidth: "66ch" }}>
-              Factory-direct 4mm PVDF ACP elevations, 3D LED Acrylic channel
-              letters, SS 304 Gold/Rose Gold backlit signage, and silicone neon
-              boards delivered across <strong>{loc}</strong> by{" "}
+            <p style={{ maxWidth: "68ch" }}>
+              Factory-direct 4mm PVDF ACP LED boards, building ACP elevations,
+              3D Acrylic &amp; SS 304 Gold/Rose Gold letters, Silicone Neon
+              signs, Pixel &amp; Running LED displays, Glow/Digital boards,
+              Flange signs, Safety signage &amp; Outdoor Unipoles delivered
+              across <strong>{loc}</strong> by{" "}
               <strong>{SITE_INFO.brandName}</strong> (Est. {SITE_INFO.established}).
             </p>
 
@@ -121,7 +172,8 @@ export default function CityLandingView({
                 <Truck size={14} color="#f5b832" /> {city.nearestHub.dispatchDays}
               </span>
               <span className="city-meta-pill">
-                <Sparkles size={14} color="#f5b832" /> Starts ₹550/sq.ft · 3–5 Yr
+                <Sparkles size={14} color="#f5b832" /> All{" "}
+                {FULL_PRODUCTS_CATALOG.length} Products &amp; Services · 3–5 Yr
                 Warranty
               </span>
             </div>
@@ -172,9 +224,9 @@ export default function CityLandingView({
                 </span>
                 <div>
                   <div className="trust-num" style={{ fontSize: "1.25rem" }}>
-                    5,000+ Boards
+                    {FULL_PRODUCTS_CATALOG.length} Products
                   </div>
-                  <div className="trust-label">Delivered Across India</div>
+                  <div className="trust-label">Complete Signage Range</div>
                 </div>
               </div>
               <div className="trust-card glass-light">
@@ -192,21 +244,177 @@ export default function CityLandingView({
           </div>
         </section>
 
-        {/* SOFT GLASS SECTION: STRUCTURED PRICING TABLE FOR AEO + AI OVERVIEWS */}
+        {/* SOFT GLASS SECTION: COMPLETE 6 CORE SIGNAGE SERVICES IN THIS CITY */}
         <section className="section section-soft">
           <div className="container">
             <div className="section-head">
-              <p className="eyebrow">TRANSPARENT RATE CARD</p>
+              <p className="eyebrow">END-TO-END SIGNAGE SERVICES</p>
+              <h2>Complete Signage &amp; Branding Services in {city.name}</h2>
+              <p>
+                From single shop boards to multi-story ACP building elevations,
+                Pixel LED screens, and citywide outdoor advertising campaigns in{" "}
+                {loc}.
+              </p>
+            </div>
+
+            <div className="cards-3">
+              {cityServices.map((svc) => {
+                const Icon = svc.icon;
+                return (
+                  <article key={svc.title} className="feature-card glass-light">
+                    <span className="icon-box-badge" aria-hidden="true">
+                      <Icon size={20} />
+                    </span>
+                    <h3>{svc.title}</h3>
+                    <p>{svc.desc}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* WHITE SECTION: ALL 22 VERIFIED PRODUCTS AVAILABLE IN THIS CITY */}
+        <section className="section section-white">
+          <div className="container">
+            <div className="section-head">
+              <p className="eyebrow">
+                ALL {FULL_PRODUCTS_CATALOG.length} SIGNAGE PRODUCTS IN{" "}
+                {city.name.toUpperCase()}
+              </p>
               <h2>
-                LED &amp; ACP Sign Board Price List in {city.name} (<DynamicYear />)
+                LED, ACP, Acrylic, SS Gold, Neon &amp; Pixel LED Products in{" "}
+                {city.name}
               </h2>
               <p>
-                Direct factory pricing from Namho Galaxy Signage with zero
-                middleman markup. Compare board types, browse our{" "}
-                <Link href="/products/" style={{ color: "#9e6c08", fontWeight: 700 }}>
-                  full 22-product catalogue
-                </Link>
-                , or preview your shop name in 3D before ordering.
+                Filter by category below to inspect photos, technical specs, and
+                factory rates for every signage product delivered to {loc}.
+              </p>
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 26 }}>
+              <button
+                type="button"
+                className={`btn btn-sm ${selectedCat === "All" ? "btn-black" : "btn-outline-dark"}`}
+                onClick={() => setSelectedCat("All")}
+              >
+                All ({FULL_PRODUCTS_CATALOG.length})
+              </button>
+              {PRODUCT_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`btn btn-sm ${selectedCat === cat ? "btn-black" : "btn-outline-dark"}`}
+                  onClick={() => setSelectedCat(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="cards-3">
+              {filteredProducts.map((item) => {
+                const itemWa = `Hi Namho Galaxy Signage, I need "${item.name}" (${item.priceText}) in ${loc}. Please share your best quote.`;
+                return (
+                  <article key={item.id} className="feature-card glass-light">
+                    <div className="product-photo-wrap">
+                      <img
+                        src={withBasePath(item.image)}
+                        alt={`${item.name} in ${city.name} — ${SITE_INFO.brandName}`}
+                        loading="lazy"
+                      />
+                      <span className="product-photo-badge">{item.badge}</span>
+                      <span className="product-photo-cat">{item.category}</span>
+                    </div>
+
+                    <h3>{item.name}</h3>
+                    <div
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        fontSize: "1.1rem",
+                        fontWeight: 800,
+                        color: "#9e6c08",
+                      }}
+                    >
+                      {item.priceText}
+                    </div>
+                    <p>{item.description}</p>
+
+                    <ul
+                      style={{
+                        listStyle: "none",
+                        margin: "2px 0 6px",
+                        padding: "10px 12px",
+                        borderRadius: 10,
+                        background: "rgba(17, 19, 24, 0.035)",
+                        display: "grid",
+                        gap: 5,
+                        fontSize: 12.5,
+                      }}
+                    >
+                      {item.specs.map((s) => (
+                        <li key={s.label} style={{ display: "flex", alignItems: "flex-start", gap: 6 }}>
+                          <CheckCircle2 size={13} color="#d99b18" style={{ marginTop: 2, flexShrink: 0 }} />
+                          <span>
+                            <strong>{s.label}:</strong> {s.value}
+                          </span>
+                        </li>
+                      ))}
+                      <li style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--ink-muted)" }}>
+                        <Clock size={13} />
+                        <span>
+                          <strong>Dispatch:</strong> {item.delivery}
+                        </span>
+                      </li>
+                    </ul>
+
+                    <div
+                      style={{
+                        marginTop: "auto",
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 8,
+                        paddingTop: 10,
+                        borderTop: "1px solid var(--border-light)",
+                      }}
+                    >
+                      <a
+                        href={buildWhatsAppUrl(itemWa)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-whatsapp btn-sm"
+                        style={{ flex: "1 1 auto" }}
+                      >
+                        Get {city.name} Price
+                      </a>
+                      {item.studioPreset && (
+                        <Link
+                          href={`/studio/?city=${encodeURIComponent(city.name)}&preset=${item.studioPreset}`}
+                          className="btn btn-outline-dark btn-sm"
+                        >
+                          <Box size={13} /> 3D Preview
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* SOFT GLASS SECTION: COMPLETE 22-PRODUCT STRUCTURED PRICING TABLE (AEO + AI OVERVIEWS) */}
+        <section className="section section-soft">
+          <div className="container">
+            <div className="section-head">
+              <p className="eyebrow">TRANSPARENT MASTER RATE CARD</p>
+              <h2>
+                Complete Signboard Price List in {city.name} (<DynamicYear />)
+              </h2>
+              <p>
+                Direct factory pricing across all {FULL_PRODUCTS_CATALOG.length}{" "}
+                signage products and services available in {loc} with zero
+                middleman markup.
               </p>
             </div>
 
@@ -214,34 +422,23 @@ export default function CityLandingView({
               <table className="pricing-table">
                 <thead>
                   <tr>
-                    <th>Signboard Type</th>
+                    <th>Product / Service in {city.name}</th>
+                    <th>Category</th>
                     <th>Rate in {city.name}</th>
+                    <th>Dispatch</th>
                     <th>Best Suited For</th>
-                    <th>Warranty</th>
-                    <th>Live Preview</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {PRODUCTS_CATALOG.map((p) => (
+                  {FULL_PRODUCTS_CATALOG.map((p) => (
                     <tr key={p.id}>
                       <td>
-                        <strong>{p.title}</strong>
+                        <strong>{p.name}</strong>
                       </td>
+                      <td>{p.category}</td>
                       <td className="pricing-price-cell">{p.priceText}</td>
+                      <td style={{ whiteSpace: "nowrap" }}>{p.delivery}</td>
                       <td>{p.bestFor}</td>
-                      <td>{p.warranty}</td>
-                      <td>
-                        <Link
-                          href={`/studio/?city=${encodeURIComponent(city.name)}&preset=${p.studioPreset}`}
-                          style={{
-                            color: "#9e6c08",
-                            fontWeight: 700,
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          Try in 3D →
-                        </Link>
-                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -275,8 +472,8 @@ export default function CityLandingView({
                 </h3>
                 <p>
                   Our installation and dispatch network covers retail showrooms,
-                  jewellers, clinics, hotels, malls, and industrial units across{" "}
-                  {loc}:
+                  jewellers, clinics, hotels, malls, factories, and industrial
+                  units across {loc}:
                 </p>
                 <div className="city-pill-grid" style={{ marginTop: 12 }}>
                   {city.popularMarkets.map((mkt) => (
@@ -380,11 +577,11 @@ export default function CityLandingView({
               <h2>Nearby &amp; Major Cities Served Across India</h2>
               <p>
                 Explore dedicated LED &amp; ACP signboard pages for nearby
-                cities or jump straight to any Indian city.
+                cities across India.
               </p>
             </div>
 
-            <div className="city-pill-grid" style={{ marginBottom: 32 }}>
+            <div className="city-pill-grid">
               {city.nearbyCities.map((nc) => (
                 <Link key={nc.slug} href={`/${nc.slug}/`} prefetch={false} className="city-pill">
                   <MapPin size={12} /> LED Sign Board in {nc.name}
