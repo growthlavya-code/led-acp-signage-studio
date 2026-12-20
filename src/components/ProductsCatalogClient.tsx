@@ -16,7 +16,7 @@ import {
   PRODUCT_CATEGORIES,
   type ProductCategory,
 } from "@/data/products";
-import { SITE_INFO, buildWhatsAppUrl } from "@/data/site";
+import { SITE_INFO, buildWhatsAppUrl, withBasePath } from "@/data/site";
 import { DynamicYear } from "./DynamicYear";
 
 export default function ProductsCatalogClient() {
@@ -105,18 +105,14 @@ export default function ProductsCatalogClient() {
                   className="feature-card glass-light"
                   style={{ display: "flex", flexDirection: "column" }}
                 >
-                  <div
-                    className="swatch-bar"
-                    style={{
-                      background: item.swatchBg,
-                      color: item.swatchColor,
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                    }}
-                  >
-                    <span>{item.badge}</span>
-                    <span style={{ opacity: 0.9, fontSize: 11 }}>{item.category}</span>
+                  <div className="product-photo-wrap">
+                    <img
+                      src={withBasePath(item.image)}
+                      alt={`${item.name} — Namho Galaxy Signage`}
+                      loading="lazy"
+                    />
+                    <span className="product-photo-badge">{item.badge}</span>
+                    <span className="product-photo-cat">{item.category}</span>
                   </div>
 
                   <div

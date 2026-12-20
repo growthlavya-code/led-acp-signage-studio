@@ -12,7 +12,6 @@ import {
   Layers,
   Sparkles,
   ArrowRight,
-  Sliders,
 } from "lucide-react";
 import { PRODUCTS_CATALOG, SITE_INFO, buildWhatsAppUrl, withBasePath } from "@/data/site";
 import SiteHeader from "@/components/SiteHeader";
@@ -114,8 +113,8 @@ export default function HomePage() {
                 <Link href="/products/" className="btn btn-outline-light">
                   Explore 22 Products <ArrowRight size={15} />
                 </Link>
-                <Link href="/cms/" className="btn btn-outline-light">
-                  <Sliders size={15} /> Edit Site in CMS
+                <Link href="/projects/" className="btn btn-outline-light">
+                  Installed Projects
                 </Link>
                 <a
                   href={buildWhatsAppUrl("Hi Namho Galaxy Signage, I want a quote for a custom LED & ACP signboard!")}
@@ -205,11 +204,13 @@ export default function HomePage() {
             <div className="cards-3">
               {PRODUCTS_CATALOG.map((item) => (
                 <article key={item.id} className="feature-card glass-dark">
-                  <div
-                    className="swatch-bar"
-                    style={{ background: item.swatchBg, color: item.swatchColor }}
-                  >
-                    {item.badge}
+                  <div className="product-photo-wrap">
+                    <img
+                      src={withBasePath(item.image)}
+                      alt={`${item.title} — Namho Galaxy Signage`}
+                      loading="lazy"
+                    />
+                    <span className="product-photo-badge">{item.badge}</span>
                   </div>
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>

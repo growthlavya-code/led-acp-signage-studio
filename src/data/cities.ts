@@ -272,6 +272,7 @@ export const RESERVED_SLUGS = new Set([
   "projects",
   "contact",
   "cms",
+  "admin-cms",
   "cities",
   "page",
   "api",

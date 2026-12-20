@@ -28,11 +28,7 @@ export default function StudioPage() {
             <Link href="/products/">Products</Link>
             <Link href="/materials/">Materials</Link>
             <Link href="/projects/">Projects</Link>
-            <Link href="/cities/">All India</Link>
             <Link href="/contact/">Contact</Link>
-            <Link href="/cms/" style={{ color: "#008060", fontWeight: 700 }}>
-              CMS Editor
-            </Link>
           </nav>
         </div>
 

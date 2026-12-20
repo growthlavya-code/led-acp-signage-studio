@@ -2,6 +2,7 @@
 User-agent: *
 Allow: /
 Disallow: /cms/
+Disallow: /admin-cms/
 
 # Explicitly allow AI Answer & Generative Engines (GEO / AEO)
 User-agent: GPTBot

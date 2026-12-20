@@ -40,7 +40,6 @@ export default function SiteFooter() {
               <li><Link href="/studio/">3D Live Signboard Studio</Link></li>
               <li><Link href="/materials/">Materials &amp; LED Physics</Link></li>
               <li><Link href="/projects/">Installed Projects</Link></li>
-              <li><Link href="/cms/">Visual CMS Editor</Link></li>
               <li><Link href="/contact/">Contact &amp; Quote</Link></li>
             </ul>
           </div>

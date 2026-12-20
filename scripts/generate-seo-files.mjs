@@ -62,6 +62,7 @@ const robotsTxt = `# Namho Galaxy Signage — SEO, AEO & GEO Crawler Directives
 User-agent: *
 Allow: /
 Disallow: /cms/
+Disallow: /admin-cms/
 
 # Explicitly allow AI Answer & Generative Engines (GEO / AEO)
 User-agent: GPTBot

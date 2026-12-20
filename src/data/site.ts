@@ -92,6 +92,7 @@ export interface ProductCatalogItem {
   bestFor: string;
   warranty: string;
   description: string;
+  image: string;
   swatchBg: string;
   swatchColor: string;
   studioPreset: string;
@@ -109,6 +110,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     warranty: "5 Years ACP · 3 Years LED",
     description:
       "4mm PVDF exterior-grade ACP cladding on anti-rust MS frame with CNC-routed 3D acrylic letters and IP67 waterproof Samsung/LG LED modules.",
+    image: "/assets/products/acp-led-showroom.jpg",
     swatchBg: "linear-gradient(135deg, #141619, #2b303a)",
     swatchColor: "#f5b832",
     studioPreset: "acrylic-frontlit",
@@ -124,6 +126,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     warranty: "3 Years LED & Cast Acrylic",
     description:
       "Laser-cut cast acrylic front face with 20mm–55mm raised side returns, spotless diffuser glow, and 12V Mean Well waterproof SMPS.",
+    image: "/assets/products/acrylic-3d-letters.jpg",
     swatchBg: "linear-gradient(135deg, #0f172a, #1e3a8a)",
     swatchColor: "#ffffff",
     studioPreset: "acrylic-frontlit",
@@ -139,6 +142,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     warranty: "5 Years Rust-Free SS 304",
     description:
       "PVD-coated Titanium Gold, Rose Gold, or Mirror Silver 304 Stainless Steel letters with architectural warm-white 3000K halo backlighting.",
+    image: "/assets/products/ss-gold-halo.jpg",
     swatchBg: "linear-gradient(135deg, #9a6b12, #f5b832)",
     swatchColor: "#0a0c10",
     studioPreset: "ss-gold-halo",
@@ -154,6 +158,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     warranty: "2 Years Silicone Neon",
     description:
       "Shatterproof 12V silicone LED neon flex CNC-grooved onto clear or matte black cast acrylic backing with dimmer & remote controller.",
+    image: "/assets/products/neon-sign-lounge.jpg",
     swatchBg: "linear-gradient(135deg, #240b36, #c31432)",
     swatchColor: "#ffe4f2",
     studioPreset: "neon-flex",
@@ -169,6 +174,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     warranty: "5 Years Structural Warranty",
     description:
       "Full architectural ACP elevation with gold mirror inlay, crystal-lit 3D emblems, weatherproof wiring, and turnkey pan-India installation.",
+    image: "/assets/jewellery-board.jpg",
     swatchBg: "linear-gradient(135deg, #1b150c, #5c3f14)",
     swatchColor: "#ffd97d",
     studioPreset: "ss-gold-halo",
@@ -184,6 +190,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     warranty: "2 Years Controller & Modules",
     description:
       "High-brightness outdoor P10 / P6 scrolling & full-color LED display boards with Wi-Fi mobile app control for live offers and notices.",
+    image: "/assets/products/pixel-led-display.jpg",
     swatchBg: "linear-gradient(135deg, #06283d, #1363df)",
     swatchColor: "#7dd3fc",
     studioPreset: "acrylic-frontlit",

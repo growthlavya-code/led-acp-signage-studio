@@ -11,7 +11,6 @@ import {
   Grid2x2,
   MapPin,
   Phone,
-  Sliders,
   Menu,
   X,
   FileText,
@@ -98,9 +97,6 @@ export default function SiteHeader() {
         </nav>
 
         <div className="nav-cta-group">
-          <Link href="/cms/" className="btn btn-outline-dark btn-sm" title="Open Shopify + Elementor Visual CMS">
-            <Sliders size={14} /> Edit CMS
-          </Link>
           <Link href="/studio/" id="nav-open-studio" className="btn btn-black btn-sm">
             <Box size={14} /> 3D Studio
           </Link>
@@ -134,9 +130,6 @@ export default function SiteHeader() {
         </Link>
         <Link href="/studio/" onClick={() => setDrawerOpen(false)} className={isActive("/studio") ? "is-active" : ""}>
           <Box size={15} /> 3D Live Signboard Studio
-        </Link>
-        <Link href="/cms/" onClick={() => setDrawerOpen(false)} className={isActive("/cms") ? "is-active" : ""}>
-          <Sliders size={15} /> Visual CMS Editor
         </Link>
         <Link href="/cities/" onClick={() => setDrawerOpen(false)} className={isActive("/cities") ? "is-active" : ""}>
           <MapPin size={15} /> Pan-India Service Areas
