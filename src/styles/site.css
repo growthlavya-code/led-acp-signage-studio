@@ -705,8 +705,8 @@ img {
   cursor: pointer;
   font-family: inherit;
   display: flex;
-  align-items: flex-start;
-  gap: 13px;
+  align-items: center;
+  gap: 14px;
   transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 
@@ -723,14 +723,15 @@ img {
 }
 
 .layer-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   background: var(--off-white);
   color: var(--ink);
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
   font-size: 13px;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -742,19 +743,26 @@ img {
   color: var(--black);
 }
 
-.layer-btn strong {
-  display: block;
-  font-size: 14px;
-  margin-bottom: 2px;
+.layer-btn > div {
+  flex: 1;
+  min-width: 0;
 }
 
-.layer-btn span {
+.layer-btn strong {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.3;
+  margin-bottom: 3px;
+}
+
+.layer-btn > div span {
   display: block;
   font-size: 12.5px;
+  line-height: 1.5;
   color: var(--ink-secondary);
 }
 
-.layer-btn.is-active span {
+.layer-btn.is-active > div span {
   color: #c5ccd8;
 }
 
