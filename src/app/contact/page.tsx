@@ -9,23 +9,51 @@ import WhatsAppFab from "@/components/WhatsAppFab";
 import GoogleReviewsSection from "@/components/GoogleReviewsSection";
 import SocialLinksBar from "@/components/SocialLinksBar";
 
+import { sanitizeTextInput } from "@/lib/security";
+
 export default function ContactPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
-  const [boardType, setBoardType] = useState("ACP LED Frontlit Sign Board");
+  const [boardType, setBoardType] = useState("ACP LED Sign Board");
   const [size, setSize] = useState("");
   const [notes, setNotes] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [lastSubmitAt, setLastSubmitAt] = useState(0);
+  const [formError, setFormError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError("");
+
+    // Silent honeypot trap for automated spam bots
+    if (honeypot.trim().length > 0) return;
+
+    // 10-second submission cooldown against rapid spam abuse
+    if (Date.now() - lastSubmitAt < 10_000) {
+      setFormError("Please wait a few seconds before sending another quote request.");
+      return;
+    }
+
+    const cleanName = sanitizeTextInput(name, 100);
+    const cleanPhone = sanitizeTextInput(phone, 24);
+    const cleanCity = sanitizeTextInput(city, 80);
+    const cleanSize = sanitizeTextInput(size, 60);
+    const cleanNotes = sanitizeTextInput(notes, 400);
+
+    if (cleanPhone.replace(/\D/g, "").length < 10) {
+      setFormError("Please enter a valid 10-digit phone or WhatsApp number.");
+      return;
+    }
+
+    setLastSubmitAt(Date.now());
     const msg = `Hi Namho Galaxy Signage! Quote Request:
-Name/Shop: ${name || "Not specified"}
-Phone: ${phone || "Not specified"}
-City: ${city || "Not specified"}
-Board Type: ${boardType}
-Approx Size: ${size || "Need site measurement"}
-Notes: ${notes || "-"}`;
+Name/Shop: ${cleanName || "Not specified"}
+Phone: ${cleanPhone}
+City: ${cleanCity || "Not specified"}
+Board Type: ${sanitizeTextInput(boardType, 80)}
+Approx Size: ${cleanSize || "Need site measurement"}
+Notes: ${cleanNotes || "-"}`;
     window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
   };
 
@@ -92,18 +120,30 @@ Notes: ${notes || "-"}`;
                   Fill your shop details below and we will reply with a custom factory-direct quote and delivery schedule.
                 </p>
 
+                {/* Invisible honeypot field for automated spam bots */}
+                <input
+                  type="text"
+                  name="company_website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  aria-hidden="true"
+                  style={{ position: "absolute", left: "-9999px", opacity: 0, pointerEvents: "none" }}
+                />
+
                 <div style={{ display: "grid", gap: 12 }}>
                   <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 700 }}>
                     Your Name / Shop Name
-                    <input className="city-finder-input" required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Shree Ganesh Jewellers" />
+                    <input className="city-finder-input" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Shree Ganesh Jewellers" />
                   </label>
                   <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 700 }}>
                     Phone / WhatsApp Number
-                    <input className="city-finder-input" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98XXX XXXXX" />
+                    <input className="city-finder-input" type="tel" required maxLength={24} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98XXX XXXXX" />
                   </label>
                   <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 700 }}>
                     Your City &amp; State
-                    <input className="city-finder-input" required value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Jodhpur, Pali, Jaipur, Mumbai, Surat..." />
+                    <input className="city-finder-input" required maxLength={80} value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Jodhpur, Pali, Jaipur, Mumbai, Surat..." />
                   </label>
                   <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 700 }}>
                     Signboard / Service Type
@@ -121,12 +161,17 @@ Notes: ${notes || "-"}`;
                   </label>
                   <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 700 }}>
                     Approx. Size (Width × Height in ft)
-                    <input className="city-finder-input" value={size} onChange={(e) => setSize(e.target.value)} placeholder="e.g. 12ft × 4ft" />
+                    <input className="city-finder-input" maxLength={60} value={size} onChange={(e) => setSize(e.target.value)} placeholder="e.g. 12ft × 4ft" />
                   </label>
                   <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 700 }}>
                     Additional Notes
-                    <textarea className="city-finder-input" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Any preferred ACP color, logo details, or urgent timeline..." />
+                    <textarea className="city-finder-input" rows={3} maxLength={400} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Any preferred ACP color, logo details, or urgent timeline..." />
                   </label>
+                  {formError && (
+                    <div role="alert" style={{ fontSize: 13, fontWeight: 700, color: "#dc2626" }}>
+                      {formError}
+                    </div>
+                  )}
                   <button type="submit" className="btn btn-whatsapp" style={{ width: "100%", marginTop: 4 }}>
                     Send Quote Request on WhatsApp ({SITE_INFO.phonePrimary})
                   </button>

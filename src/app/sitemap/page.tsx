@@ -8,6 +8,7 @@ import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
 import SitemapClient from "@/components/SitemapClient";
 import { DynamicYear } from "@/components/DynamicYear";
+import { safeJsonLd } from "@/lib/security";
 
 export async function generateMetadata(): Promise<Metadata> {
   const year = getCurrentYear();
@@ -38,7 +39,7 @@ export default function SitemapPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(sitemapSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(sitemapSchema) }}
       />
 
       <SiteHeader />

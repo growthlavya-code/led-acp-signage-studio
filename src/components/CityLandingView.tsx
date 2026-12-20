@@ -27,6 +27,7 @@ import {
 } from "@/data/products";
 import { buildCityJsonLd } from "@/lib/seo-schema";
 import { buildCityKeywords } from "@/lib/seo-keywords";
+import { safeJsonLd } from "@/lib/security";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
 import WhatsAppFab from "./WhatsAppFab";
@@ -107,7 +108,7 @@ export default function CityLandingView({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       <SiteHeader />

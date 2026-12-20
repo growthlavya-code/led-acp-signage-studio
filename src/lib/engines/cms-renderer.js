@@ -6,13 +6,15 @@ const BP = process.env.NEXT_PUBLIC_BASE_PATH || "";
  */
 
 import { SECTION_TYPES } from "./cms-data";
+import { safeUrl, safeMediaUrl, safeCssColor } from "@/lib/security";
 
 export function esc(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function getSectionMeta(type) {
@@ -85,11 +87,11 @@ export function renderFooterHTML(siteData) {
           <img src="${BP}/assets/brand/namho-logo.png" alt="${esc(brand.name)}" class="footer-brand-logo-img" />
           <p style="margin:0 0 8px;font-size:13.5px;max-width:32ch;">Signage is more than brand identification — it is a vital business asset. Est. 2009 · GST: ${esc(brand.gst)}</p>
           <div class="social-links-bar social-links-dark">
-            <a href="https://www.instagram.com/namhogalaxysignage/" target="_blank" rel="noopener" class="social-pill social-instagram" title="Instagram">IG</a>
-            <a href="https://www.facebook.com/namhogalaxywavesignage" target="_blank" rel="noopener" class="social-pill social-facebook" title="Facebook">FB</a>
-            <a href="https://www.youtube.com/@NAMHOGALAXYSIGNAGE" target="_blank" rel="noopener" class="social-pill social-youtube" title="YouTube">YT</a>
-            <a href="https://www.threads.com/@namhogalaxysignage" target="_blank" rel="noopener" class="social-pill social-threads" title="Threads">@</a>
-            <a href="https://in.pinterest.com/namhogalaxysignage/" target="_blank" rel="noopener" class="social-pill social-pinterest" title="Pinterest">P</a>
+            <a href="https://www.instagram.com/namhogalaxysignage/" target="_blank" rel="noopener noreferrer" class="social-pill social-instagram" title="Instagram">IG</a>
+            <a href="https://www.facebook.com/namhogalaxywavesignage" target="_blank" rel="noopener noreferrer" class="social-pill social-facebook" title="Facebook">FB</a>
+            <a href="https://www.youtube.com/@NAMHOGALAXYSIGNAGE" target="_blank" rel="noopener noreferrer" class="social-pill social-youtube" title="YouTube">YT</a>
+            <a href="https://www.threads.com/@namhogalaxysignage" target="_blank" rel="noopener noreferrer" class="social-pill social-threads" title="Threads">@</a>
+            <a href="https://in.pinterest.com/namhogalaxysignage/" target="_blank" rel="noopener noreferrer" class="social-pill social-pinterest" title="Pinterest">P</a>
           </div>
         </div>
         <div class="footer-col">
@@ -118,7 +120,7 @@ export function renderFooterHTML(siteData) {
       </div>
     </div>
   </footer>
-  <a href="https://wa.me/${esc(brand.whatsappDigits)}?text=${encodeURIComponent(`Hi ${brand.name}, I want a quote for a 3D LED & ACP signboard!`)}" class="whatsapp-fab" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <a href="https://wa.me/${esc(String(brand.whatsappDigits || "").replace(/\D/g, ""))}?text=${encodeURIComponent(`Hi ${brand.name}, I want a quote for a 3D LED & ACP signboard!`)}" class="whatsapp-fab" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.87 11.87 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.89-9.88 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.08 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
     <span>WhatsApp Quote</span>
   </a>`;
@@ -130,13 +132,15 @@ function ed(editable, field) {
 
 export function renderSectionMarkup(section, brand, { editable = false } = {}) {
   const { type, data = {}, style = {} } = section;
-  const surface = style.surface || "white";
+  const surface = ["white", "soft", "black"].includes(style.surface) ? style.surface : "white";
   const isDark = surface === "black";
   const glassCls = isDark ? "glass-dark" : "glass-light";
   const secCls = `section section-${surface}${style.hideMobile ? " cms-hide-mobile" : ""}`;
-  const padY = Number(style.paddingY ?? 80);
-  const inlineCss = `padding-top:${padY}px;padding-bottom:${padY}px;${style.customBg ? `background:${style.customBg};` : ""}${style.accentColor ? `--gold:${style.accentColor};--gold-bright:${style.accentColor};` : ""}`;
-  const anchorAttr = style.anchorId ? ` id="${esc(style.anchorId)}"` : "";
+  const padY = Math.max(0, Math.min(240, Number(style.paddingY ?? 80) || 80));
+  const cleanBg = safeCssColor(style.customBg);
+  const cleanAccent = safeCssColor(style.accentColor);
+  const inlineCss = `padding-top:${padY}px;padding-bottom:${padY}px;${cleanBg ? `background:${cleanBg};` : ""}${cleanAccent ? `--gold:${cleanAccent};--gold-bright:${cleanAccent};` : ""}`;
+  const anchorAttr = style.anchorId ? ` id="${esc(String(style.anchorId).replace(/[^a-zA-Z0-9_-]/g, ""))}"` : "";
   const headAlign = style.align === "center" ? "text-align:center;margin-left:auto;margin-right:auto;" : "";
 
   switch (type) {
@@ -144,8 +148,8 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
       return `
       <section class="hero"${anchorAttr}>
         <div class="hero-video-wrap" aria-hidden="true">
-          <video id="hero-bg-video" class="hero-video" autoplay muted loop playsinline preload="auto" poster="${esc(data.posterSrc || `${BP}/assets/jewellery-board.jpg`)}">
-            <source src="${esc(data.videoSrc || `${BP}/assets/hero-bg.mp4`)}" type="video/mp4" />
+          <video id="hero-bg-video" class="hero-video" autoplay muted loop playsinline preload="auto" poster="${esc(safeMediaUrl(data.posterSrc, `${BP}/assets/jewellery-board.jpg`))}">
+            <source src="${esc(safeMediaUrl(data.videoSrc, `${BP}/assets/hero-bg.mp4`))}" type="video/mp4" />
           </video>
           <div class="hero-video-scrim"></div>
         </div>
@@ -154,7 +158,7 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           <h1${ed(editable, "headline")}>${esc(data.headline)}</h1>
           <p class="hero-sub"${ed(editable, "subtitle")}>${esc(data.subtitle)}</p>
           <div class="hero-actions">
-            <a href="${esc(data.secondaryHref || `${BP}/products/`)}" class="btn btn-gold">${esc(data.ctaLabel || "Explore 28 Products →")}</a>
+            <a href="${esc(safeUrl(data.secondaryHref, `${BP}/products/`))}" class="btn btn-gold">${esc(data.ctaLabel || "Explore 28 Products →")}</a>
             <a href="${BP}/contact/" class="btn btn-whatsapp">WhatsApp Quote</a>
           </div>
         </div>
@@ -162,7 +166,7 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
 
     case "page-banner":
       return `
-      <section class="page-banner${style.hideMobile ? " cms-hide-mobile" : ""}"${anchorAttr} style="${style.customBg ? `background:${style.customBg};` : ""}">
+      <section class="page-banner${style.hideMobile ? " cms-hide-mobile" : ""}"${anchorAttr} style="${cleanBg ? `background:${cleanBg};` : ""}">
         <div class="container" style="${headAlign}">
           ${data.eyebrow ? `<p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>` : ""}
           <h1${ed(editable, "headline")}>${esc(data.headline)}</h1>
@@ -270,13 +274,13 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
             ${(data.items || [])
               .map(
                 (it) => `
-              <article class="feature-card ${glassCls}" style="border-radius:${Number(style.radius ?? 16)}px">
-                <div class="swatch-bar" style="background:${esc(it.swatchBg || "#141619")};color:${esc(it.swatchColor || "#fff")};">${esc(it.badge)}</div>
+              <article class="feature-card ${glassCls}" style="border-radius:${Math.max(0, Math.min(48, Number(style.radius ?? 16) || 16))}px">
+                <div class="swatch-bar" style="background:${esc(safeCssColor(it.swatchBg, "#141619"))};color:${esc(safeCssColor(it.swatchColor, "#fff"))};">${esc(it.badge)}</div>
                 <h3>${esc(it.title)}</h3>
                 <p>${esc(it.description)}</p>
                 <div class="card-foot">
                   <span>${esc(it.price)}</span>
-                  <a href="${esc(it.linkHref || `${BP}/contact/`)}" style="color:var(--gold);">${esc(it.linkLabel || "Get Quote →")}</a>
+                  <a href="${esc(safeUrl(it.linkHref, `${BP}/contact/`))}" style="color:var(--gold);">${esc(it.linkLabel || "Get Quote →")}</a>
                 </div>
               </article>`
               )
@@ -328,7 +332,7 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
               .map(
                 (it) => `
               <article class="feature-card ${glassCls}">
-                <div class="swatch-bar" style="background:${esc(it.bg)};color:${esc(it.color)};">${esc(it.badge)}</div>
+                <div class="swatch-bar" style="background:${esc(safeCssColor(it.bg, "#141619"))};color:${esc(safeCssColor(it.color, "#fff"))};">${esc(it.badge)}</div>
                 <h3>${esc(it.name)}</h3>
                 <p>${esc(it.desc)}</p>
                 <div class="card-foot"><a href="${BP}/contact/" style="color:var(--gold);">Get Quote →</a></div>
@@ -362,14 +366,14 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
               .map(
                 (it) => `
               <article class="project-card ${glassCls}" data-category="${esc(it.category || "retail")}">
-                <img src="${esc(it.image)}" alt="${esc(it.title)}" loading="lazy" />
+                <img src="${esc(safeMediaUrl(it.image, `${BP}/assets/jewellery-board.jpg`))}" alt="${esc(it.title)}" loading="lazy" />
                 <div class="project-body">
                   <span class="project-spec">${esc(it.spec)}</span>
                   <h3>${esc(it.title)}</h3>
                   <p>${esc(it.description)}</p>
                   <div class="card-foot" style="margin-top:10px;">
                     <span>${esc(it.city || "India")}</span>
-                    <a href="${esc(it.studioUrl || `${BP}/contact/`)}" style="color:var(--gold);">Request Similar Quote →</a>
+                    <a href="${esc(safeUrl(it.studioUrl, `${BP}/contact/`))}" style="color:var(--gold);">Request Similar Quote →</a>
                   </div>
                 </div>
               </article>`
@@ -461,7 +465,7 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
               <div class="form-field"><label>Board Type</label><select id="q-type"><option>ACP LED Sign Board &amp; Elevation</option><option>3D Acrylic &amp; Golden LED Letters</option><option>S.S. 304 Gold / Rose Gold Letters</option><option>Custom Silicone Neon &amp; Glow Sign Board</option><option>P10 Running / Pixel LED Display</option><option>Flex Printing / UV Printing / LED Name Plate</option></select></div>
               <div class="form-field"><label>Size &amp; City</label><textarea id="q-notes" rows="3" placeholder="e.g. 12×4 ft signboard in Jodhpur"></textarea></div>
               <button type="submit" class="btn btn-black" id="q-submit-btn">Send Factory Quote Request</button>
-              <a id="q-wa-direct" class="btn btn-gold" target="_blank" rel="noopener" hidden>Open in WhatsApp →</a>
+              <a id="q-wa-direct" class="btn btn-gold" target="_blank" rel="noopener noreferrer" hidden>Open in WhatsApp →</a>
             </form>
           </div>
         </div>
@@ -476,8 +480,8 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
             <h2 style="font-family:var(--font-display);font-size:clamp(1.75rem,3.3vw,2.5rem);letter-spacing:-0.03em;margin:0 0 12px;"${ed(editable, "heading")}>${esc(data.heading)}</h2>
             <p style="max-width:56ch;margin:0 auto 24px;"${ed(editable, "body")}>${esc(data.body)}</p>
             <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;">
-              ${data.primaryLabel ? `<a href="${esc(data.primaryHref || `${BP}/contact/`)}" class="btn ${isDark ? "btn-gold" : "btn-black"}">${esc(data.primaryLabel)}</a>` : ""}
-              ${data.secondaryLabel ? `<a href="${esc(data.secondaryHref || `${BP}/contact/`)}" class="btn ${isDark ? "btn-outline-light" : "btn-outline-dark"}">${esc(data.secondaryLabel)}</a>` : ""}
+              ${data.primaryLabel ? `<a href="${esc(safeUrl(data.primaryHref, `${BP}/contact/`))}" class="btn ${isDark ? "btn-gold" : "btn-black"}">${esc(data.primaryLabel)}</a>` : ""}
+              ${data.secondaryLabel ? `<a href="${esc(safeUrl(data.secondaryHref, `${BP}/contact/`))}" class="btn ${isDark ? "btn-outline-light" : "btn-outline-dark"}">${esc(data.secondaryLabel)}</a>` : ""}
             </div>
           </div>
         </div>

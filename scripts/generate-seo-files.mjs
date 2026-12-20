@@ -57,31 +57,46 @@ ${urlEntries.join("\n")}
 </urlset>
 `;
 
-// 2. public/robots.txt (SEO + AEO + GEO crawler-friendly)
+// 2. public/robots.txt (SEO + AEO + GEO crawler-friendly, admin & private paths hardened)
 const robotsTxt = `# Namho Galaxy Signage — SEO, AEO & GEO Crawler Directives
 User-agent: *
 Allow: /
 Disallow: /cms/
 Disallow: /admin-cms/
+Disallow: /page/
+Disallow: /.env
+Disallow: /.git/
 
-# Explicitly allow AI Answer & Generative Engines (GEO / AEO)
+# Explicitly allow AI Answer & Generative Engines (GEO / AEO) on public pages only
 User-agent: GPTBot
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 Sitemap: ${SITE_URL}/sitemap.xml
 # AI Knowledge Summary (GEO standard)

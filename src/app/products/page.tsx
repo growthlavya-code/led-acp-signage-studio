@@ -13,6 +13,7 @@ import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
 import ProductsCatalogClient from "@/components/ProductsCatalogClient";
 import { DynamicYear } from "@/components/DynamicYear";
+import { safeJsonLd } from "@/lib/security";
 
 export async function generateMetadata(): Promise<Metadata> {
   const year = getCurrentYear();
@@ -78,7 +79,7 @@ export default function ProductsPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productGraph) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(productGraph) }}
       />
 
       <SiteHeader />

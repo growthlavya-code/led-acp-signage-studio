@@ -3,25 +3,40 @@ User-agent: *
 Allow: /
 Disallow: /cms/
 Disallow: /admin-cms/
+Disallow: /page/
+Disallow: /.env
+Disallow: /.git/
 
-# Explicitly allow AI Answer & Generative Engines (GEO / AEO)
+# Explicitly allow AI Answer & Generative Engines (GEO / AEO) on public pages only
 User-agent: GPTBot
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /cms/
+Disallow: /admin-cms/
 
 Sitemap: https://namhogalaxysignage.com/sitemap.xml
 # AI Knowledge Summary (GEO standard)

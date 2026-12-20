@@ -34,6 +34,8 @@ export const metadata: Metadata = {
   },
 };
 
+import { safeJsonLd } from "@/lib/security";
+
 export default function RootLayout({
   children,
 }: {
@@ -57,7 +59,7 @@ export default function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgGraph) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(orgGraph) }}
         />
       </head>
       <body>

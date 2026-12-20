@@ -7,53 +7,202 @@ import "@/styles/cms.css";
 import { initCmsEditorEngine } from "@/lib/engines/cms-editor";
 import { SITE_INFO, withBasePath } from "@/data/site";
 
-const AUTH_SESSION_KEY = "namho_cms_auth_session_v1";
-const AUTH_CRED_KEY = "namho_cms_custom_cred_v1";
+import { timingSafeEqualStr } from "@/lib/security";
 
-// Default credentials: ID = "namho-admin", Password = "Namho@2009"
+const AUTH_SESSION_KEY = "namho_cms_auth_session_v2";
+const AUTH_CRED_KEY = "namho_cms_custom_cred_v2";
+const AUTH_LOCKOUT_KEY = "namho_cms_lockout_v1";
+const SESSION_IDLE_MS = 30 * 60 * 1000; // 30 minutes auto-logout
+const PBKDF2_ITERATIONS = 120_000;
+
 const DEFAULT_ADMIN_ID = "namho-admin";
-// SHA-256 of "namho-admin::Namho@2009"
-const DEFAULT_CRED_HASH =
-  "a007200f133b42a169bf0489bc6cb064694131cf0f340c01f079e883180c0d39";
+const DEFAULT_PBKDF2_SALT = "namho-galaxy-signage-pbkdf2-v2-salt-2009";
+// Salted PBKDF2-SHA256 (120,000 iterations) — no plaintext secret stored in bundle
+const DEFAULT_PBKDF2_HASH =
+  "fbf8b463795d81c1b716125e3bc60fed19b045efa4ba5898d384dd3d4d835485";
+// Pure-JS SHA-256 fallback digest only when Web Crypto SubtleCrypto is unavailable (non-HTTPS localhost)
+const DEFAULT_SHA256_FALLBACK =
+  "4dc62460a72428e3dfda050f814e1f8ef9aa066b9dd8858b199d6b3d37298049";
 
-async function sha256Hex(text: string): Promise<string> {
-  if (typeof crypto !== "undefined" && crypto.subtle) {
-    const buf = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(text)
-    );
-    return Array.from(new Uint8Array(buf))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
+function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function generateSaltHex(): string {
+  const arr = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    crypto.getRandomValues(arr);
+  } else {
+    for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
   }
-  // Fallback deterministic hash only if SubtleCrypto is unavailable on insecure context
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
+  return bytesToHex(arr);
+}
+
+// Minimal RFC 6234 SHA-256 fallback for insecure HTTP localhost contexts where crypto.subtle is unavailable
+function sha256PureJs(ascii: string): string {
+  const rightRotate = (value: number, amount: number) =>
+    (value >>> amount) | (value << (32 - amount));
+  const mathPow = Math.pow;
+  const maxWord = mathPow(2, 32);
+  let result = "";
+  const words: number[] = [];
+  const asciiBitLength = ascii.length * 8;
+  const hash: number[] = [];
+  const k: number[] = [];
+  let primeCounter = 0;
+  const isComposite: Record<number, number> = {};
+  for (let candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+    }
   }
-  return `fb_${(h >>> 0).toString(16)}`;
+  ascii += "\x80";
+  while ((ascii.length % 64) - 56) ascii += "\x00";
+  for (let i = 0; i < ascii.length; i++) {
+    const j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << (((3 - i) % 4) * 8);
+  }
+  words[words.length] = (asciiBitLength / maxWord) | 0;
+  words[words.length] = asciiBitLength;
+  for (let j = 0; j < words.length; ) {
+    const w = words.slice(j, (j += 16));
+    const oldHash = hash.slice(0);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15],
+        w2 = w[i - 2];
+      const a = hash[0],
+        e = hash[4];
+      const temp1 =
+        hash[7] +
+        (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+        ((e & hash[5]) ^ (~e & hash[6])) +
+        k[i] +
+        (w[i] =
+          i < 16
+            ? w[i]
+            : (w[i - 16] +
+                (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                w[i - 7] +
+                (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+              0);
+      const temp2 =
+        (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+        ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash.unshift((temp1 + temp2) | 0);
+      hash[4] = (hash[4] + temp1) | 0;
+      hash.pop();
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) {
+    for (let j = 3; j + 1; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? "0" : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+
+async function derivePbkdf2Hex(
+  secret: string,
+  salt: string,
+  iterations = PBKDF2_ITERATIONS
+): Promise<string | null> {
+  if (typeof crypto === "undefined" || !crypto.subtle) return null;
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: enc.encode(salt), iterations, hash: "SHA-256" },
+    baseKey,
+    256
+  );
+  return bytesToHex(new Uint8Array(bits));
 }
 
 async function verifyLogin(adminId: string, password: string): Promise<boolean> {
   const cleanId = adminId.trim().toLowerCase();
   const payload = `${cleanId}::${password}`;
   const storedRaw = localStorage.getItem(AUTH_CRED_KEY);
+
   if (storedRaw) {
     try {
-      const parsed = JSON.parse(storedRaw);
-      const computed = await sha256Hex(payload);
-      return computed === parsed.hash;
+      const parsed = JSON.parse(storedRaw) as {
+        algo?: string;
+        salt?: string;
+        iterations?: number;
+        hash?: string;
+      };
+      if (parsed.hash && parsed.algo === "pbkdf2-sha256" && parsed.salt) {
+        const derived = await derivePbkdf2Hex(
+          payload,
+          parsed.salt,
+          parsed.iterations || PBKDF2_ITERATIONS
+        );
+        if (derived) return timingSafeEqualStr(derived, parsed.hash);
+      }
+      if (parsed.hash && parsed.algo === "sha256" && parsed.salt) {
+        return timingSafeEqualStr(
+          sha256PureJs(`${parsed.salt}::${payload}`),
+          parsed.hash
+        );
+      }
     } catch {
-      // fall through to default check
+      // fall through to default credential check
     }
   }
-  // Check default credentials cleanly (works both over HTTPS SubtleCrypto and HTTP localhost fallback)
-  if (cleanId === DEFAULT_ADMIN_ID && password === "Namho@2009") {
-    return true;
+
+  const pbkdf2 = await derivePbkdf2Hex(payload, DEFAULT_PBKDF2_SALT);
+  if (pbkdf2) {
+    return timingSafeEqualStr(pbkdf2, DEFAULT_PBKDF2_HASH);
   }
-  const computed = await sha256Hex(payload);
-  return computed === DEFAULT_CRED_HASH;
+  return timingSafeEqualStr(sha256PureJs(payload), DEFAULT_SHA256_FALLBACK);
+}
+
+interface LockoutState {
+  fails: number;
+  lockedUntil: number;
+}
+
+function readLockout(): LockoutState {
+  try {
+    const raw = localStorage.getItem(AUTH_LOCKOUT_KEY);
+    if (!raw) return { fails: 0, lockedUntil: 0 };
+    const parsed = JSON.parse(raw) as Partial<LockoutState>;
+    return {
+      fails: typeof parsed.fails === "number" ? parsed.fails : 0,
+      lockedUntil: typeof parsed.lockedUntil === "number" ? parsed.lockedUntil : 0,
+    };
+  } catch {
+    return { fails: 0, lockedUntil: 0 };
+  }
+}
+
+function writeLockout(state: LockoutState) {
+  try {
+    localStorage.setItem(AUTH_LOCKOUT_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function validateStrongPassword(pw: string): string | null {
+  if (pw.length < 10) return "Password must be at least 10 characters long.";
+  if (!/[A-Z]/.test(pw) || !/[a-z]/.test(pw))
+    return "Password must include both uppercase and lowercase letters.";
+  if (!/\d/.test(pw)) return "Password must include at least one number.";
+  if (!/[^A-Za-z0-9]/.test(pw))
+    return "Password must include at least one special symbol (e.g. @, #, !).";
+  return null;
 }
 
 export default function CmsAppWithAuth() {
@@ -67,6 +216,7 @@ export default function CmsAppWithAuth() {
 
   // Change password modal state
   const [pwModalOpen, setPwModalOpen] = useState(false);
+  const [currentPass, setCurrentPass] = useState("");
   const [newId, setNewId] = useState(DEFAULT_ADMIN_ID);
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
@@ -74,13 +224,61 @@ export default function CmsAppWithAuth() {
 
   useEffect(() => {
     try {
-      if (sessionStorage.getItem(AUTH_SESSION_KEY) === "1") {
-        setAuthed(true);
+      const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { ok?: boolean; lastActive?: number };
+        if (parsed.ok && parsed.lastActive && Date.now() - parsed.lastActive < SESSION_IDLE_MS) {
+          setAuthed(true);
+        } else {
+          sessionStorage.removeItem(AUTH_SESSION_KEY);
+        }
       }
+    } catch {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
     } finally {
       setChecking(false);
     }
   }, []);
+
+  // Auto-logout after 30 minutes of inactivity
+  useEffect(() => {
+    if (!authed) return;
+    const touchSession = () => {
+      try {
+        sessionStorage.setItem(
+          AUTH_SESSION_KEY,
+          JSON.stringify({ ok: true, lastActive: Date.now() })
+        );
+      } catch {
+        // ignore
+      }
+    };
+    const checkIdle = window.setInterval(() => {
+      try {
+        const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+        if (!raw) {
+          setAuthed(false);
+          return;
+        }
+        const parsed = JSON.parse(raw) as { lastActive?: number };
+        if (!parsed.lastActive || Date.now() - parsed.lastActive >= SESSION_IDLE_MS) {
+          sessionStorage.removeItem(AUTH_SESSION_KEY);
+          setAuthed(false);
+          setError("Session timed out after 30 minutes of inactivity. Please sign in again.");
+        }
+      } catch {
+        setAuthed(false);
+      }
+    }, 30_000);
+
+    window.addEventListener("pointerdown", touchSession, { passive: true });
+    window.addEventListener("keydown", touchSession, { passive: true });
+    return () => {
+      window.clearInterval(checkIdle);
+      window.removeEventListener("pointerdown", touchSession);
+      window.removeEventListener("keydown", touchSession);
+    };
+  }, [authed]);
 
   useEffect(() => {
     if (!authed) return;
@@ -93,19 +291,49 @@ export default function CmsAppWithAuth() {
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    const lock = readLockout();
+    if (lock.lockedUntil > Date.now()) {
+      const mins = Math.ceil((lock.lockedUntil - Date.now()) / 60_000);
+      setError(`Too many failed attempts. Login locked for ${mins} minute(s).`);
+      return;
+    }
+
     if (!adminId.trim() || !password) {
       setError("Please enter both Admin ID and Password.");
       return;
     }
+
     setSubmitting(true);
     try {
       const ok = await verifyLogin(adminId, password);
       if (ok) {
-        sessionStorage.setItem(AUTH_SESSION_KEY, "1");
+        writeLockout({ fails: 0, lockedUntil: 0 });
+        sessionStorage.setItem(
+          AUTH_SESSION_KEY,
+          JSON.stringify({ ok: true, lastActive: Date.now(), adminId: adminId.trim().toLowerCase() })
+        );
         setAuthed(true);
         setPassword("");
       } else {
-        setError("Invalid Admin ID or Password. Please try again.");
+        // Constant throttle against brute-force bots
+        await new Promise((r) => setTimeout(r, 450));
+        const nextFails = lock.fails + 1;
+        let lockedUntil = 0;
+        if (nextFails >= 8) {
+          lockedUntil = Date.now() + 15 * 60_000;
+        } else if (nextFails >= 5) {
+          lockedUntil = Date.now() + 5 * 60_000;
+        }
+        writeLockout({ fails: nextFails, lockedUntil });
+        if (lockedUntil > 0) {
+          const mins = Math.ceil((lockedUntil - Date.now()) / 60_000);
+          setError(`Account temporarily locked for ${mins} minutes after repeated failed logins.`);
+        } else {
+          setError(
+            `Invalid Admin ID or Password. (${Math.max(0, 5 - nextFails)} attempt(s) left before lockout)`
+          );
+        }
       }
     } finally {
       setSubmitting(false);
@@ -122,21 +350,68 @@ export default function CmsAppWithAuth() {
   const handleSaveNewCreds = async (e: React.FormEvent) => {
     e.preventDefault();
     setPwMsg("");
-    if (!newId.trim() || newPass.length < 6) {
-      setPwMsg("Admin ID required and Password must be at least 6 characters.");
+
+    const sessionRaw = sessionStorage.getItem(AUTH_SESSION_KEY);
+    const activeId = (() => {
+      try {
+        return JSON.parse(sessionRaw || "{}").adminId || DEFAULT_ADMIN_ID;
+      } catch {
+        return DEFAULT_ADMIN_ID;
+      }
+    })();
+
+    const currentValid = await verifyLogin(activeId, currentPass);
+    if (!currentValid) {
+      setPwMsg("Current password is incorrect.");
+      return;
+    }
+
+    if (!newId.trim() || newId.trim().length < 4) {
+      setPwMsg("Admin ID must be at least 4 characters.");
+      return;
+    }
+    const policyErr = validateStrongPassword(newPass);
+    if (policyErr) {
+      setPwMsg(policyErr);
       return;
     }
     if (newPass !== confirmPass) {
       setPwMsg("Passwords do not match.");
       return;
     }
+
     const cleanId = newId.trim().toLowerCase();
-    const hash = await sha256Hex(`${cleanId}::${newPass}`);
+    const salt = generateSaltHex();
+    const payload = `${cleanId}::${newPass}`;
+    const pbkdf2 = await derivePbkdf2Hex(payload, salt, PBKDF2_ITERATIONS);
+
     localStorage.setItem(
       AUTH_CRED_KEY,
-      JSON.stringify({ id: cleanId, hash, updatedAt: new Date().toISOString() })
+      JSON.stringify(
+        pbkdf2
+          ? {
+              id: cleanId,
+              algo: "pbkdf2-sha256",
+              salt,
+              iterations: PBKDF2_ITERATIONS,
+              hash: pbkdf2,
+              updatedAt: new Date().toISOString(),
+            }
+          : {
+              id: cleanId,
+              algo: "sha256",
+              salt,
+              hash: sha256PureJs(`${salt}::${payload}`),
+              updatedAt: new Date().toISOString(),
+            }
+      )
     );
-    setPwMsg("Admin ID & Password updated successfully!");
+    sessionStorage.setItem(
+      AUTH_SESSION_KEY,
+      JSON.stringify({ ok: true, lastActive: Date.now(), adminId: cleanId })
+    );
+    setPwMsg("Admin ID & Password updated securely!");
+    setCurrentPass("");
     setNewPass("");
     setConfirmPass("");
     setTimeout(() => {
@@ -524,22 +799,39 @@ export default function CmsAppWithAuth() {
             </div>
             <form onSubmit={handleSaveNewCreds} className="cms-modal-body">
               <div className="cms-field">
+                <label htmlFor="adm-cur-pass">Current Password</label>
+                <input
+                  id="adm-cur-pass"
+                  className="cms-input"
+                  type="password"
+                  autoComplete="current-password"
+                  value={currentPass}
+                  onChange={(e) => setCurrentPass(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="cms-field">
                 <label htmlFor="adm-new-id">New Admin ID</label>
                 <input
                   id="adm-new-id"
                   className="cms-input"
                   type="text"
+                  maxLength={60}
                   value={newId}
                   onChange={(e) => setNewId(e.target.value)}
                   required
                 />
               </div>
               <div className="cms-field">
-                <label htmlFor="adm-new-pass">New Password (min 6 chars)</label>
+                <label htmlFor="adm-new-pass">
+                  New Strong Password (10+ chars, Upper, Lower, Number &amp; Symbol)
+                </label>
                 <input
                   id="adm-new-pass"
                   className="cms-input"
                   type="password"
+                  autoComplete="new-password"
+                  minLength={10}
                   value={newPass}
                   onChange={(e) => setNewPass(e.target.value)}
                   required
@@ -551,13 +843,15 @@ export default function CmsAppWithAuth() {
                   id="adm-conf-pass"
                   className="cms-input"
                   type="password"
+                  autoComplete="new-password"
+                  minLength={10}
                   value={confirmPass}
                   onChange={(e) => setConfirmPass(e.target.value)}
                   required
                 />
               </div>
               {pwMsg && (
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: pwMsg.includes("success") ? "#008060" : "#dc2626" }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: pwMsg.includes("securely") ? "#008060" : "#dc2626" }}>
                   {pwMsg}
                 </div>
               )}

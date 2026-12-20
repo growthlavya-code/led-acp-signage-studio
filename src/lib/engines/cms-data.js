@@ -446,11 +446,13 @@ export function createDefaultSiteData() {
   };
 }
 
+import { stripDangerousKeys } from "@/lib/security";
+
 export function loadSavedSiteData() {
   try {
     const raw = localStorage.getItem(CMS_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
+    if (!raw || raw.length > 2_000_000) return null;
+    const parsed = stripDangerousKeys(JSON.parse(raw));
     if (parsed && parsed.brand && Array.isArray(parsed.pages) && parsed.pages.length) {
       return parsed;
     }
@@ -719,11 +721,15 @@ export class CMSStore {
   }
 
   importJSON(parsed) {
-    if (!parsed || !parsed.brand || !Array.isArray(parsed.pages)) {
+    const clean = stripDangerousKeys(parsed);
+    if (!clean || !clean.brand || !Array.isArray(clean.pages) || clean.pages.length === 0 || clean.pages.length > 100) {
       throw new Error("Invalid Namho Galaxy CMS JSON file.");
     }
+    if (JSON.stringify(clean).length > 2_000_000) {
+      throw new Error("CMS JSON backup exceeds safe 2MB size limit.");
+    }
     this.pushHistory();
-    this.data = parsed;
+    this.data = clean;
     this.activePageId = this.data.pages[0]?.id || "home";
     this.selectedSectionId = this.data.pages[0]?.sections[0]?.id || null;
     this.notify({ source: "structure" });
