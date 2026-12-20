@@ -507,6 +507,7 @@ body {
   height: 0;
   overflow: visible;
   display: flex;
+  align-items: flex-start;
   justify-content: center;
   pointer-events: none;
 }
