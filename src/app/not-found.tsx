@@ -1,75 +1,63 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { BASE_PATH } from "@/data/site";
-import { resolveCityProfile, type ResolvedCityProfile } from "@/data/cities";
-import CityLandingView from "@/components/CityLandingView";
+import { MapPin, SearchX, Home, Layers, Globe } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import WhatsAppFab from "@/components/WhatsAppFab";
+import { ALL_INDIA_CITIES, STATES_COUNT } from "@/data/cities";
 
-/**
- * Zero-404 Dynamic Any-City Fallback:
- * On static hosts (like GitHub Pages), 176+ Indian cities are pre-rendered as static HTML.
- * If a visitor opens ANY unlisted Indian city/town directly via /<city-name> (e.g. /sumerpur, /mount-abu, /falna),
- * GitHub Pages serves 404.html which hydrates this component and renders a full, tailored CityLandingView live!
- */
-export default function NotFound() {
-  const [dynamicCity, setDynamicCity] = useState<ResolvedCityProfile | null>(null);
-  const [checked, setChecked] = useState(false);
-
-  useEffect(() => {
-    try {
-      let path = window.location.pathname || "/";
-      if (BASE_PATH && path.startsWith(BASE_PATH)) {
-        path = path.slice(BASE_PATH.length) || "/";
-      }
-      const segments = path.split("/").filter(Boolean);
-      if (segments.length === 1) {
-        const resolved = resolveCityProfile(segments[0]);
-        if (resolved) {
-          setDynamicCity(resolved);
-        }
-      }
-    } finally {
-      setChecked(true);
-    }
-  }, []);
-
-  if (dynamicCity) {
-    return <CityLandingView city={dynamicCity} isDynamicFallback />;
-  }
-
-  if (!checked) {
-    return (
-      <div style={{ minHeight: "60vh", display: "grid", placeItems: "center", fontFamily: "var(--font-sans)" }}>
-        Loading page…
-      </div>
-    );
-  }
-
+export default function NotFoundPage() {
   return (
     <>
       <SiteHeader />
-      <main className="section section-white" style={{ paddingTop: 140, minHeight: "70vh" }}>
-        <div className="container">
-          <div style={{ textAlign: "center", marginBottom: 36 }}>
-            <p className="eyebrow">NAMHO GALAXY SIGNAGE</p>
-            <h1 style={{ fontFamily: "var(--font-display)", margin: "0 0 10px" }}>
-              Page Not Found
-            </h1>
-            <p style={{ color: "var(--ink-secondary)", maxWidth: "56ch", margin: "0 auto 24px" }}>
-              Explore our custom LED &amp; ACP signboards, ACP elevations, 3D acrylic letters, Flex &amp; UV printing, or browse our full 28-product catalogue.
+      <main>
+        <section className="page-banner" style={{ paddingBottom: 60 }}>
+          <div className="container" style={{ textAlign: "center" }}>
+            <div
+              style={{
+                width: 64,
+                height: 64,
+                borderRadius: 18,
+                background: "rgba(245, 184, 50, 0.14)",
+                border: "1px solid rgba(245, 184, 50, 0.35)",
+                color: "#f5b832",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                marginBottom: 18,
+              }}
+            >
+              <SearchX size={30} />
+            </div>
+            <p className="eyebrow" style={{ justifyContent: "center" }}>
+              HTTP 404 · PAGE OR LOCATION NOT FOUND
             </p>
-            <div className="hero-actions">
-              <Link href="/" className="btn btn-black">Back to Homepage</Link>
-              <Link href="/products/" className="btn btn-gold">View All 28 Products</Link>
-              <Link href="/contact/" className="btn btn-outline-dark">Contact Factory</Link>
+            <h1 style={{ marginBottom: 14 }}>
+              404 — Invalid URL or Misspelled Location
+            </h1>
+            <p style={{ maxWidth: "60ch", margin: "0 auto 26px" }}>
+              The page, city, town, tehsil, or state URL you entered does not
+              exist or may have a spelling mistake. We only serve verified
+              Indian states, cities, towns, and tehsils ({ALL_INDIA_CITIES.length.toLocaleString("en-IN")}+ official locations across {STATES_COUNT} States &amp; UTs).
+            </p>
+            <div className="hero-actions" style={{ justifyContent: "center" }}>
+              <Link href="/" className="btn btn-gold">
+                <Home size={15} /> Go to Homepage
+              </Link>
+              <Link href="/cities/" className="btn btn-outline-light">
+                <MapPin size={15} /> Search Verified Cities &amp; Tehsils
+              </Link>
+              <Link href="/products/" className="btn btn-outline-light">
+                <Layers size={15} /> All 28 Products
+              </Link>
+              <Link href="/sitemap/" className="btn btn-outline-light">
+                <Globe size={15} /> Full Sitemap
+              </Link>
             </div>
           </div>
-        </div>
+        </section>
       </main>
       <SiteFooter />
+      <WhatsAppFab message="Hi Namho Galaxy Signage, I am looking for LED & ACP signboard services in my city!" />
     </>
   );
 }

@@ -121,23 +121,39 @@ export default function CityLandingView({
               <Link href="/">Home</Link>
               <ChevronRight size={13} />
               <Link href="/cities/">All India</Link>
-              {city.state !== "India" && city.state !== city.name && (
+              {city.state !== city.name && (
                 <>
                   <ChevronRight size={13} />
-                  <span>{city.state}</span>
+                  <Link
+                    href={`/${city.state.toLowerCase().replace(/[^a-z0-9]+/g, "-")}/`}
+                    prefetch={false}
+                  >
+                    {city.state}
+                  </Link>
+                </>
+              )}
+              {city.district && city.district !== city.name && (
+                <>
+                  <ChevronRight size={13} />
+                  <span>{city.district} District</span>
                 </>
               )}
               <ChevronRight size={13} />
-              <span style={{ color: "var(--gold-bright)" }}>{city.name}</span>
+              <span style={{ color: "var(--gold-bright)" }}>
+                {city.name}
+                {city.kind === "tehsil" ? " (Tehsil)" : ""}
+              </span>
             </nav>
 
             <p className="eyebrow">
               <MapPin size={13} /> BEST LED SIGN BOARD MANUFACTURER IN{" "}
               {city.name.toUpperCase()}
+              {city.kind === "tehsil" ? " TEHSIL" : ""}
               {stateLabel !== city.name ? `, ${stateLabel.toUpperCase()}` : ", INDIA"}
             </p>
             <h1 className="city-hero-h1">
               LED Board Manufacturer &amp; Sign Board Maker in {city.name}
+              {city.kind === "tehsil" ? " Tehsil" : ""}
             </h1>
             <p style={{ maxWidth: "70ch" }}>
               Factory-direct waterproof outdoor LED sign boards, commercial
@@ -620,16 +636,67 @@ export default function CityLandingView({
           </div>
         </section>
 
-        {/* BLACK SECTION: INTERNAL LINKING MESH TO NEARBY & ALL-INDIA CITIES */}
+        {/* BLACK SECTION: LIVE GOOGLE MAP FOR THIS LOCATION + VERIFIED TOWNS & TEHSILS */}
         <section className="section section-black">
           <div className="container">
             <div className="section-head">
-              <p className="eyebrow">PAN-INDIA SERVICE NETWORK</p>
-              <h2>Nearby &amp; Major Cities Served Across India</h2>
-              <p>
-                Explore dedicated LED &amp; ACP signboard pages for nearby
-                cities across India.
+              <p className="eyebrow">
+                <MapPin size={13} /> GOOGLE MAPS LOCATION &amp; VERIFIED {stateLabel.toUpperCase()} TOWNS / TEHSILS
               </p>
+              <h2>
+                Service Coverage Map for {city.name}
+                {city.district && city.district !== city.name ? ` (${city.district} District)` : ""} &amp; Nearby Tehsils
+              </h2>
+              <p>
+                Explore verified towns, tehsils, and commercial hubs we serve across{" "}
+                <strong>{stateLabel}</strong> and India — with direct factory dispatch and turnkey installation.
+              </p>
+            </div>
+
+            <div className="cards-2" style={{ alignItems: "stretch", marginBottom: 28 }}>
+              <div
+                className="glass-dark"
+                style={{
+                  padding: 12,
+                  borderRadius: 18,
+                  overflow: "hidden",
+                  minHeight: 300,
+                }}
+              >
+                <iframe
+                  title={`Google Map of ${city.name}, ${stateLabel}, India`}
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(city.googleMapQuery)}&t=&z=${city.kind === "state" ? 7 : 12}&ie=UTF8&iwloc=&output=embed`}
+                  width="100%"
+                  height="300"
+                  style={{ border: 0, borderRadius: 12, display: "block" }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+
+              <div className="glass-dark" style={{ padding: 24, borderRadius: 18 }}>
+                <h3 style={{ marginTop: 0, marginBottom: 10 }}>
+                  Verified Towns &amp; Tehsils in {stateLabel}
+                </h3>
+                <p style={{ fontSize: 13.5, color: "var(--ink-light-secondary)", marginTop: 0, marginBottom: 14 }}>
+                  Direct LED sign board, ACP elevation, 3D acrylic letter, and Flex/UV printing delivery across verified{" "}
+                  {stateLabel} cities, towns &amp; tehsils:
+                </p>
+                <div className="city-pill-grid" style={{ gap: 8 }}>
+                  {city.stateTownsAndTehsils.map((t) => (
+                    <Link
+                      key={t.slug}
+                      href={`/${t.slug}/`}
+                      prefetch={false}
+                      className="city-pill"
+                      style={{ fontSize: 12.5, padding: "6px 11px" }}
+                    >
+                      <MapPin size={11} /> {t.name}
+                      {t.kind === "tehsil" ? " (Tehsil)" : ""}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="city-pill-grid">
@@ -649,7 +716,7 @@ export default function CityLandingView({
                   fontWeight: 700,
                 }}
               >
-                Explore All 175+ Indian Cities →
+                Explore All 6,900+ Verified Cities, Towns &amp; Tehsils →
               </Link>
             </div>
           </div>

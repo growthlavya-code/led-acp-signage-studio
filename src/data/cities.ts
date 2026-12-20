@@ -1,3 +1,5 @@
+import verifiedIndiaData from "./verified-india-locations.json";
+
 export type IndiaRegion =
   | "North"
   | "West"
@@ -5,6 +7,8 @@ export type IndiaRegion =
   | "East"
   | "Central"
   | "Northeast";
+
+export type LocationKind = "state" | "city" | "town" | "tehsil";
 
 export interface CityRecord {
   slug: string;
@@ -15,8 +19,10 @@ export interface CityRecord {
   lat: number;
   lng: number;
   tier: "hub" | "metro" | "tier2" | "tier3";
+  kind: LocationKind;
+  district?: string;
+  isPriority?: boolean;
   markets?: string[];
-  isCustom?: boolean;
 }
 
 export interface ResolvedCityProfile extends CityRecord {
@@ -31,7 +37,9 @@ export interface ResolvedCityProfile extends CityRecord {
     recommendation: string;
   };
   popularMarkets: string[];
-  nearbyCities: { slug: string; name: string; state: string }[];
+  nearbyCities: { slug: string; name: string; state: string; kind: LocationKind }[];
+  stateTownsAndTehsils: { slug: string; name: string; kind: LocationKind; district?: string }[];
+  googleMapQuery: string;
   quickAnswer: string;
   faqs: { q: string; a: string }[];
 }
@@ -293,23 +301,81 @@ const RAW_CITIES: CityTuple[] = [
   ["sikkim", "Sikkim", "Sikkim", "IN-SK", "Northeast", 27.3389, 88.6065, "tier3", ["Gangtok", "Namchi"]],
 ];
 
-export const ALL_INDIA_CITIES: CityRecord[] = RAW_CITIES.map(
-  ([slug, name, state, stateCode, region, lat, lng, tier, markets]) => ({
+// Curated lat/lng, tier & market enrichment map for core hubs & major cities
+const CURATED_META = new Map<
+  string,
+  { lat: number; lng: number; tier: "hub" | "metro" | "tier2" | "tier3"; markets?: string[] }
+>(
+  RAW_CITIES.map(([slug, , , , , lat, lng, tier, markets]) => [
     slug,
-    name,
-    state,
-    stateCode,
-    region,
-    lat,
-    lng,
-    tier,
-    markets,
-  })
+    { lat, lng, tier, markets },
+  ])
+);
+
+type VerifiedStateEntry = {
+  slug: string;
+  code: string;
+  region: IndiaRegion;
+  lat: number;
+  lng: number;
+  items: (string | number)[][];
+};
+
+const VERIFIED_STATES = (
+  verifiedIndiaData as unknown as {
+    meta: { totalLocations: number; totalStatesAndUTs: number; priorityCount: number };
+    states: Record<string, VerifiedStateEntry>;
+  }
+).states;
+
+export const STATES_COUNT = Object.keys(VERIFIED_STATES).length;
+
+export const ALL_INDIA_CITIES: CityRecord[] = (() => {
+  const list: CityRecord[] = [];
+  for (const [stateName, st] of Object.entries(VERIFIED_STATES)) {
+    for (const row of st.items) {
+      const slug = String(row[0]);
+      const name = String(row[1]);
+      const kind = (row[2] as LocationKind) || "town";
+      const district = typeof row[3] === "string" && row[3] ? row[3] : undefined;
+      const isPriority = row[4] === 1 || kind === "state";
+      const curated = CURATED_META.get(slug);
+      list.push({
+        slug,
+        name,
+        state: stateName,
+        stateCode: st.code,
+        region: st.region,
+        lat: curated ? curated.lat : st.lat,
+        lng: curated ? curated.lng : st.lng,
+        tier: curated ? curated.tier : kind === "city" ? "tier2" : "tier3",
+        kind,
+        district,
+        isPriority: isPriority || Boolean(curated),
+        markets: curated?.markets,
+      });
+    }
+  }
+  return list;
+})();
+
+export const PRIORITY_CITIES: CityRecord[] = ALL_INDIA_CITIES.filter(
+  (c) => c.isPriority
 );
 
 const CITY_MAP = new Map<string, CityRecord>(
   ALL_INDIA_CITIES.map((c) => [c.slug, c])
 );
+
+const CITIES_BY_STATE = (() => {
+  const map = new Map<string, CityRecord[]>();
+  for (const c of ALL_INDIA_CITIES) {
+    const arr = map.get(c.state) || [];
+    arr.push(c);
+    map.set(c.state, arr);
+  }
+  return map;
+})();
 
 export const RESERVED_SLUGS = new Set([
   "studio",
@@ -333,30 +399,23 @@ export const RESERVED_SLUGS = new Set([
   "favicon.ico",
 ]);
 
+// Strict slug check: lowercase ASCII letters, digits, single hyphens only (no typos, spaces or junk)
+const STRICT_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 export function normalizeCitySlug(raw: string): string {
-  const cleaned = decodeURIComponent(raw || "")
-    .toLowerCase()
-    .trim()
-    .replace(/^led-sign-board-in-/, "")
-    .replace(/^sign-board-maker-in-/, "")
-    .replace(/^acp-board-in-/, "")
-    .replace(/[^a-z0-9-\s]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-  return cleaned;
+  if (!raw || typeof raw !== "string") return "";
+  // Must NOT contain encoded spaces, uppercase or special chars — reject wrong URLs strictly
+  if (!STRICT_SLUG_REGEX.test(raw)) return "";
+  return raw;
 }
 
-export function slugToDisplayName(slug: string): string {
-  return slug
-    .split("-")
-    .filter(Boolean)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
+export function isVerifiedLocationSlug(rawSlug: string): boolean {
+  const slug = normalizeCitySlug(rawSlug);
+  return Boolean(slug && !RESERVED_SLUGS.has(slug) && CITY_MAP.has(slug));
 }
 
 function getNearestHub(city: CityRecord) {
-  if (city.slug === "jodhpur") {
+  if (city.slug === "jodhpur" || city.district === "Jodhpur") {
     return {
       name: "Jodhpur Head Office & Factory",
       city: "Jodhpur",
@@ -364,7 +423,7 @@ function getNearestHub(city: CityRecord) {
       dispatchDays: "Same-day site visit · 2–4 Days Delivery & Installation",
     };
   }
-  if (city.slug === "pali") {
+  if (city.slug === "pali" || city.district === "Pali") {
     return {
       name: "Pali Regional Branch",
       city: "Pali",
@@ -372,7 +431,12 @@ function getNearestHub(city: CityRecord) {
       dispatchDays: "Same-day site visit · 2–4 Days Delivery & Installation",
     };
   }
-  if (city.slug === "mumbai" || city.slug === "navi-mumbai" || city.slug === "thane" || city.slug === "vasai-virar") {
+  if (
+    city.slug === "mumbai" ||
+    city.slug === "navi-mumbai" ||
+    city.slug === "thane" ||
+    city.slug === "vasai-virar"
+  ) {
     return {
       name: "Mumbai Kurla Hub",
       city: "Mumbai",
@@ -418,7 +482,7 @@ function getClimateSpec(city: CityRecord) {
     "Odisha",
     "West Bengal",
     "Puducherry",
-    "Andaman & Nicobar Islands",
+    "Andaman and Nicobar Islands",
     "Lakshadweep",
   ]);
   const desertHeatStates = new Set(["Rajasthan", "Gujarat"]);
@@ -457,24 +521,21 @@ function getClimateSpec(city: CityRecord) {
   };
 }
 
+/**
+ * STRICT VERIFIED LOCATION RESOLVER:
+ * Returns a full profile ONLY if rawSlug matches a real, verified Indian State, UT,
+ * City, Town, or Tehsil in CITY_MAP. Any wrong URL or misspelled name returns null -> HTTP 404.
+ */
 export function resolveCityProfile(rawSlug: string): ResolvedCityProfile | null {
   const slug = normalizeCitySlug(rawSlug);
-  if (!slug || slug.length < 2 || slug.length > 60 || RESERVED_SLUGS.has(slug)) {
+  if (!slug || slug.length < 2 || slug.length > 72 || RESERVED_SLUGS.has(slug)) {
     return null;
   }
 
-  const found = CITY_MAP.get(slug);
-  const record: CityRecord = found || {
-    slug,
-    name: slugToDisplayName(slug),
-    state: "India",
-    stateCode: "IN",
-    region: "West",
-    lat: 26.2389,
-    lng: 73.0243,
-    tier: "tier3",
-    isCustom: true,
-  };
+  const record = CITY_MAP.get(slug);
+  if (!record) {
+    return null;
+  }
 
   const nearestHub = getNearestHub(record);
   const climateSpec = getClimateSpec(record);
@@ -488,30 +549,80 @@ export function resolveCityProfile(rawSlug: string): ResolvedCityProfile | null 
           `${record.name} Industrial Area`,
         ];
 
-  const sameState = ALL_INDIA_CITIES.filter(
-    (c) => c.state === record.state && c.slug !== record.slug
-  ).slice(0, 6);
+  const stateList = CITIES_BY_STATE.get(record.state) || [];
 
-  const fallbackMajors = ALL_INDIA_CITIES.filter(
+  // Prioritize same-district tehsils/towns + priority cities in the same state
+  const sameDistrict = record.district
+    ? stateList.filter(
+        (c) =>
+          c.slug !== record.slug &&
+          c.kind !== "state" &&
+          c.district === record.district
+      )
+    : [];
+
+  const sameStatePriority = stateList.filter(
     (c) =>
       c.slug !== record.slug &&
-      !sameState.some((s) => s.slug === c.slug) &&
-      (c.tier === "hub" || c.tier === "metro")
-  ).slice(0, Math.max(0, 8 - sameState.length));
+      c.kind !== "state" &&
+      !sameDistrict.some((d) => d.slug === c.slug) &&
+      c.isPriority
+  );
 
-  const nearbyCities = [...sameState, ...fallbackMajors].map((c) => ({
-    slug: c.slug,
-    name: c.name,
-    state: c.state,
-  }));
+  const sameStateOther = stateList.filter(
+    (c) =>
+      c.slug !== record.slug &&
+      c.kind !== "state" &&
+      !sameDistrict.some((d) => d.slug === c.slug) &&
+      !sameStatePriority.some((p) => p.slug === c.slug)
+  );
+
+  const stateTownsAndTehsils = [
+    ...sameDistrict,
+    ...sameStatePriority,
+    ...sameStateOther,
+  ]
+    .slice(0, record.kind === "state" ? 36 : 18)
+    .map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      kind: c.kind,
+      district: c.district,
+    }));
+
+  const fallbackMajors = PRIORITY_CITIES.filter(
+    (c) =>
+      c.slug !== record.slug &&
+      c.kind !== "state" &&
+      !sameStatePriority.some((s) => s.slug === c.slug) &&
+      (c.tier === "hub" || c.tier === "metro")
+  ).slice(0, Math.max(0, 8 - sameStatePriority.slice(0, 6).length));
+
+  const nearbyCities = [...sameStatePriority.slice(0, 6), ...fallbackMajors].map(
+    (c) => ({
+      slug: c.slug,
+      name: c.name,
+      state: c.state,
+      kind: c.kind,
+    })
+  );
 
   const locLabel =
-    record.state === "India" || record.state === record.name
+    record.state === record.name
       ? record.name
-      : `${record.name}, ${record.state}`;
+      : record.district && record.district !== record.name
+        ? `${record.name} (${record.district} District), ${record.state}`
+        : `${record.name}, ${record.state}`;
 
-  const stateLabel = record.state === "India" ? "India" : record.state;
+  const stateLabel = record.state;
   const broaderArea = stateLabel === record.name ? "India" : stateLabel;
+
+  const googleMapQuery =
+    record.state === record.name
+      ? `${record.name}, India`
+      : record.district && record.district !== record.name
+        ? `${record.name}, ${record.district}, ${record.state}, India`
+        : `${record.name}, ${record.state}, India`;
 
   const quickAnswer = `Namho Galaxy Signage (Est. 2009 · 4.9★ Google Rated · GST: 08CPSPS4961P3ZJ) is a leading LED Sign Board Manufacturer, Signage Company, ACP Elevation & Cladding Contractor, and Commercial Branding Agency serving ${locLabel} and across ${broaderArea}. We manufacture and deliver all 28 signage & printing solutions: Waterproof Outdoor ACP LED Sign Boards, Commercial Building ACP Elevations & Cladding, 3D Acrylic & Golden Acrylic Letters, Stainless Steel 304 LED Letters, Custom Neon Sign Boards, P10 Running & Pixel LED Display Boards, Glow & Digital Sign Boards, Flex Printing, UV Printing, Digital Printing, LED Name Plates, Office Reception Acrylic Logo Boards, Flange Lollipop Signs, Fire Safety Signs, and Outdoor Unipole Hoardings — with direct factory quotes on request. ${nearestHub.dispatchDays}.`;
 
@@ -542,7 +653,7 @@ export function resolveCityProfile(rawSlug: string): ResolvedCityProfile | null 
     },
     {
       q: `Which commercial areas of ${locLabel} do you cover?`,
-      a: `We serve all retail markets, jewellery hubs, malls, hospitals, hotels, industrial areas, and highways across ${locLabel} — including ${popularMarkets.join(", ")} and nearby towns in ${broaderArea}.`,
+      a: `We serve all retail markets, jewellery hubs, malls, hospitals, hotels, industrial areas, and highways across ${locLabel} — including ${popularMarkets.join(", ")} and nearby towns & tehsils in ${broaderArea}.`,
     },
   ];
 
@@ -552,19 +663,15 @@ export function resolveCityProfile(rawSlug: string): ResolvedCityProfile | null 
     climateSpec,
     popularMarkets,
     nearbyCities,
+    stateTownsAndTehsils,
+    googleMapQuery,
     quickAnswer,
     faqs,
   };
 }
 
 export function getStatesSummary() {
-  const map = new Map<string, CityRecord[]>();
-  for (const city of ALL_INDIA_CITIES) {
-    const arr = map.get(city.state) || [];
-    arr.push(city);
-    map.set(city.state, arr);
-  }
-  return Array.from(map.entries())
+  return Array.from(CITIES_BY_STATE.entries())
     .sort((a, b) => {
       if (a[0] === "Rajasthan") return -1;
       if (b[0] === "Rajasthan") return 1;
@@ -572,5 +679,11 @@ export function getStatesSummary() {
       if (b[0] === "Maharashtra") return 1;
       return a[0].localeCompare(b[0]);
     })
-    .map(([state, cities]) => ({ state, cities }));
+    .map(([state, cities]) => ({
+      state,
+      stateSlug: VERIFIED_STATES[state]?.slug || state.toLowerCase().replace(/\s+/g, "-"),
+      region: VERIFIED_STATES[state]?.region || "West",
+      cities,
+    }));
 }
+

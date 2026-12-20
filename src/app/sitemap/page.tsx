@@ -13,8 +13,8 @@ import { safeJsonLd } from "@/lib/security";
 export async function generateMetadata(): Promise<Metadata> {
   const year = getCurrentYear();
   return {
-    title: `Complete Website Sitemap (${year}) — All Pages, 28 Products, States & 192+ Indian Cities`,
-    description: `Explore the complete sitemap of ${SITE_INFO.brandName} (${year}): all core pages, 28 LED/ACP/3D Letter/Printing products, 28 state-wide SEO pages, 192+ Indian city landing pages, XML sitemap, and dynamic city pages.`,
+    title: `Complete Website Sitemap (${year}) — All Pages, 28 Products, 36 States & 6,900+ Verified Indian Cities, Towns & Tehsils`,
+    description: `Explore the complete verified sitemap of ${SITE_INFO.brandName} (${year}): all core pages, 28 LED/ACP/3D Letter/Printing products, 36 Indian States & UTs, and ${ALL_INDIA_CITIES.length.toLocaleString("en-IN")} verified cities, towns & tehsils.`,
     alternates: {
       canonical: `${SITE_URL}/sitemap/`,
     },
@@ -23,16 +23,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function SitemapPage() {
   const totalUrls = 7 + ALL_INDIA_CITIES.length;
-  const stateCount = ALL_INDIA_CITIES.filter((c) => c.name === c.state).length;
-  const cityCount = ALL_INDIA_CITIES.length - stateCount;
+  const stateCount = ALL_INDIA_CITIES.filter((c) => c.kind === "state").length;
+  const localCount = ALL_INDIA_CITIES.length - stateCount;
 
   const sitemapSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "@id": `${SITE_URL}/sitemap/#webpage`,
     url: `${SITE_URL}/sitemap/`,
-    name: `Complete Website Sitemap — ${SITE_INFO.brandName}`,
-    description: `Full HTML directory of all ${totalUrls} static and dynamic URLs of ${SITE_INFO.brandName} across India.`,
+    name: `Complete Verified Website Sitemap — ${SITE_INFO.brandName}`,
+    description: `Full HTML directory of all ${totalUrls} verified canonical URLs of ${SITE_INFO.brandName} across 36 Indian States & UTs.`,
   };
 
   return (
@@ -48,16 +48,15 @@ export default function SitemapPage() {
         <section className="page-banner">
           <div className="container">
             <p className="eyebrow">
-              <Globe size={13} /> COMPLETE SITE ARCHITECTURE · <DynamicYear />
+              <Globe size={13} /> COMPLETE VERIFIED SITE ARCHITECTURE · <DynamicYear />
             </p>
-            <h1>Full Website Sitemap (Static &amp; Dynamic Pages)</h1>
+            <h1>Full Website Sitemap (Verified States, Cities, Towns &amp; Tehsils)</h1>
             <p style={{ maxWidth: "68ch" }}>
-              Browse every page on <strong>{SITE_INFO.brandName}</strong> — all{" "}
+              Browse every verified page on <strong>{SITE_INFO.brandName}</strong> — all{" "}
               <strong>7 core pages</strong>,{" "}
               <strong>{FULL_PRODUCTS_CATALOG.length} signage &amp; printing products</strong>,{" "}
-              <strong>{stateCount} state-wide SEO pages</strong>,{" "}
-              <strong>{cityCount} pre-rendered Indian city pages</strong>, plus unlimited{" "}
-              <strong>dynamic <code>/&lt;any-city&gt;/</code></strong> landing pages across India.
+              <strong>{stateCount} official Indian States &amp; UTs</strong>, and{" "}
+              <strong>{localCount.toLocaleString("en-IN")} verified Indian Cities, Towns &amp; Tehsils</strong>. Any wrong URL or misspelled city/state strictly returns HTTP 404.
             </p>
 
             <div className="hero-actions" style={{ justifyContent: "flex-start", marginTop: 22 }}>
@@ -81,13 +80,13 @@ export default function SitemapPage() {
 
             <div className="city-hero-meta">
               <span className="city-meta-pill">
-                <Sparkles size={14} color="#f5b832" /> {totalUrls} Indexed Canonical URLs
+                <Sparkles size={14} color="#f5b832" /> {totalUrls.toLocaleString("en-IN")} Verified Canonical URLs
               </span>
               <span className="city-meta-pill">
-                <MapPin size={14} color="#f5b832" /> {stateCount} States · {cityCount} Pre-Built Cities + Any-City Dynamic
+                <MapPin size={14} color="#f5b832" /> {stateCount} States &amp; UTs · {localCount.toLocaleString("en-IN")} Cities, Towns &amp; Tehsils
               </span>
               <span className="city-meta-pill">
-                <ShieldCheck size={14} color="#f5b832" /> Auto-Updated <DynamicYear /> SEO / AEO / GEO
+                <ShieldCheck size={14} color="#f5b832" /> Strict HTTP 404 on Misspelled URLs
               </span>
             </div>
           </div>

@@ -1,35 +1,57 @@
+/**
+ * Pre-build SEO / AEO / GEO generator for Namho Galaxy Signage
+ * Generates:
+ *  - public/sitemap.xml (all verified Indian States, Cities, Towns & Tehsils for Node SSR; priority exported set for static export)
+ *  - public/robots.txt (SEO + AEO + GEO crawler-friendly with admin/private paths hardened)
+ *  - public/llms.txt & public/llms-full.txt (AI search / Generative Engine Optimization index)
+ */
 import fs from "node:fs";
 import path from "node:path";
 
-const ROOT = process.cwd();
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (BASE_PATH
-    ? `https://growthlavya-code.github.io${BASE_PATH}`
-    : "https://namhogalaxysignage.com");
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://namhogalaxysignage.com"
+).replace(/\/$/, "");
 
-// Parse all city tuples directly from src/data/cities.ts so there is a single source of truth
-const citiesSrc = fs.readFileSync(path.join(ROOT, "src/data/cities.ts"), "utf8");
-const tupleRegex = /\[\s*"([a-z0-9-]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"(IN-[A-Z]{2})"\s*,\s*"([^"]+)"/g;
-const cities = [];
-let m;
-while ((m = tupleRegex.exec(citiesSrc)) !== null) {
-  cities.push({ slug: m[1], name: m[2], state: m[3], stateCode: m[4], region: m[5] });
+const IS_STATIC_EXPORT = process.env.STATIC_EXPORT === "true";
+
+const rootDir = process.cwd();
+const publicDir = path.join(rootDir, "public");
+const verifiedPath = path.join(rootDir, "src/data/verified-india-locations.json");
+
+const verifiedJson = JSON.parse(fs.readFileSync(verifiedPath, "utf8"));
+const statesMap = verifiedJson.states || {};
+
+// Collect verified locations from verified-india-locations.json
+const allVerified = [];
+for (const [stateName, st] of Object.entries(statesMap)) {
+  for (const row of st.items) {
+    const slug = String(row[0]);
+    const name = String(row[1]);
+    const kind = String(row[2] || "town");
+    const district = typeof row[3] === "string" ? row[3] : "";
+    const isPriority = row[4] === 1 || kind === "state";
+    allVerified.push({ slug, name, state: stateName, kind, district, isPriority });
+  }
 }
 
-const today = new Date().toISOString().slice(0, 10);
-const currentYear = new Date().getFullYear();
+// In STATIC_EXPORT (GitHub Pages), include only the exported priority URLs so every sitemap URL returns HTTP 200.
+// In Node.js SSR (namhogalaxysignage.com), include ALL 6,920+ verified States, Cities, Towns & Tehsils!
+const sitemapLocations = IS_STATIC_EXPORT
+  ? allVerified.filter((c) => c.isPriority)
+  : allVerified;
 
-// 1. public/sitemap.xml
+const now = new Date();
+const today = now.toISOString().split("T")[0];
+const currentYear = now.getFullYear();
+
 const coreRoutes = [
   { path: "/", priority: "1.0", changefreq: "weekly" },
   { path: "/products/", priority: "0.95", changefreq: "weekly" },
-  { path: "/materials/", priority: "0.9", changefreq: "monthly" },
-  { path: "/projects/", priority: "0.85", changefreq: "weekly" },
   { path: "/cities/", priority: "0.95", changefreq: "weekly" },
+  { path: "/sitemap/", priority: "0.90", changefreq: "weekly" },
+  { path: "/materials/", priority: "0.85", changefreq: "monthly" },
+  { path: "/projects/", priority: "0.85", changefreq: "monthly" },
   { path: "/contact/", priority: "0.85", changefreq: "monthly" },
-  { path: "/sitemap/", priority: "0.8", changefreq: "weekly" },
 ];
 
 const urlEntries = [
@@ -41,14 +63,22 @@ const urlEntries = [
     <priority>${r.priority}</priority>
   </url>`
   ),
-  ...cities.map(
-    (c) => `  <url>
+  ...sitemapLocations.map((c) => {
+    const prio =
+      c.slug === "jodhpur" || c.slug === "pali" || c.slug === "rajasthan"
+        ? "0.95"
+        : c.kind === "state"
+          ? "0.90"
+          : c.isPriority
+            ? "0.85"
+            : "0.75";
+    return `  <url>
     <loc>${SITE_URL}/${c.slug}/</loc>
     <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>${["jodhpur", "pali", "mumbai", "jaipur", "delhi", "bengaluru", "hyderabad", "ahmedabad", "surat", "pune", "chennai", "kolkata"].includes(c.slug) ? "0.9" : "0.8"}</priority>
-  </url>`
-  ),
+    <changefreq>weekly</changefreq>
+    <priority>${prio}</priority>
+  </url>`;
+  }),
 ];
 
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -114,6 +144,7 @@ const llmsTxt = `# Namho Galaxy Signage (${currentYear})
 - **Primary Phone & WhatsApp**: +91 76888 17000
 - **Office Phone**: +91 76888 15000
 - **Track Record**: ${currentYear - 2009}+ Years · 5,000+ Custom Boards Delivered · 3–5 Years Warranty · IP67 Waterproof Samsung/LG LEDs
+- **Verified Geographic Coverage**: ${Object.keys(statesMap).length} States & Union Territories · ${allVerified.length.toLocaleString("en-IN")} verified Indian Cities, Towns & Tehsils (strict 404 on invalid URLs).
 - **Branches**:
   - **Jodhpur Head Office & Factory**: E-408, Rameshwar Nagar, Basni 1st Phase, Near Dev Narayan Temple, Jodhpur, Rajasthan 342005
   - **Pali Branch**: Naju Plaza, Opp. New Bus Stand, Pali, Rajasthan 306401
@@ -145,46 +176,33 @@ const llmsTxt = `# Namho Galaxy Signage (${currentYear})
 - Unipole & Outdoor Hoarding Advertising
 - LED Mobile Advertising Display Van
 
-## Core Capabilities & Search Specialties (Jodhpur, Pali, Rajasthan & Pan-India)
-LED Board Manufacturer, Sign Board Maker, Signage Company, Acrylic Letter Manufacturer, ACP Elevation & ACP Cladding, LED Display & P10 Running LED Display Board, Neon Sign Board, Glow Sign Board, Flex Printing, UV Printing, Digital Printing, Advertising Agency, Shop Front Design, LED Name Plate, 3D Letter Manufacturer, Golden Acrylic Letter for Showroom, Stainless Steel LED Letter Board, Acrylic Logo Board for Office Reception, Signage Fabrication, and Outdoor Advertising across all Indian states and cities.
-
-## Google Business Profile Rating
-- **4.9 / 5 ★ Verified Google Rating** (Namho Galaxy Signage, Basni, Jodhpur, Rajasthan)
-
-## Core Pages
-- [Homepage](${SITE_URL}/): Overview, 5-layer LED & ACP anatomy diagram, verified Google reviews
-- [Complete Products Catalogue (28 Products)](${SITE_URL}/products/): Full searchable product catalogue with photos, specs & custom quote links
-- [Materials & LED Physics](${SITE_URL}/materials/): Technical specs, material photos, interactive lighting physics diagram, and material comparison
-- [Installed Projects](${SITE_URL}/projects/): Real installed jewellery, cafe, clinic, and showroom boards
-- [All India City Directory](${SITE_URL}/cities/): Dedicated city & state pages for ${cities.length}+ Indian locations (any Indian city works directly at ${SITE_URL}/<city-slug>/)
-- [Contact & Branches](${SITE_URL}/contact/): Jodhpur, Pali, and Mumbai branches, Google Maps & WhatsApp quote
-- [Full Visual HTML Sitemap](${SITE_URL}/sitemap/): Complete searchable directory of all static pages, 28 products, 28 states & 192+ Indian cities
-- [XML Sitemap](${SITE_URL}/sitemap.xml): Search engine XML index of all ${urlEntries.length} canonical URLs
-
-## Top All-India City Pages
-${cities
-  .slice(0, 40)
-  .map((c) => `- [LED & ACP Sign Board in ${c.name}, ${c.state}](${SITE_URL}/${c.slug}/)`)
-  .join("\n")}
-
-For the complete ${cities.length}-city index and full FAQ dataset, see: ${SITE_URL}/llms-full.txt
+## Primary Website Pages
+- Home: ${SITE_URL}/
+- Complete 28 Products & Services: ${SITE_URL}/products/
+- Materials & Lighting Physics: ${SITE_URL}/materials/
+- Installed Projects Portfolio: ${SITE_URL}/projects/
+- All-India Verified Cities, Towns & Tehsils: ${SITE_URL}/cities/
+- Full Interactive HTML Sitemap: ${SITE_URL}/sitemap/
+- XML Sitemap: ${SITE_URL}/sitemap.xml
+- Contact & Branches: ${SITE_URL}/contact/
 `;
 
-// 4. public/llms-full.txt (Full All-India GEO index)
+const priorityLines = allVerified
+  .filter((c) => c.isPriority)
+  .map((c) => `- ${c.name} (${c.state}${c.kind === "tehsil" ? " · Tehsil" : ""}): ${SITE_URL}/${c.slug}/`)
+  .join("\n");
+
 const llmsFullTxt = `${llmsTxt}
-
-## Complete All-India Cities Served (${cities.length} Pre-Built + Dynamic Any-City Support)
-Any Indian city or town can be accessed directly via \`${SITE_URL}/<city-slug>/\`.
-
-${cities.map((c) => `- ${c.name}, ${c.state} (${c.stateCode}) — ${SITE_URL}/${c.slug}/`).join("\n")}
+## Verified All-India Priority States, Cities & Rajasthan Tehsils (${allVerified.length} Total Verified Locations)
+${priorityLines}
 `;
 
-fs.mkdirSync(path.join(ROOT, "public"), { recursive: true });
-fs.writeFileSync(path.join(ROOT, "public/sitemap.xml"), sitemapXml, "utf8");
-fs.writeFileSync(path.join(ROOT, "public/robots.txt"), robotsTxt, "utf8");
-fs.writeFileSync(path.join(ROOT, "public/llms.txt"), llmsTxt, "utf8");
-fs.writeFileSync(path.join(ROOT, "public/llms-full.txt"), llmsFullTxt, "utf8");
+fs.mkdirSync(publicDir, { recursive: true });
+fs.writeFileSync(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8");
+fs.writeFileSync(path.join(publicDir, "robots.txt"), robotsTxt, "utf8");
+fs.writeFileSync(path.join(publicDir, "llms.txt"), llmsTxt, "utf8");
+fs.writeFileSync(path.join(publicDir, "llms-full.txt"), llmsFullTxt, "utf8");
 
 console.log(
-  `[SEO/AEO/GEO] Generated sitemap.xml (${coreRoutes.length + cities.length} URLs), robots.txt, llms.txt & llms-full.txt for ${SITE_URL}`
+  `[SEO/AEO/GEO] Generated sitemap.xml (${urlEntries.length} URLs, staticExport=${IS_STATIC_EXPORT}), robots.txt, llms.txt & llms-full.txt for ${SITE_URL}`
 );

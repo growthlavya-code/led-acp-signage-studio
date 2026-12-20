@@ -8,13 +8,14 @@ import {
   Globe,
   ShoppingBag,
   MapPin,
-  Sparkles,
+  ShieldCheck,
   ExternalLink,
   ArrowRight,
   FileCode2,
   Building2,
+  AlertCircle,
 } from "lucide-react";
-import { ALL_INDIA_CITIES, normalizeCitySlug } from "@/data/cities";
+import { ALL_INDIA_CITIES, STATES_COUNT } from "@/data/cities";
 import { FULL_PRODUCTS_CATALOG, PRODUCT_CATEGORIES } from "@/data/products";
 import { SITE_URL, withBasePath } from "@/data/site";
 
@@ -45,8 +46,8 @@ const CORE_PAGES = [
   },
   {
     href: "/cities/",
-    title: "All-India Cities Service Directory",
-    desc: "Browse dedicated local signage & printing pages across all 28 Indian states and 8 union territories.",
+    title: "All-India Verified Cities, Towns & Tehsils Directory",
+    desc: `Browse dedicated local signage & printing pages across all ${STATES_COUNT} Indian states & union territories (${ALL_INDIA_CITIES.length.toLocaleString("en-IN")} verified locations).`,
     badge: "PAN-INDIA",
   },
   {
@@ -61,7 +62,7 @@ const TECHNICAL_FEEDS = [
   {
     href: "/sitemap.xml",
     title: "XML Sitemap (/sitemap.xml)",
-    desc: "Complete search-engine XML sitemap covering all core, state, and city canonical URLs.",
+    desc: "Complete search-engine XML sitemap covering all verified core, state, city, town & tehsil canonical URLs.",
   },
   {
     href: "/robots.txt",
@@ -76,27 +77,44 @@ const TECHNICAL_FEEDS = [
   {
     href: "/llms-full.txt",
     title: "Full AI Directory (/llms-full.txt)",
-    desc: "Complete All-India city and service dataset for generative search platforms.",
+    desc: "Complete All-India state, city & service dataset for generative search platforms.",
   },
 ];
+
+const INITIAL_SHOW_PER_STATE = 20;
 
 export default function SitemapClient() {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [customCity, setCustomCity] = useState("");
+  const [lookupInput, setLookupInput] = useState("");
+  const [expandedStates, setExpandedStates] = useState<Record<string, boolean>>({});
 
   const statePages = useMemo(
     () =>
-      ALL_INDIA_CITIES.filter((c) => c.name === c.state).sort((a, b) =>
+      ALL_INDIA_CITIES.filter((c) => c.kind === "state").sort((a, b) =>
         a.name.localeCompare(b.name)
       ),
     []
   );
 
-  const cityPages = useMemo(
-    () => ALL_INDIA_CITIES.filter((c) => c.name !== c.state),
+  const cityTownTehsilPages = useMemo(
+    () => ALL_INDIA_CITIES.filter((c) => c.kind !== "state"),
     []
   );
+
+  const lookupSlug = lookupInput
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  const verifiedLookupMatch = useMemo(() => {
+    if (!lookupSlug) return null;
+    const exact = ALL_INDIA_CITIES.find(
+      (c) => c.slug === lookupSlug || c.name.toLowerCase() === lookupInput.trim().toLowerCase()
+    );
+    return exact || null;
+  }, [lookupSlug, lookupInput]);
 
   const q = query.trim().toLowerCase();
 
@@ -137,13 +155,14 @@ export default function SitemapClient() {
     [statePages, q]
   );
 
-  const citiesByState = useMemo(() => {
-    const map = new Map<string, typeof cityPages>();
-    for (const c of cityPages) {
+  const locationsByState = useMemo(() => {
+    const map = new Map<string, typeof cityTownTehsilPages>();
+    for (const c of cityTownTehsilPages) {
       if (
         q &&
         !c.name.toLowerCase().includes(q) &&
         !c.state.toLowerCase().includes(q) &&
+        !(c.district && c.district.toLowerCase().includes(q)) &&
         !c.slug.toLowerCase().includes(q)
       ) {
         continue;
@@ -162,21 +181,19 @@ export default function SitemapClient() {
       })
       .map(([state, list]) => ({
         state,
-        cities: list.sort((a, b) => a.name.localeCompare(b.name)),
+        items: list,
       }));
-  }, [cityPages, q]);
+  }, [cityTownTehsilPages, q]);
 
-  const previewSlug = normalizeCitySlug(customCity);
-
-  const handleOpenDynamicCity = (e: React.FormEvent) => {
+  const handleOpenVerifiedLocation = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!previewSlug) return;
-    router.push(`/${previewSlug}/`);
+    if (!verifiedLookupMatch) return;
+    router.push(`/${verifiedLookupMatch.slug}/`);
   };
 
   return (
     <>
-      {/* WHITE SECTION: SEARCH + DYNAMIC ANY-CITY PAGE GENERATOR */}
+      {/* WHITE SECTION: SEARCH + STRICT VERIFIED LOCATION VERIFIER */}
       <section className="section section-white" style={{ paddingBottom: 48 }}>
         <div className="container">
           <div className="cards-2" style={{ alignItems: "stretch" }}>
@@ -192,14 +209,14 @@ export default function SitemapClient() {
                   marginBottom: 10,
                 }}
               >
-                <Search size={15} color="#d99b18" /> Search Entire Sitemap ({CORE_PAGES.length + 1 + ALL_INDIA_CITIES.length} Pages &amp; {FULL_PRODUCTS_CATALOG.length} Products)
+                <Search size={15} color="#d99b18" /> Search Entire Sitemap ({(CORE_PAGES.length + 1 + ALL_INDIA_CITIES.length).toLocaleString("en-IN")} Verified Pages &amp; {FULL_PRODUCTS_CATALOG.length} Products)
               </label>
               <input
                 id="sitemap-search"
                 type="text"
                 className="city-finder-input"
                 style={{ width: "100%" }}
-                placeholder="Type any page, product, state, or city (e.g. Pali, Flex Printing, Gujarat)..."
+                placeholder="Type any page, product, state, city, town, or tehsil (e.g. Osian, Sojat, Pali, Gujarat)..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -208,10 +225,10 @@ export default function SitemapClient() {
             <form
               className="glass-light"
               style={{ padding: 22 }}
-              onSubmit={handleOpenDynamicCity}
+              onSubmit={handleOpenVerifiedLocation}
             >
               <label
-                htmlFor="dynamic-city-input"
+                htmlFor="verified-city-input"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -221,134 +238,148 @@ export default function SitemapClient() {
                   marginBottom: 10,
                 }}
               >
-                <Sparkles size={15} color="#d99b18" /> Test Any-City Dynamic Landing Page (All India)
+                <ShieldCheck size={15} color="#d99b18" /> Verified State / City / Town / Tehsil URL Checker
               </label>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <input
-                  id="dynamic-city-input"
+                  id="verified-city-input"
                   type="text"
                   className="city-finder-input"
                   style={{ flex: "1 1 190px" }}
-                  placeholder="Enter any Indian town/city (e.g. Pushkar, Desuri)..."
-                  value={customCity}
-                  onChange={(e) => setCustomCity(e.target.value)}
+                  placeholder="Enter exact Indian city/town/tehsil (e.g. Osian, Balesar, Sumerpur)..."
+                  value={lookupInput}
+                  onChange={(e) => setLookupInput(e.target.value)}
                 />
-                <button type="submit" className="btn btn-black btn-sm" disabled={!previewSlug}>
-                  Open Page <ArrowRight size={13} />
+                <button
+                  type="submit"
+                  className="btn btn-black btn-sm"
+                  disabled={!verifiedLookupMatch}
+                >
+                  Open Verified Page <ArrowRight size={13} />
                 </button>
               </div>
-              <div style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 8 }}>
-                Dynamic URL:{" "}
-                <code style={{ fontWeight: 700, color: "#9e6c08" }}>
-                  {SITE_URL}/{previewSlug || "<your-city>"}/
-                </code>
+              <div style={{ fontSize: 12, marginTop: 8 }}>
+                {!lookupInput.trim() ? (
+                  <span style={{ color: "var(--ink-muted)" }}>
+                    Only verified Indian states, cities, towns &amp; tehsils resolve — wrong spellings return HTTP 404.
+                  </span>
+                ) : verifiedLookupMatch ? (
+                  <span style={{ color: "#15803d", fontWeight: 700 }}>
+                    ✓ Verified {verifiedLookupMatch.kind.toUpperCase()} ({verifiedLookupMatch.name}, {verifiedLookupMatch.state}) →{" "}
+                    <code>
+                      {SITE_URL}/{verifiedLookupMatch.slug}/
+                    </code>
+                  </span>
+                ) : (
+                  <span style={{ color: "#dc2626", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <AlertCircle size={13} /> Not found in verified India list — /{lookupSlug || "..."}/ will return HTTP 404.
+                  </span>
+                )}
               </div>
             </form>
           </div>
         </div>
       </section>
 
-      {/* SOFT SECTION: 1. CORE STATIC PAGES & XML/AI FEEDS */}
+      {/* SOFT SECTION: 1. PRIMARY PAGES + TECHNICAL SEO/AEO FEEDS */}
       <section className="section section-soft">
         <div className="container">
           <div className="section-head">
             <p className="eyebrow">
-              <Globe size={13} /> CORE WEBSITE PAGES
+              <Globe size={13} /> PRIMARY WEBSITE PAGES &amp; TECHNICAL FEEDS
             </p>
-            <h2>Primary Pages &amp; Search Engine Feeds</h2>
+            <h2>Core Pages &amp; Search Engine Index Files</h2>
           </div>
 
-          {filteredCore.length > 0 && (
-            <div className="cards-3" style={{ marginBottom: 28 }}>
-              {filteredCore.map((page) => (
-                <Link
-                  key={page.href}
-                  href={page.href}
+          <div className="cards-3">
+            {filteredCore.map((page) => (
+              <article key={page.href} className="feature-card glass-light">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 800,
+                      letterSpacing: "0.08em",
+                      color: "#9e6c08",
+                      background: "rgba(217, 155, 24, 0.14)",
+                      padding: "4px 10px",
+                      borderRadius: 999,
+                    }}
+                  >
+                    {page.badge}
+                  </span>
+                  <code style={{ fontSize: 12, color: "var(--ink-muted)" }}>{page.href}</code>
+                </div>
+                <h3 style={{ marginTop: 10 }}>{page.title}</h3>
+                <p>{page.desc}</p>
+                <div className="card-foot" style={{ marginTop: "auto" }}>
+                  <Link href={page.href} style={{ color: "#9e6c08", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    Open Page <ArrowRight size={13} />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div style={{ marginTop: 28 }}>
+            <h3 style={{ fontFamily: "var(--font-display)", marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
+              <FileCode2 size={18} color="#d99b18" /> Machine-Readable XML, Robots &amp; AI Search Feeds
+            </h3>
+            <div className="steps-4">
+              {TECHNICAL_FEEDS.map((feed) => (
+                <a
+                  key={feed.href}
+                  href={withBasePath(feed.href)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="feature-card glass-light"
-                  style={{ textDecoration: "none" }}
+                  style={{ display: "flex", flexDirection: "column", gap: 6 }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 800,
-                        letterSpacing: "0.08em",
-                        color: "#9e6c08",
-                      }}
-                    >
-                      {page.badge}
-                    </span>
-                    <code style={{ fontSize: 12, color: "var(--ink-muted)" }}>{page.href}</code>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                    <strong style={{ fontSize: 14 }}>{feed.title}</strong>
+                    <ExternalLink size={14} color="#d99b18" />
                   </div>
-                  <h3>{page.title}</h3>
-                  <p>{page.desc}</p>
-                  <div className="card-foot">
-                    <span style={{ color: "#9e6c08" }}>Visit Page →</span>
-                  </div>
-                </Link>
+                  <p style={{ margin: 0, fontSize: 13 }}>{feed.desc}</p>
+                </a>
               ))}
             </div>
-          )}
-
-          <div className="cards-2">
-            {TECHNICAL_FEEDS.map((feed) => (
-              <a
-                key={feed.href}
-                href={withBasePath(feed.href)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="trust-card glass-light"
-                style={{ textDecoration: "none", justifyContent: "space-between" }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                  <span className="icon-box-badge" aria-hidden="true">
-                    <FileCode2 size={18} />
-                  </span>
-                  <div>
-                    <div style={{ fontWeight: 800, fontSize: 15, color: "var(--ink)" }}>
-                      {feed.title}
-                    </div>
-                    <div className="trust-label">{feed.desc}</div>
-                  </div>
-                </div>
-                <ExternalLink size={15} color="#9e6c08" style={{ flexShrink: 0 }} />
-              </a>
-            ))}
           </div>
         </div>
       </section>
 
-      {/* WHITE SECTION: 2. ALL 28 PRODUCTS & SERVICES DIRECTORY */}
+      {/* WHITE SECTION: 2. ALL 28 PRODUCTS & SERVICES (DEEP-LINKED) */}
       <section className="section section-white">
         <div className="container">
           <div className="section-head">
             <p className="eyebrow">
-              <ShoppingBag size={13} /> PRODUCTS &amp; SERVICES INDEX ({FULL_PRODUCTS_CATALOG.length})
+              <ShoppingBag size={13} /> COMPLETE PRODUCTS &amp; SERVICES INDEX ({FULL_PRODUCTS_CATALOG.length})
             </p>
-            <h2>All 28 Signage, ACP Elevation &amp; Printing Products</h2>
+            <h2>All 28 Signage, ACP Elevation &amp; Printing Solutions</h2>
             <p>
-              Click any product below to jump directly to its specifications, photo, and quote section.
+              Click any product or service below to jump directly to its specifications and WhatsApp quote card.
             </p>
           </div>
 
           <div className="cards-2" style={{ alignItems: "start" }}>
             {filteredProductsByCategory.map((group) => (
               <article key={group.category} className="feature-card glass-light">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <h3 style={{ margin: 0 }}>{group.category}</h3>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "#9e6c08" }}>
-                    {group.items.length} items
-                  </span>
-                </div>
-                <ul
+                <h3
                   style={{
-                    listStyle: "none",
-                    margin: "8px 0 0",
-                    padding: 0,
-                    display: "grid",
-                    gap: 8,
+                    marginTop: 0,
+                    marginBottom: 12,
+                    paddingBottom: 10,
+                    borderBottom: "1px solid var(--border-light)",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
                   }}
                 >
+                  <span>{group.category}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#9e6c08" }}>
+                    {group.items.length} {group.items.length === 1 ? "Item" : "Items"}
+                  </span>
+                </h3>
+                <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 9 }}>
                   {group.items.map((item) => (
                     <li key={item.id}>
                       <Link
@@ -358,16 +389,15 @@ export default function SitemapClient() {
                           justifyContent: "space-between",
                           alignItems: "center",
                           gap: 10,
-                          padding: "8px 11px",
-                          borderRadius: 9,
-                          background: "rgba(17, 19, 24, 0.035)",
                           fontSize: 13.5,
                           fontWeight: 600,
                           color: "var(--ink)",
                         }}
                       >
                         <span>{item.name}</span>
-                        <ArrowRight size={13} color="#d99b18" style={{ flexShrink: 0 }} />
+                        <span style={{ fontSize: 11.5, color: "#9e6c08", flexShrink: 0 }}>
+                          View →
+                        </span>
                       </Link>
                     </li>
                   ))}
@@ -378,16 +408,16 @@ export default function SitemapClient() {
         </div>
       </section>
 
-      {/* BLACK SECTION: 3. DEDICATED STATE-WIDE SEO PAGES */}
+      {/* BLACK SECTION: 3. ALL 36 VERIFIED STATE & UT PAGES */}
       <section className="section section-black">
         <div className="container">
           <div className="section-head">
             <p className="eyebrow">
-              <Building2 size={13} /> STATE-WIDE DYNAMIC LANDING PAGES ({filteredStatePages.length})
+              <Building2 size={13} /> VERIFIED STATE &amp; UT LANDING PAGES ({filteredStatePages.length})
             </p>
-            <h2>Dedicated State-Level Signage Manufacturer Pages</h2>
+            <h2>All 36 Official Indian States &amp; Union Territories</h2>
             <p>
-              State-wide SEO, AEO &amp; GEO landing pages optimized for regional search queries across India.
+              Verified state-wide SEO, AEO &amp; GEO landing pages with live Google Maps coverage and local town/tehsil directories.
             </p>
           </div>
 
@@ -406,67 +436,90 @@ export default function SitemapClient() {
         </div>
       </section>
 
-      {/* SOFT SECTION: 4. ALL 192+ CITY LANDING PAGES GROUPED BY STATE */}
+      {/* SOFT SECTION: 4. ALL 6,880+ VERIFIED CITIES, TOWNS & TEHSILS BY STATE */}
       <section className="section section-soft">
         <div className="container">
           <div className="section-head">
             <p className="eyebrow">
-              <MapPin size={13} /> ALL-INDIA CITY LANDING PAGES ({cityPages.length} PRE-RENDERED + UNLIMITED DYNAMIC)
+              <MapPin size={13} /> VERIFIED CITIES, TOWNS &amp; TEHSILS ({cityTownTehsilPages.length.toLocaleString("en-IN")} OFFICIAL LOCATIONS)
             </p>
-            <h2>City-Wise LED Board &amp; ACP Elevation Pages by State</h2>
+            <h2>City, Town &amp; Tehsil-Wise Pages Grouped by State</h2>
             <p>
-              Every city page below includes localized 50+ SEO/AEO/GEO keywords, all 28 products &amp; services, climate specs, Google reviews, and instant WhatsApp quote links.
+              Every verified Indian city, town, and tehsil below has its own localized SEO page with live Google Map, 50+ keywords, all 28 products &amp; services, and instant WhatsApp quote links. Invalid or misspelled URLs strictly return HTTP 404.
             </p>
           </div>
 
           <div className="cards-2" style={{ alignItems: "start" }}>
-            {citiesByState.map((group) => (
-              <article key={group.state} className="feature-card glass-light">
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    borderBottom: "1px solid var(--border-light)",
-                    paddingBottom: 10,
-                  }}
-                >
-                  <h3 style={{ margin: 0 }}>{group.state}</h3>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "#9e6c08" }}>
-                    {group.cities.length} {group.cities.length === 1 ? "City" : "Cities"}
-                  </span>
-                </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginTop: 10 }}>
-                  {group.cities.map((c) => (
-                    <Link
-                      key={c.slug}
-                      href={`/${c.slug}/`}
-                      prefetch={false}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 5,
-                        padding: "5px 11px",
-                        borderRadius: 999,
-                        fontSize: 12.5,
-                        fontWeight: 600,
-                        background:
-                          c.tier === "hub"
-                            ? "rgba(217, 155, 24, 0.16)"
-                            : "rgba(17, 19, 24, 0.045)",
-                        border:
-                          c.tier === "hub"
-                            ? "1px solid rgba(217, 155, 24, 0.45)"
-                            : "1px solid var(--border-light)",
-                        color: "var(--ink)",
-                      }}
-                    >
-                      {c.name}
-                    </Link>
-                  ))}
-                </div>
-              </article>
-            ))}
+            {locationsByState.map((group) => {
+              const isExpanded = Boolean(q) || Boolean(expandedStates[group.state]);
+              const visible = isExpanded
+                ? group.items
+                : group.items.slice(0, INITIAL_SHOW_PER_STATE);
+              const remaining = group.items.length - visible.length;
+
+              return (
+                <article key={group.state} className="feature-card glass-light">
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      borderBottom: "1px solid var(--border-light)",
+                      paddingBottom: 10,
+                    }}
+                  >
+                    <h3 style={{ margin: 0 }}>{group.state}</h3>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: "#9e6c08" }}>
+                      {group.items.length.toLocaleString("en-IN")} Cities / Towns / Tehsils
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginTop: 10 }}>
+                    {visible.map((c) => (
+                      <Link
+                        key={c.slug}
+                        href={`/${c.slug}/`}
+                        prefetch={false}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 5,
+                          padding: "5px 11px",
+                          borderRadius: 999,
+                          fontSize: 12.5,
+                          fontWeight: 600,
+                          background:
+                            c.tier === "hub"
+                              ? "rgba(217, 155, 24, 0.16)"
+                              : c.kind === "tehsil"
+                                ? "rgba(17, 19, 24, 0.08)"
+                                : "rgba(17, 19, 24, 0.045)",
+                          border:
+                            c.tier === "hub"
+                              ? "1px solid rgba(217, 155, 24, 0.45)"
+                              : "1px solid var(--border-light)",
+                          color: "var(--ink)",
+                        }}
+                      >
+                        {c.name}
+                      </Link>
+                    ))}
+                  </div>
+                  {remaining > 0 && (
+                    <div style={{ marginTop: 12 }}>
+                      <button
+                        type="button"
+                        className="btn btn-outline-dark btn-sm"
+                        onClick={() =>
+                          setExpandedStates((prev) => ({ ...prev, [group.state]: true }))
+                        }
+                      >
+                        + Show {remaining.toLocaleString("en-IN")} more towns &amp; tehsils in {group.state}
+                      </button>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
