@@ -94,6 +94,25 @@ body {
   color: var(--s-ink-secondary);
 }
 
+.studio-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--s-ink-secondary);
+}
+
+.studio-nav-links a {
+  text-decoration: none;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.studio-nav-links a:hover {
+  color: var(--s-ink);
+}
+
 .bar-center {
   background: var(--s-panel-subtle);
   border: 1px solid var(--s-border);

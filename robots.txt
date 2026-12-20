@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://growthlavya-code.github.io/led-acp-signage-studio/sitemap.xml
