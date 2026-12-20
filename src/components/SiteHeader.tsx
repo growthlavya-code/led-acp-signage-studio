@@ -14,7 +14,7 @@ import {
   X,
   FileText,
 } from "lucide-react";
-import { SITE_INFO } from "@/data/site";
+import { SITE_INFO, withBasePath } from "@/data/site";
 
 interface CustomNavPage {
   slug: string;
@@ -25,7 +25,6 @@ export default function SiteHeader() {
   const pathname = usePathname() || "/";
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [brandName, setBrandName] = useState(SITE_INFO.brandName);
-  const [tagline, setTagline] = useState(SITE_INFO.tagline);
   const [customPages, setCustomPages] = useState<CustomNavPage[]>([]);
 
   useEffect(() => {
@@ -34,7 +33,6 @@ export default function SiteHeader() {
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (parsed?.brand?.name) setBrandName(parsed.brand.name);
-      if (parsed?.brand?.tagline) setTagline(parsed.brand.tagline);
       if (Array.isArray(parsed?.pages)) {
         const extras = parsed.pages
           .filter((p: { isCustom?: boolean; showInNav?: boolean }) => p.isCustom && p.showInNav)
@@ -59,16 +57,12 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="header-inner">
         <Link href="/" className="brand-logo" aria-label={`${brandName} Home`}>
-          <span className="brand-emblem" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
-          </span>
-          <span className="brand-text">
-            <span>{brandName}</span>
-            <span className="brand-sub">{tagline}</span>
+          <span className="brand-logo-pill">
+            <img
+              src={withBasePath(SITE_INFO.logo)}
+              alt={`${brandName} — Est. ${SITE_INFO.established}`}
+              className="brand-logo-img"
+            />
           </span>
         </Link>
 

@@ -7,6 +7,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
 import GoogleReviewsSection from "@/components/GoogleReviewsSection";
+import SocialLinksBar from "@/components/SocialLinksBar";
 
 export default function ContactPage() {
   const [name, setName] = useState("");
@@ -72,13 +73,23 @@ Notes: ${notes || "-"}`;
                       <strong>GST Registered Manufacturer:</strong> {SITE_INFO.gstNumber} · Est. {SITE_INFO.established} · CEO: {SITE_INFO.founder}
                     </span>
                   </div>
+
+                  <div className="glass-light" style={{ padding: 18 }}>
+                    <strong style={{ fontSize: 14, display: "block", marginBottom: 4 }}>
+                      Follow {SITE_INFO.brandName} on Social Media
+                    </strong>
+                    <span style={{ fontSize: 12.5, color: "var(--ink-muted)", display: "block" }}>
+                      See our latest LED boards, ACP elevations &amp; installation reels
+                    </span>
+                    <SocialLinksBar variant="light" showLabels />
+                  </div>
                 </div>
               </div>
 
               <form className="glass-light" style={{ padding: 28 }} onSubmit={handleSubmit}>
                 <h2 style={{ fontFamily: "var(--font-display)", marginTop: 0, marginBottom: 6 }}>Get an Instant WhatsApp Quote</h2>
                 <p style={{ marginTop: 0, marginBottom: 20, fontSize: 14, color: "var(--ink-secondary)" }}>
-                  Fill your shop details below and we will reply with exact per sq.ft pricing and delivery schedule.
+                  Fill your shop details below and we will reply with a custom factory-direct quote and delivery schedule.
                 </p>
 
                 <div style={{ display: "grid", gap: 12 }}>

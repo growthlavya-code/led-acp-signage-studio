@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import { SITE_INFO, buildWhatsAppUrl } from "@/data/site";
+import { SITE_INFO, buildWhatsAppUrl, withBasePath } from "@/data/site";
 import { DynamicYear } from "./DynamicYear";
+import SocialLinksBar from "./SocialLinksBar";
 
 export default function SiteFooter() {
   return (
@@ -9,27 +10,20 @@ export default function SiteFooter() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-col">
-            <Link href="/" className="brand-logo" style={{ marginBottom: 12, color: "#ffffff" }}>
-              <span className="brand-emblem" style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.16)" }} aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4">
-                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                  <path d="M2 17l10 5 10-5" />
-                  <path d="M2 12l10 5 10-5" />
-                </svg>
-              </span>
-              <span className="brand-text">
-                <span style={{ color: "#ffffff" }}>{SITE_INFO.brandName}</span>
-                <span className="brand-sub" style={{ color: "#9da4b3" }}>
-                  {SITE_INFO.tagline}
-                </span>
-              </span>
+            <Link href="/" aria-label={`${SITE_INFO.brandName} Home`} style={{ display: "inline-block" }}>
+              <img
+                src={withBasePath(SITE_INFO.logo)}
+                alt={`${SITE_INFO.brandName} — Est. ${SITE_INFO.established}`}
+                className="footer-brand-logo-img"
+              />
             </Link>
-            <p style={{ margin: "10px 0 8px", fontSize: 13.5, lineHeight: 1.6 }}>
-              Manufacturer &amp; pan-India supplier of 3D LED Sign Boards, 4mm PVDF ACP Elevations, Cast Acrylic Channel Letters, SS 304 Gold Letters &amp; Silicone Neon Signage.
+            <p style={{ margin: "4px 0 8px", fontSize: 13.5, lineHeight: 1.6 }}>
+              Manufacturer &amp; pan-India supplier of 3D LED Sign Boards, 4mm PVDF ACP Elevations, Cast Acrylic Channel Letters, SS 304 Gold Letters, P10 LED Displays, Flex &amp; UV Printing.
             </p>
             <p style={{ margin: 0, fontSize: 12.5, color: "#9da4b3" }}>
               GSTIN: {SITE_INFO.gstNumber} · Est. {SITE_INFO.established}
             </p>
+            <SocialLinksBar variant="dark" />
           </div>
 
           <div className="footer-col">

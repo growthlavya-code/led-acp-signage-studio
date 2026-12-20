@@ -43,6 +43,9 @@ export const SITE_INFO = {
   warrantyText: "3–5 Years",
   ratingValue: "4.9",
   reviewCount: "380",
+  logo: "/assets/brand/namho-logo.png",
+  logoBlack: "/assets/brand/namho-logo-black.png",
+  logoIcon: "/assets/brand/namho-icon.png",
   branches: [
     {
       id: "jodhpur",
@@ -188,6 +191,94 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     swatchColor: "#7dd3fc",
     studioPreset: "acrylic-frontlit",
   },
+];
+
+export interface SocialLinkItem {
+  id: "facebook" | "instagram" | "youtube" | "pinterest" | "threads";
+  name: string;
+  handle: string;
+  url: string;
+  color: string;
+}
+
+export const SOCIAL_LINKS: SocialLinkItem[] = [
+  {
+    id: "instagram",
+    name: "Instagram",
+    handle: "@namhogalaxysignage",
+    url: "https://www.instagram.com/namhogalaxysignage/",
+    color: "#E4405F",
+  },
+  {
+    id: "facebook",
+    name: "Facebook",
+    handle: "namhogalaxywavesignage",
+    url: "https://www.facebook.com/namhogalaxywavesignage",
+    color: "#1877F2",
+  },
+  {
+    id: "youtube",
+    name: "YouTube",
+    handle: "@NAMHOGALAXYSIGNAGE",
+    url: "https://www.youtube.com/@NAMHOGALAXYSIGNAGE",
+    color: "#FF0000",
+  },
+  {
+    id: "threads",
+    name: "Threads",
+    handle: "@namhogalaxysignage",
+    url: "https://www.threads.com/@namhogalaxysignage",
+    color: "#ffffff",
+  },
+  {
+    id: "pinterest",
+    name: "Pinterest",
+    handle: "namhogalaxysignage",
+    url: "https://in.pinterest.com/namhogalaxysignage/",
+    color: "#E60023",
+  },
+];
+
+export interface ClientLogoItem {
+  slug: string;
+  name: string;
+  src: string;
+}
+
+export const CLIENT_LOGOS: ClientLogoItem[] = [
+  { slug: "sbi", name: "State Bank of India (SBI)", src: "/assets/clients/sbi.png" },
+  { slug: "hdfc-bank", name: "HDFC Bank", src: "/assets/clients/hdfc-bank.png" },
+  { slug: "icici-bank", name: "ICICI Bank", src: "/assets/clients/icici-bank.png" },
+  { slug: "pnb", name: "Punjab National Bank (PNB)", src: "/assets/clients/pnb.png" },
+  { slug: "idfc-first-bank", name: "IDFC FIRST Bank", src: "/assets/clients/idfc-first-bank.png" },
+  { slug: "uco-bank", name: "UCO Bank", src: "/assets/clients/uco-bank.png" },
+  { slug: "manappuram-finance", name: "Manappuram Finance", src: "/assets/clients/manappuram-finance.png" },
+  { slug: "tata", name: "TATA", src: "/assets/clients/tata.png" },
+  { slug: "adani", name: "Adani", src: "/assets/clients/adani.png" },
+  { slug: "bharat-petroleum", name: "Bharat Petroleum", src: "/assets/clients/bharat-petroleum.png" },
+  { slug: "indianoil", name: "IndianOil", src: "/assets/clients/indianoil.png" },
+  { slug: "hp", name: "Hindustan Petroleum (HP)", src: "/assets/clients/hp.png" },
+  { slug: "brand-v", name: "VISA", src: "/assets/clients/brand-v.png" },
+  { slug: "samsung", name: "Samsung", src: "/assets/clients/samsung.png" },
+  { slug: "oneplus", name: "OnePlus", src: "/assets/clients/oneplus.png" },
+  { slug: "vivo", name: "Vivo", src: "/assets/clients/vivo.png" },
+  { slug: "oppo", name: "Oppo", src: "/assets/clients/oppo.png" },
+  { slug: "zomato", name: "Zomato", src: "/assets/clients/zomato.png" },
+  { slug: "swiggy", name: "Swiggy", src: "/assets/clients/swiggy.png" },
+  { slug: "kfc", name: "KFC", src: "/assets/clients/kfc.png" },
+  { slug: "inox", name: "INOX", src: "/assets/clients/inox.png" },
+  { slug: "lenskart", name: "Lenskart", src: "/assets/clients/lenskart.png" },
+  { slug: "zudio", name: "Zudio", src: "/assets/clients/zudio.png" },
+  { slug: "adidas", name: "Adidas", src: "/assets/clients/adidas.png" },
+  { slug: "bata", name: "Bata", src: "/assets/clients/bata.png" },
+  { slug: "siyarams", name: "Siyaram's", src: "/assets/clients/siyarams.png" },
+  { slug: "flying-machine", name: "Flying Machine", src: "/assets/clients/flying-machine.png" },
+  { slug: "realme", name: "Realme", src: "/assets/clients/realme.png" },
+  { slug: "firstcry", name: "FirstCry", src: "/assets/clients/firstcry.png" },
+  { slug: "ceat", name: "CEAT", src: "/assets/clients/ceat.png" },
+  { slug: "think-gas", name: "THINK Gas", src: "/assets/clients/think-gas.png" },
+  { slug: "asg-eye-hospitals", name: "ASG Eye Hospitals", src: "/assets/clients/asg-eye-hospitals.png" },
+  { slug: "shri-ram-hospital", name: "Shri Ram Hospital", src: "/assets/clients/shri-ram-hospital.png" },
 ];
 
 export function buildWhatsAppUrl(message: string): string {

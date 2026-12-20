@@ -1,4 +1,4 @@
-import { SITE_INFO, SITE_URL } from "@/data/site";
+import { SITE_INFO, SITE_URL, SOCIAL_LINKS } from "@/data/site";
 import { FULL_PRODUCTS_CATALOG } from "@/data/products";
 import { buildCityKeywords } from "@/lib/seo-keywords";
 import { VERIFIED_GOOGLE_REVIEWS } from "@/components/GoogleReviewsSection";
@@ -13,6 +13,9 @@ export function buildOrganizationGraph() {
         "@id": `${SITE_URL}/#organization`,
         name: SITE_INFO.brandName,
         url: SITE_URL,
+        logo: `${SITE_URL}${SITE_INFO.logoBlack}`,
+        image: `${SITE_URL}${SITE_INFO.logoBlack}`,
+        sameAs: SOCIAL_LINKS.map((s) => s.url),
         telephone: SITE_INFO.phonePrimary,
         email: SITE_INFO.email,
         foundingDate: String(SITE_INFO.established),

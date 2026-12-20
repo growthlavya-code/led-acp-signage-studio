@@ -53,12 +53,8 @@ export function renderHeaderHTML(siteData, activeSlug) {
   <header class="site-header">
     <div class="header-inner">
       <a href="${BP}/" class="brand-logo" aria-label="${esc(brand.name)} Home">
-        <span class="brand-emblem" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        </span>
-        <span class="brand-text">
-          ${esc(brand.name)}
-          <span class="brand-sub">${esc(brand.tagline)}</span>
+        <span class="brand-logo-pill">
+          <img src="${BP}/assets/brand/namho-logo.png" alt="${esc(brand.name)}" class="brand-logo-img" />
         </span>
       </a>
       <nav class="nav-links" aria-label="Main navigation">
@@ -86,8 +82,15 @@ export function renderFooterHTML(siteData) {
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:#ffffff;margin-bottom:8px;">${esc(brand.name)}</div>
+          <img src="${BP}/assets/brand/namho-logo.png" alt="${esc(brand.name)}" class="footer-brand-logo-img" />
           <p style="margin:0 0 8px;font-size:13.5px;max-width:32ch;">Signage is more than brand identification — it is a vital business asset. Est. 2009 · GST: ${esc(brand.gst)}</p>
+          <div class="social-links-bar social-links-dark">
+            <a href="https://www.instagram.com/namhogalaxysignage/" target="_blank" rel="noopener" class="social-pill social-instagram" title="Instagram">IG</a>
+            <a href="https://www.facebook.com/namhogalaxywavesignage" target="_blank" rel="noopener" class="social-pill social-facebook" title="Facebook">FB</a>
+            <a href="https://www.youtube.com/@NAMHOGALAXYSIGNAGE" target="_blank" rel="noopener" class="social-pill social-youtube" title="YouTube">YT</a>
+            <a href="https://www.threads.com/@namhogalaxysignage" target="_blank" rel="noopener" class="social-pill social-threads" title="Threads">@</a>
+            <a href="https://in.pinterest.com/namhogalaxysignage/" target="_blank" rel="noopener" class="social-pill social-pinterest" title="Pinterest">P</a>
+          </div>
         </div>
         <div class="footer-col">
           <h4>Pages</h4>

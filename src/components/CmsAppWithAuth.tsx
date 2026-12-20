@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Lock, Eye, EyeOff, LogOut, KeyRound, ShieldCheck } from "lucide-react";
 import "@/styles/cms.css";
 import { initCmsEditorEngine } from "@/lib/engines/cms-editor";
-import { SITE_INFO } from "@/data/site";
+import { SITE_INFO, withBasePath } from "@/data/site";
 
 const AUTH_SESSION_KEY = "namho_cms_auth_session_v1";
 const AUTH_CRED_KEY = "namho_cms_custom_cred_v1";
@@ -186,6 +186,14 @@ export default function CmsAppWithAuth() {
             borderRadius: 20,
           }}
         >
+          <div style={{ marginBottom: 20, paddingBottom: 16, borderBottom: "1px solid rgba(255,255,255,0.12)" }}>
+            <img
+              src={withBasePath(SITE_INFO.logo)}
+              alt="Namho Galaxy Signage"
+              style={{ height: 36, width: "auto", display: "block" }}
+            />
+          </div>
+
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 22 }}>
             <span
               style={{

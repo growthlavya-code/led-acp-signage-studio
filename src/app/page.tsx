@@ -17,6 +17,7 @@ import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
 import AnatomyDiagram from "@/components/AnatomyDiagram";
 import GoogleReviewsSection from "@/components/GoogleReviewsSection";
+import ClientLogosMarquee from "@/components/ClientLogosMarquee";
 import { DynamicExperience, DynamicYear } from "@/components/DynamicYear";
 
 const HOME_FAQS = [
@@ -152,6 +153,9 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* AUTO-SLIDING 33+ ENTERPRISE CLIENT LOGOS MARQUEE */}
+        <ClientLogosMarquee />
 
         {/* SOFT GLASS SECTION: INTERACTIVE 5-LAYER ANATOMY DIAGRAM */}
         <section className="section section-soft">
