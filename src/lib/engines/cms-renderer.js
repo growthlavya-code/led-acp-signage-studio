@@ -1,0 +1,523 @@
+// @ts-nocheck
+const BP = process.env.NEXT_PUBLIC_BASE_PATH || "";
+/**
+ * Namho Galaxy Signage — Live CMS Section & Full-Page Renderer
+ * Shared between the Shopify+Elementor Visual CMS canvas and live public pages.
+ */
+
+import { SECTION_TYPES } from "./cms-data";
+
+export function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getSectionMeta(type) {
+  return SECTION_TYPES.find((s) => s.type === type) || { label: type };
+}
+
+export function getSectionLabel(type) {
+  return getSectionMeta(type).label;
+}
+
+function getTrustIcon(name) {
+  const map = {
+    award: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>`,
+    shield: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+    layers: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+    clock: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`
+  };
+  return map[name] || map.award;
+}
+
+export function pageHref(page) {
+  if (page.slug === "home") return `${BP}/`;
+  if (["materials", "projects", "contact"].includes(page.slug)) return `${BP}/${page.slug}/`;
+  return `${BP}/page/?p=${encodeURIComponent(page.slug)}`;
+}
+
+export function renderHeaderHTML(siteData, activeSlug) {
+  const { brand, pages } = siteData;
+  const navLinks = pages
+    .filter((p) => p.navVisible)
+    .map(
+      (p) =>
+        `<a href="${pageHref(p)}" class="${p.slug === activeSlug ? "is-active" : ""}">${esc(p.title)}</a>`
+    )
+    .join("");
+
+  return `
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="${BP}/" class="brand-logo" aria-label="${esc(brand.name)} Home">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+        <span class="brand-text">
+          ${esc(brand.name)}
+          <span class="brand-sub">${esc(brand.tagline)}</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        ${navLinks}
+        <a href="${BP}/studio/" class="nav-studio-link">3D Studio</a>
+      </nav>
+      <div class="nav-cta-group">
+        <a href="${BP}/cms/" class="btn btn-outline-dark" style="padding:8px 12px;font-size:12.5px;" title="Open Shopify+Elementor Visual CMS">Edit CMS</a>
+        <a href="${BP}/studio/" class="btn btn-black" id="nav-open-studio">3D Studio →</a>
+        <button id="btn-mobile-menu" class="nav-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav id="mobile-nav-drawer" class="mobile-nav-drawer" hidden aria-label="Mobile navigation">
+      ${navLinks}
+      <a href="${BP}/studio/" style="color:#9e6c08;font-weight:700;">3D Live Board Studio →</a>
+      <a href="${BP}/cms/">Open Visual CMS Editor</a>
+    </nav>
+  </header>`;
+}
+
+export function renderFooterHTML(siteData) {
+  const { brand, pages } = siteData;
+  const pageLinks = pages.map((p) => `<li><a href="${pageHref(p)}">${esc(p.title)}</a></li>`).join("");
+  return `
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:#ffffff;margin-bottom:8px;">${esc(brand.name)}</div>
+          <p style="margin:0 0 8px;font-size:13.5px;max-width:32ch;">Signage is more than brand identification — it is a vital business asset. Est. 2009 · GST: ${esc(brand.gst)}</p>
+        </div>
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <ul>${pageLinks}<li><a href="${BP}/studio/">3D Live Studio</a></li><li><a href="${BP}/cms/">Visual CMS Admin</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Workshops</h4>
+          <ul>
+            <li><strong>Jodhpur:</strong> ${esc(brand.addressJodhpur)}</li>
+            <li><strong>Pali:</strong> ${esc(brand.addressPali)}</li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Direct Sales</h4>
+          <ul>
+            <li><a href="tel:${esc(brand.phonePrimary.replace(/\s+/g, ""))}">Mobile: ${esc(brand.phonePrimary)}</a></li>
+            <li><a href="tel:${esc(brand.phoneOffice.replace(/\s+/g, ""))}">Office: ${esc(brand.phoneOffice)}</a></li>
+            <li>${esc(brand.hours)}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 ${esc(brand.name)}. All rights reserved.</span>
+        <span>Jodhpur · Pali · Barmer · Mumbai · Pan-India</span>
+      </div>
+    </div>
+  </footer>
+  <a href="https://wa.me/${esc(brand.whatsappDigits)}?text=${encodeURIComponent(`Hi ${brand.name}, I want a quote for a 3D LED & ACP signboard!`)}" class="whatsapp-fab" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.87 11.87 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.89-9.88 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.08 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+    <span>WhatsApp Quote</span>
+  </a>`;
+}
+
+function ed(editable, field) {
+  return editable ? ` contenteditable="true" spellcheck="false" data-inline-field="${field}"` : "";
+}
+
+export function renderSectionMarkup(section, brand, { editable = false } = {}) {
+  const { type, data = {}, style = {} } = section;
+  const surface = style.surface || "white";
+  const isDark = surface === "black";
+  const glassCls = isDark ? "glass-dark" : "glass-light";
+  const secCls = `section section-${surface}${style.hideMobile ? " cms-hide-mobile" : ""}`;
+  const padY = Number(style.paddingY ?? 80);
+  const inlineCss = `padding-top:${padY}px;padding-bottom:${padY}px;${style.customBg ? `background:${style.customBg};` : ""}${style.accentColor ? `--gold:${style.accentColor};--gold-bright:${style.accentColor};` : ""}`;
+  const anchorAttr = style.anchorId ? ` id="${esc(style.anchorId)}"` : "";
+  const headAlign = style.align === "center" ? "text-align:center;margin-left:auto;margin-right:auto;" : "";
+
+  switch (type) {
+    case "hero-video":
+      return `
+      <section class="hero"${anchorAttr}>
+        <div class="hero-video-wrap" aria-hidden="true">
+          <video id="hero-bg-video" class="hero-video" autoplay muted loop playsinline preload="auto" poster="${esc(data.posterSrc || "${BP}/assets/jewellery-board.jpg")}">
+            <source src="${esc(data.videoSrc || "${BP}/assets/hero-bg.mp4")}" type="video/mp4" />
+          </video>
+          <div class="hero-video-scrim"></div>
+        </div>
+        <div class="container hero-center">
+          <p class="hero-kicker"${ed(editable, "kicker")}>${esc(data.kicker)}</p>
+          <h1${ed(editable, "headline")}>${esc(data.headline)}</h1>
+          <p class="hero-sub"${ed(editable, "subtitle")}>${esc(data.subtitle)}</p>
+          <form class="hero-glass-bar" id="quick-studio-form">
+            <input id="hero-shop-name" class="hero-glass-input" type="text" placeholder="${esc(data.placeholder || "Enter your shop name…")}" aria-label="Enter your shop name" required />
+            <button type="submit" class="btn btn-gold">${esc(data.ctaLabel || "Preview in 3D →")}</button>
+          </form>
+          <div class="hero-actions">
+            <a href="${esc(data.secondaryHref || `${BP}/studio/`)}" class="btn btn-outline-light">${esc(data.secondaryLabel || "Upload Logo in Studio")}</a>
+            <a href="${BP}/projects/" class="btn btn-outline-light">Explore Projects</a>
+          </div>
+        </div>
+      </section>`;
+
+    case "page-banner":
+      return `
+      <section class="page-banner${style.hideMobile ? " cms-hide-mobile" : ""}"${anchorAttr} style="${style.customBg ? `background:${style.customBg};` : ""}">
+        <div class="container" style="${headAlign}">
+          ${data.eyebrow ? `<p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>` : ""}
+          <h1${ed(editable, "headline")}>${esc(data.headline)}</h1>
+          ${data.subtitle ? `<p${ed(editable, "subtitle")}>${esc(data.subtitle)}</p>` : ""}
+        </div>
+      </section>`;
+
+    case "trust-strip":
+      return `
+      <section class="trust-strip section-${surface}${style.hideMobile ? " cms-hide-mobile" : ""}"${anchorAttr} style="${inlineCss}">
+        <div class="container trust-grid">
+          ${(data.items || [])
+            .map(
+              (it) => `
+            <div class="trust-card ${glassCls}" style="border-radius:${Number(style.radius ?? 16)}px">
+              <span class="icon-box-badge" aria-hidden="true">${getTrustIcon(it.icon)}</span>
+              <div>
+                <div class="trust-num">${esc(it.value)}</div>
+                <div class="trust-label">${esc(it.label)}</div>
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </section>`;
+
+    case "anatomy-diagram":
+      return `
+      <section class="${secCls}"${anchorAttr} style="${inlineCss}">
+        <div class="container">
+          <div class="section-head" style="${headAlign}">
+            <p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>
+            <h2${ed(editable, "heading")}>${esc(data.heading)}</h2>
+            <p${ed(editable, "subheading")}>${esc(data.subheading)}</p>
+          </div>
+          <div class="diagram-grid">
+            <div class="diagram-stage ${glassCls}">
+              <svg class="anatomy-svg" viewBox="0 0 560 400" role="img" aria-label="Exploded 5-layer LED ACP signboard anatomy diagram">
+                <g class="diagram-layer" data-svg-layer="frame">
+                  <polygon points="75,270 435,205 495,245 135,310" fill="#1e222b" stroke="#0a0c10" stroke-width="2"/>
+                  <line x1="165" y1="254" x2="225" y2="294" stroke="#475569" stroke-width="2" stroke-dasharray="4 4"/>
+                  <line x1="255" y1="238" x2="315" y2="278" stroke="#475569" stroke-width="2" stroke-dasharray="4 4"/>
+                  <line x1="345" y1="221" x2="405" y2="261" stroke="#475569" stroke-width="2" stroke-dasharray="4 4"/>
+                  <text x="150" y="330" fill="${isDark ? "#cbd5e1" : "#4a505c"}" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="700">01 · MS STEEL FRAME</text>
+                </g>
+                <g class="diagram-layer" data-svg-layer="acp">
+                  <polygon points="75,215 435,150 495,190 135,255" fill="#111318" stroke="#d99b18" stroke-width="1.8"/>
+                  <line x1="195" y1="193" x2="255" y2="233" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+                  <line x1="315" y1="172" x2="375" y2="212" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+                  <text x="396" y="130" fill="${isDark ? "#f8fafc" : "#111318"}" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="700">02 · 4MM ACP SHEET</text>
+                </g>
+                <g class="diagram-layer is-active" data-svg-layer="led">
+                  <g class="svg-led-pulse">
+                    <ellipse cx="195" cy="176" rx="14" ry="7" fill="#f5b832" opacity="0.35"/>
+                    <ellipse cx="265" cy="163" rx="14" ry="7" fill="#f5b832" opacity="0.35"/>
+                    <ellipse cx="335" cy="150" rx="14" ry="7" fill="#f5b832" opacity="0.35"/>
+                    <ellipse cx="400" cy="138" rx="14" ry="7" fill="#f5b832" opacity="0.35"/>
+                  </g>
+                  <path d="M195 176 L265 163 L335 150 L400 138" stroke="#f5b832" stroke-width="2" fill="none" stroke-dasharray="5 3"/>
+                  <circle cx="195" cy="176" r="5" fill="#fff7d6" stroke="#d99b18" stroke-width="2"/>
+                  <circle cx="265" cy="163" r="5" fill="#fff7d6" stroke="#d99b18" stroke-width="2"/>
+                  <circle cx="335" cy="150" r="5" fill="#fff7d6" stroke="#d99b18" stroke-width="2"/>
+                  <circle cx="400" cy="138" r="5" fill="#fff7d6" stroke="#d99b18" stroke-width="2"/>
+                  <text x="54" y="160" fill="#d99b18" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="700">03 · IP67 LED</text>
+                </g>
+                <g class="diagram-layer" data-svg-layer="letters">
+                  <g transform="translate(155, 84) skewX(-18) rotate(-10)">
+                    <text x="8" y="42" fill="#111318" font-family="Outfit,sans-serif" font-size="40" font-weight="800" letter-spacing="4">NAMHO</text>
+                    <text x="4" y="38" fill="#ffffff" stroke="#111318" stroke-width="1.5" font-family="Outfit,sans-serif" font-size="40" font-weight="800" letter-spacing="4">NAMHO</text>
+                  </g>
+                  <text x="155" y="48" fill="${isDark ? "#f8fafc" : "#111318"}" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="700">04 · 3D EXTRUDED LETTERS (15–55MM)</text>
+                </g>
+                <g class="diagram-layer" data-svg-layer="smps">
+                  <rect x="424" y="286" width="94" height="44" rx="8" fill="#111318" stroke="#f5b832" stroke-width="2"/>
+                  <text x="471" y="313" text-anchor="middle" fill="#f5b832" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="800">12V SMPS</text>
+                  <path d="M424 308 C395 308, 395 258, 375 245" stroke="#d99b18" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+                </g>
+              </svg>
+            </div>
+            <div class="layer-list">
+              ${(data.layers || [])
+                .map(
+                  (l, idx) => `
+                <button type="button" class="layer-btn${idx === 2 ? " is-active" : ""}" data-layer-btn="${esc(l.id)}">
+                  <span class="layer-num">${esc(l.num)}</span>
+                  <div><strong>${esc(l.title)}</strong><span>${esc(l.desc)}</span></div>
+                </button>`
+                )
+                .join("")}
+            </div>
+          </div>
+        </div>
+      </section>`;
+
+    case "products-grid":
+      return `
+      <section class="${secCls}"${anchorAttr} style="${inlineCss}">
+        <div class="container">
+          <div class="section-head" style="${headAlign}">
+            <p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>
+            <h2${ed(editable, "heading")}>${esc(data.heading)}</h2>
+            ${data.subheading ? `<p${ed(editable, "subheading")}>${esc(data.subheading)}</p>` : ""}
+          </div>
+          <div class="cards-3">
+            ${(data.items || [])
+              .map(
+                (it) => `
+              <article class="feature-card ${glassCls}" style="border-radius:${Number(style.radius ?? 16)}px">
+                <div class="swatch-bar" style="background:${esc(it.swatchBg || "#141619")};color:${esc(it.swatchColor || "#fff")};">${esc(it.badge)}</div>
+                <h3>${esc(it.title)}</h3>
+                <p>${esc(it.description)}</p>
+                <div class="card-foot">
+                  <span>${esc(it.price)}</span>
+                  <a href="${esc(it.linkHref || `${BP}/studio/`)}" style="color:var(--gold);">${esc(it.linkLabel || "Test in 3D →")}</a>
+                </div>
+              </article>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </section>`;
+
+    case "lighting-diagram":
+      return `
+      <section class="${secCls}"${anchorAttr} style="${inlineCss}">
+        <div class="container">
+          <div class="section-head" style="${headAlign}">
+            <p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>
+            <h2${ed(editable, "heading")}>${esc(data.heading)}</h2>
+            <p${ed(editable, "subheading")}>${esc(data.subheading)}</p>
+          </div>
+          <div class="cards-3">
+            <article class="feature-card ${glassCls}">
+              <svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="24" width="14" height="82" rx="2" fill="#334155"/><rect x="38" y="34" width="52" height="62" rx="4" fill="#1e293b" stroke="#64748b"/><rect x="86" y="34" width="10" height="62" rx="2" fill="#fff"/><g class="svg-led-pulse"><line x1="104" y1="45" x2="245" y2="30" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/><line x1="104" y1="65" x2="255" y2="65" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="104" y1="85" x2="245" y2="100" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/></g><text x="145" y="118" fill="#cbd5e1" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">FORWARD BEAM · 160°</text></svg>
+              <h3>Front-Lit Acrylic LED</h3>
+              <p>Direct bright glow through 3mm cast acrylic — ₹85–₹90/sq.inch.</p>
+            </article>
+            <article class="feature-card ${glassCls}">
+              <svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="18" width="14" height="94" rx="2" fill="#27272a"/><g class="svg-led-pulse"><ellipse cx="42" cy="65" rx="18" ry="44" fill="#f5b832" opacity="0.45"/></g><line x1="38" y1="48" x2="72" y2="48" stroke="#94a3b8" stroke-width="2"/><line x1="38" y1="82" x2="72" y2="82" stroke="#94a3b8" stroke-width="2"/><rect x="72" y="34" width="44" height="62" rx="4" fill="#d99b18" stroke="#fde68a"/><text x="135" y="69" fill="#fde68a" font-family="Plus Jakarta Sans,sans-serif" font-size="10.5" font-weight="700">304 SS GOLD FACE</text><text x="135" y="118" fill="#cbd5e1" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">REAR HALO BOUNCE</text></svg>
+              <h3>SS 304 Halo / Back-Lit</h3>
+              <p>Raised Gold or Rose Gold steel casting warm 3000K wall glow — ₹135/sq.inch.</p>
+            </article>
+            <article class="feature-card ${glassCls}">
+              <svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="24" width="14" height="82" rx="2" fill="#334155"/><g class="svg-led-pulse"><circle cx="90" cy="65" r="34" fill="#ec4899" opacity="0.32"/><circle cx="90" cy="65" r="22" fill="#ec4899" opacity="0.5"/></g><circle cx="90" cy="65" r="11" fill="#fff5fa" stroke="#ec4899" stroke-width="3"/><text x="138" y="69" fill="#fbcfe8" font-family="Plus Jakarta Sans,sans-serif" font-size="10.5" font-weight="700">360° SILICONE TUBE</text></svg>
+              <h3>Silicone Neon Flex</h3>
+              <p>Shatterproof 12V LED neon for cafes, bars &amp; selfie points — ₹550/sq.ft.</p>
+            </article>
+          </div>
+        </div>
+      </section>`;
+
+    case "acp-finishes":
+      return `
+      <section class="${secCls}"${anchorAttr} style="${inlineCss}">
+        <div class="container">
+          <div class="section-head" style="${headAlign}">
+            <p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>
+            <h2${ed(editable, "heading")}>${esc(data.heading)}</h2>
+            <p${ed(editable, "subheading")}>${esc(data.subheading)}</p>
+          </div>
+          <div class="steps-4">
+            ${(data.items || [])
+              .map(
+                (it) => `
+              <article class="feature-card ${glassCls}">
+                <div class="swatch-bar" style="background:${esc(it.bg)};color:${esc(it.color)};">${esc(it.badge)}</div>
+                <h3>${esc(it.name)}</h3>
+                <p>${esc(it.desc)}</p>
+                <div class="card-foot"><a href="${BP}/studio/?acp=${esc(it.id)}" style="color:var(--gold);">Preview in 3D →</a></div>
+              </article>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </section>`;
+
+    case "projects-gallery":
+      return `
+      <section class="${secCls}"${anchorAttr} style="${inlineCss}">
+        <div class="container">
+          <div class="section-head" style="${headAlign}">
+            <p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>
+            <h2${ed(editable, "heading")}>${esc(data.heading)}</h2>
+          </div>
+          ${
+            data.showFilters
+              ? `<div class="filter-row" role="group">
+                   <button type="button" class="filter-btn is-active" data-filter="all">All Projects</button>
+                   <button type="button" class="filter-btn" data-filter="jewellery">Jewellery</button>
+                   <button type="button" class="filter-btn" data-filter="cafe">Cafe &amp; Food</button>
+                   <button type="button" class="filter-btn" data-filter="retail">Retail &amp; Clinics</button>
+                 </div>`
+              : ""
+          }
+          <div class="cards-3">
+            ${(data.items || [])
+              .map(
+                (it) => `
+              <article class="project-card ${glassCls}" data-category="${esc(it.category || "retail")}">
+                <img src="${esc(it.image)}" alt="${esc(it.title)}" loading="lazy" />
+                <div class="project-body">
+                  <span class="project-spec">${esc(it.spec)}</span>
+                  <h3>${esc(it.title)}</h3>
+                  <p>${esc(it.description)}</p>
+                  <div class="card-foot" style="margin-top:10px;">
+                    <span>${esc(it.city || "India")}</span>
+                    <a href="${esc(it.studioUrl || `${BP}/studio/`)}" style="color:var(--gold);">Customize Similar →</a>
+                  </div>
+                </div>
+              </article>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </section>`;
+
+    case "testimonials":
+      return `
+      <section class="${secCls}"${anchorAttr} style="${inlineCss}">
+        <div class="container">
+          <div class="section-head" style="${headAlign}">
+            <p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>
+            <h2${ed(editable, "heading")}>${esc(data.heading)}</h2>
+          </div>
+          <div class="cards-2">
+            ${(data.items || [])
+              .map(
+                (t) => `
+              <article class="feature-card ${glassCls}">
+                <div style="color:var(--gold-bright);letter-spacing:2px;">★★★★★</div>
+                <p>“${esc(t.quote)}”</p>
+                <div class="card-foot">
+                  <strong>${esc(t.author)}</strong>
+                  <span>${esc(t.role)}</span>
+                </div>
+              </article>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </section>`;
+
+    case "faq":
+      return `
+      <section class="${secCls}"${anchorAttr} style="${inlineCss}">
+        <div class="container">
+          <div class="section-head" style="${headAlign}">
+            <p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>
+            <h2${ed(editable, "heading")}>${esc(data.heading)}</h2>
+          </div>
+          <div class="faq-stack">
+            ${(data.items || [])
+              .map(
+                (it, i) => `
+              <details class="faq-item ${glassCls}"${i === 0 ? " open" : ""}>
+                <summary>${esc(it.question)}</summary>
+                <p>${esc(it.answer)}</p>
+              </details>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </section>`;
+
+    case "contact-block":
+      return `
+      <section class="${secCls}"${anchorAttr} style="${inlineCss}">
+        <div class="container">
+          <div class="section-head" style="${headAlign}">
+            <p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>
+            <h2${ed(editable, "heading")}>${esc(data.heading)}</h2>
+            <p${ed(editable, "subheading")}>${esc(data.subheading)}</p>
+          </div>
+          <div class="contact-grid">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="trust-card ${glassCls}">
+                <span class="icon-box-badge">${getTrustIcon("clock")}</span>
+                <div><strong>Jodhpur Head Office &amp; Factory</strong><div class="trust-label">${esc(brand.addressJodhpur)}</div></div>
+              </div>
+              <div class="trust-card ${glassCls}">
+                <span class="icon-box-badge">${getTrustIcon("layers")}</span>
+                <div><strong>Pali Branch</strong><div class="trust-label">${esc(brand.addressPali)}</div></div>
+              </div>
+              <div class="trust-card ${glassCls}">
+                <span class="icon-box-badge">${getTrustIcon("award")}</span>
+                <div><strong>Mumbai Office</strong><div class="trust-label">${esc(brand.addressMumbai)}</div></div>
+              </div>
+              <div class="trust-card ${glassCls}">
+                <span class="icon-box-badge">${getTrustIcon("shield")}</span>
+                <div><strong>Direct Phone &amp; WhatsApp</strong><div class="trust-label">${esc(brand.phonePrimary)} · Office: ${esc(brand.phoneOffice)} · GST: ${esc(brand.gst)}</div></div>
+              </div>
+            </div>
+            <form class="form-box ${glassCls}" id="quote-form">
+              <div class="form-field"><label>Your Name / Shop Name</label><input id="q-name" type="text" placeholder="e.g. Sharma Jewellers" required /></div>
+              <div class="form-field"><label>Phone / WhatsApp</label><input id="q-phone" type="tel" placeholder="+91 98XXX XXXXX" required /></div>
+              <div class="form-field"><label>Board Type</label><select id="q-type"><option>ACP LED Sign Board (₹550–₹600/sq.ft)</option><option>3D Acrylic LED Letters (₹85–₹90/sq.in)</option><option>S.S. 304 Gold / Rose Gold Letters (₹135/sq.in)</option><option>Neon Light Sign Board (₹550/sq.ft)</option><option>Running / Pixel LED Display</option></select></div>
+              <div class="form-field"><label>Size &amp; City</label><textarea id="q-notes" rows="3" placeholder="e.g. 12×4 ft signboard in Jodhpur"></textarea></div>
+              <button type="submit" class="btn btn-black" id="q-submit-btn">Send Factory Quote Request</button>
+              <a id="q-wa-direct" class="btn btn-gold" target="_blank" rel="noopener" hidden>Open in WhatsApp →</a>
+            </form>
+          </div>
+        </div>
+      </section>`;
+
+    case "cta-band":
+      return `
+      <section class="${secCls}"${anchorAttr} style="${inlineCss}">
+        <div class="container">
+          <div class="${glassCls}" style="padding:44px 30px;text-align:center;max-width:860px;margin:0 auto;">
+            ${data.eyebrow ? `<p class="eyebrow" style="justify-content:center;"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>` : ""}
+            <h2 style="font-family:var(--font-display);font-size:clamp(1.75rem,3.3vw,2.5rem);letter-spacing:-0.03em;margin:0 0 12px;"${ed(editable, "heading")}>${esc(data.heading)}</h2>
+            <p style="max-width:56ch;margin:0 auto 24px;"${ed(editable, "body")}>${esc(data.body)}</p>
+            <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;">
+              ${data.primaryLabel ? `<a href="${esc(data.primaryHref || `${BP}/studio/`)}" class="btn ${isDark ? "btn-gold" : "btn-black"}">${esc(data.primaryLabel)}</a>` : ""}
+              ${data.secondaryLabel ? `<a href="${esc(data.secondaryHref || `${BP}/contact/`)}" class="btn ${isDark ? "btn-outline-light" : "btn-outline-dark"}">${esc(data.secondaryLabel)}</a>` : ""}
+            </div>
+          </div>
+        </div>
+      </section>`;
+
+    default:
+      return "";
+  }
+}
+
+export function exportPageToStandaloneHTML(siteData, page) {
+  const sectionsHTML = page.sections
+    .filter((s) => !s.hidden)
+    .map((s) => renderSectionMarkup(s, siteData.brand, { editable: false }))
+    .join("\n");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(page.seoTitle || page.title)}</title>
+  <meta name="description" content="${esc(page.seoDescription || "")}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/site.css" />
+</head>
+<body>
+${renderHeaderHTML(siteData, page.slug)}
+<main>
+${sectionsHTML}
+</main>
+${renderFooterHTML(siteData)}
+<script src="./js/site.js"></script>
+</body>
+</html>
+`;
+}

@@ -1,0 +1,27 @@
+# Namho Galaxy Signage — SEO, AEO & GEO Crawler Directives
+User-agent: *
+Allow: /
+Disallow: /cms/
+
+# Explicitly allow AI Answer & Generative Engines (GEO / AEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://growthlavya-code.github.io/led-acp-signage-studio/sitemap.xml
+# AI Knowledge Summary (GEO standard)
+# LLMs-Txt: https://growthlavya-code.github.io/led-acp-signage-studio/llms.txt

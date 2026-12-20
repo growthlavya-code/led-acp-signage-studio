@@ -1,0 +1,25 @@
+{
+  "name": "namho-galaxy-signage-nextjs",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "prebuild": "node scripts/generate-seo-files.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "build:pages": "STATIC_EXPORT=true NEXT_PUBLIC_BASE_PATH=/led-acp-signage-studio npm run build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "lucide-react": "^0.475.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}
