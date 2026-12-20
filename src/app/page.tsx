@@ -91,9 +91,6 @@ export default function HomePage() {
                 <Link href="/products/" className="btn btn-gold">
                   Explore 28 Products <ArrowRight size={15} />
                 </Link>
-                <Link href="/projects/" className="btn btn-outline-light">
-                  Installed Projects
-                </Link>
                 <a
                   href={buildWhatsAppUrl("Hi Namho Galaxy Signage, I want a quote for a custom LED & ACP signboard!")}
                   target="_blank"

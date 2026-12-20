@@ -155,8 +155,7 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           <p class="hero-sub"${ed(editable, "subtitle")}>${esc(data.subtitle)}</p>
           <div class="hero-actions">
             <a href="${esc(data.secondaryHref || `${BP}/products/`)}" class="btn btn-gold">${esc(data.ctaLabel || "Explore 28 Products →")}</a>
-            <a href="${BP}/projects/" class="btn btn-outline-light">${esc(data.secondaryLabel || "Explore Projects")}</a>
-            <a href="${BP}/contact/" class="btn btn-whatsapp">Request Quote</a>
+            <a href="${BP}/contact/" class="btn btn-whatsapp">WhatsApp Quote</a>
           </div>
         </div>
       </section>`;
