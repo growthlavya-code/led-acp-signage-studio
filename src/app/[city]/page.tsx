@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ALL_INDIA_CITIES, resolveCityProfile } from "@/data/cities";
 import { SITE_INFO, SITE_URL, getCurrentYear } from "@/data/site";
+import { buildCityKeywords } from "@/lib/seo-keywords";
 import CityLandingView from "@/components/CityLandingView";
 
 interface CityPageProps {
@@ -28,28 +29,16 @@ export async function generateMetadata({
   const year = getCurrentYear();
   const loc =
     city.state === "India" ? city.name : `${city.name}, ${city.state}`;
+  const stateLabel = city.state === "India" ? "India" : city.state;
+  const kw = buildCityKeywords(city.name, stateLabel);
   const canonicalUrl = `${SITE_URL}/${city.slug}/`;
-  const title = `LED & ACP Sign Board Maker in ${city.name} (${year} Rates) | 3D Acrylic, SS Gold, Neon & Pixel LED`;
-  const description = `Complete LED & ACP Sign Board manufacturer in ${loc} (${year} Price List): ACP Elevations, 3D Acrylic Letters (₹85/sq.in), SS 304 Gold (₹135/sq.in), Neon Boards, Pixel & Running LED Displays, Glow & Flange Signs, Safety Signage & Unipoles. ${city.nearestHub.dispatchDays}.`;
+  const title = `Best LED Sign Board Manufacturer in ${city.name} (${year}) | ACP Elevation, 3D Acrylic, Neon, Flex & UV Printing`;
+  const description = `Top Signage Company & LED Board Manufacturer in ${loc} (${year} Rates): ACP Elevation & Cladding, 3D Acrylic & Stainless Steel Letters, Neon & Glow Sign Boards, P10 LED Display, Flex & UV Printing, LED Name Plates & Shop Front Design in ${stateLabel}. ${city.nearestHub.dispatchDays}.`;
 
   return {
     title,
     description,
-    keywords: [
-      `LED sign board in ${city.name}`,
-      `ACP sign board maker in ${city.name}`,
-      `ACP elevation contractor ${city.name}`,
-      `3D acrylic letters ${city.name}`,
-      `SS 304 gold backlit letters ${city.name}`,
-      `neon sign board ${city.name}`,
-      `pixel LED display screen ${city.name}`,
-      `running scrolling LED board ${city.name}`,
-      `glow sign board ${city.name}`,
-      `lollipop flange sign ${city.name}`,
-      `fire safety signs ${city.name}`,
-      `unipole hoarding advertising ${city.name}`,
-      `Namho Galaxy Signage ${city.name}`,
-    ],
+    keywords: kw.allKeywords,
     alternates: {
       canonical: canonicalUrl,
     },

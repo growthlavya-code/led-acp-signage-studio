@@ -117,7 +117,7 @@ export default function SiteHeader() {
           <Home size={15} /> Home
         </Link>
         <Link href="/products/" onClick={() => setDrawerOpen(false)} className={isActive("/products") ? "is-active" : ""}>
-          <ShoppingBag size={15} /> All Products &amp; Rates (22)
+          <ShoppingBag size={15} /> All Products &amp; Rates (28)
         </Link>
         <Link href="/materials/" onClick={() => setDrawerOpen(false)} className={isActive("/materials") ? "is-active" : ""}>
           <Layers size={15} /> Materials &amp; LED Physics

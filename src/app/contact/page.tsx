@@ -6,6 +6,7 @@ import { SITE_INFO, buildWhatsAppUrl } from "@/data/site";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
+import GoogleReviewsSection from "@/components/GoogleReviewsSection";
 
 export default function ContactPage() {
   const [name, setName] = useState("");
@@ -36,7 +37,7 @@ Notes: ${notes || "-"}`;
             <p className="eyebrow">CONTACT &amp; BRANCHES</p>
             <h1>Talk Direct to Our Signage Factory</h1>
             <p>
-              Jodhpur Head Office, Pali Branch, and Mumbai West India Hub — serving shops, showrooms, hotels, and brands across India since {SITE_INFO.established}.
+              Jodhpur Head Office, Pali Branch, and Mumbai West India Hub — serving shops, showrooms, hotels, and brands across Rajasthan &amp; India since {SITE_INFO.established}.
             </p>
           </div>
         </section>
@@ -91,17 +92,20 @@ Notes: ${notes || "-"}`;
                   </label>
                   <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 700 }}>
                     Your City &amp; State
-                    <input className="city-finder-input" required value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Jodhpur, Jaipur, Mumbai, Surat..." />
+                    <input className="city-finder-input" required value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Jodhpur, Pali, Jaipur, Mumbai, Surat..." />
                   </label>
                   <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 700 }}>
-                    Signboard Type
+                    Signboard / Service Type
                     <select className="city-finder-input" value={boardType} onChange={(e) => setBoardType(e.target.value)}>
-                      <option>ACP LED Frontlit Sign Board (₹550–₹600/sq.ft)</option>
-                      <option>3D LED Acrylic Channel Letters (₹85–₹90/sq.in)</option>
-                      <option>SS 304 Gold / Rose Gold Backlit Letters (₹135/sq.in)</option>
-                      <option>Silicone LED Neon Sign Board (₹550/sq.ft)</option>
-                      <option>Jewellery / Hotel Full Facade (₹600/sq.ft)</option>
-                      <option>Running / Programmable Pixel LED (₹1,500/sq.ft)</option>
+                      <option>ACP LED Sign Board (₹550–₹600/sq.ft)</option>
+                      <option>Commercial Building ACP Elevation &amp; Cladding (From ₹550/sq.ft)</option>
+                      <option>3D Acrylic LED / Golden Acrylic Letters (₹85–₹95/sq.in)</option>
+                      <option>Stainless Steel 304 Gold / Rose Gold Letters (₹135/sq.in)</option>
+                      <option>Custom Silicone Neon Sign Board (₹550/sq.ft)</option>
+                      <option>P10 Running / Pixel LED Display Board (₹1,500/sq.ft)</option>
+                      <option>Glow Sign Board / Digital Sign Board (₹165–₹190/sq.ft)</option>
+                      <option>Flex Printing / UV Printing / Shop Front Branding</option>
+                      <option>Custom LED Name Plate / Office Reception Logo Board</option>
                     </select>
                   </label>
                   <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 700 }}>
@@ -120,6 +124,8 @@ Notes: ${notes || "-"}`;
             </div>
           </div>
         </section>
+
+        <GoogleReviewsSection showMap darkSurface />
       </main>
       <SiteFooter />
       <WhatsAppFab message="Hi Namho Galaxy Signage, I want to book a site measurement and quote!" />

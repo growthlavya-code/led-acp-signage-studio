@@ -3,6 +3,7 @@ export type ProductCategory =
   | "3D & SS Letters"
   | "Neon & Hospitality"
   | "Pixel & Running LED"
+  | "Printing, Branding & Name Plates"
   | "Glow & Flange Signs"
   | "Safety & Outdoor Media";
 
@@ -29,6 +30,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
   "3D & SS Letters",
   "Neon & Hospitality",
   "Pixel & Running LED",
+  "Printing, Branding & Name Plates",
   "Glow & Flange Signs",
   "Safety & Outdoor Media",
 ];
@@ -151,7 +153,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
   },
   {
     id: "acp-elevations-cladding",
-    name: "ACP Elevations & Building Facade Cladding",
+    name: "Commercial Building ACP Elevation & ACP Cladding",
     category: "LED & ACP Boards",
     badge: "TURNKEY ELEVATION",
     priceText: "From ₹550 / sq.ft",
@@ -333,7 +335,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
   // === 4. PIXEL & RUNNING LED DISPLAYS ===
   {
     id: "running-display-board",
-    name: "Running / Scrolling LED Display Board",
+    name: "P10 Running LED Display Board (Scrolling Digital Display)",
     category: "Pixel & Running LED",
     badge: "PROGRAMMABLE",
     priceText: "₹1,500 / sq.ft",
@@ -523,5 +525,136 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     image: "/assets/products/pixel-led-display.jpg",
     swatchBg: "linear-gradient(135deg, #1f2937, #111827)",
     swatchColor: "#f5b832",
+  },
+
+  // === 7. PRINTING, BRANDING, NAME PLATES & RECEPTION SIGNAGE ===
+  {
+    id: "flex-printing-service",
+    name: "Flex Printing (Star, Backlit & Frontlit Banners)",
+    category: "Printing, Branding & Name Plates",
+    badge: "FLEX PRINTING",
+    priceText: "₹18 – ₹45 / sq.ft",
+    priceNumeric: 18,
+    unit: "sq.ft",
+    delivery: "Same Day – 2 Days",
+    description:
+      "High-resolution Star Flex, Normal Flex, and Backlit Flex printing with crisp weather-resistant solvent inks for shop banners, hoardings, and events.",
+    specs: [
+      { label: "Media Options", value: "Normal, Heavy Star & Backlit Flex" },
+      { label: "Finish", value: "Eyelets, Pasting, MS Frame or Hoarding Fit" },
+      { label: "Turnaround", value: "Same-Day Express Bulk Printing" },
+    ],
+    bestFor: "Retail Offers, Coaching Institutes, Events, Real Estate & Dealers",
+    image: "/assets/products/uv-flex-printing.jpg",
+    swatchBg: "linear-gradient(135deg, #1e3a8a, #2563eb)",
+    swatchColor: "#ffffff",
+  },
+  {
+    id: "uv-flatbed-printing",
+    name: "UV Printing (Acrylic, ACP, Glass & Sunboard)",
+    category: "Printing, Branding & Name Plates",
+    badge: "HD UV PRINT",
+    priceText: "₹95 – ₹180 / sq.ft",
+    priceNumeric: 95,
+    unit: "sq.ft",
+    delivery: "1–3 Working Days",
+    description:
+      "Direct industrial UV flatbed & roll-to-roll printing onto cast acrylic, ACP sheets, glass, wood, and sunboard with scratch-proof, sun-fade-resistant curing.",
+    specs: [
+      { label: "Substrates", value: "Acrylic, 4mm ACP, Sunboard, Glass & Vinyl" },
+      { label: "Durability", value: "UV-Cured Scratch & Weather Resistant" },
+      { label: "Resolution", value: "1440 DPI Photographic Color Accuracy" },
+    ],
+    bestFor: "Showroom Graphics, Branded Acrylic Panels, Menu Boards & Interiors",
+    image: "/assets/products/uv-flex-printing.jpg",
+    swatchBg: "linear-gradient(135deg, #312e81, #6366f1)",
+    swatchColor: "#ffffff",
+  },
+  {
+    id: "digital-printing-shop-branding",
+    name: "Digital Printing, Shop Front Design & Commercial Branding",
+    category: "Printing, Branding & Name Plates",
+    badge: "BRANDING AGENCY",
+    priceText: "From ₹65 / sq.ft",
+    priceNumeric: 65,
+    unit: "sq.ft",
+    delivery: "1–3 Working Days",
+    description:
+      "Complete shop front design, vinyl glass branding, one-way vision films, standees, in-shop branding, and commercial advertising agency execution.",
+    specs: [
+      { label: "Solutions", value: "Vinyl, One-Way Vision, Frosted Glass & Standees" },
+      { label: "Design", value: "Complete Shop Front Concept & Layout" },
+      { label: "Rollout", value: "Multi-Outlet & Franchise Branding Support" },
+    ],
+    bestFor: "Retail Chains, Clinics, Banks, Franchise Stores & Corporate Offices",
+    image: "/assets/products/acp-led-showroom.jpg",
+    swatchBg: "linear-gradient(135deg, #065f46, #10b981)",
+    swatchColor: "#ffffff",
+  },
+  {
+    id: "led-name-plate",
+    name: "Custom LED Name Plate (Home, Villa, Doctor & Office)",
+    category: "Printing, Branding & Name Plates",
+    badge: "LED NAME PLATE",
+    priceText: "₹1,800 – ₹4,500 / Piece",
+    priceNumeric: 1800,
+    unit: "piece",
+    delivery: "2–4 Working Days",
+    description:
+      "Illuminated waterproof LED name plates crafted in matte acrylic, golden mirror acrylic, and SS 304 steel with warm backlit glow for homes, villas, and clinics.",
+    specs: [
+      { label: "Materials", value: "Cast Acrylic, Mirror Gold & SS 304 Steel" },
+      { label: "Power", value: "Waterproof 12V Warm-White LED Backlight" },
+      { label: "Languages", value: "English, हिंदी (Devanagari) & Custom Symbols" },
+    ],
+    bestFor: "Bungalows, Flats, Doctor Clinics, Advocate Chambers & Corporate Cabins",
+    image: "/assets/products/led-nameplate-reception.jpg",
+    swatchBg: "linear-gradient(135deg, #1c1917, #78350f)",
+    swatchColor: "#fde68a",
+    studioPreset: "ss-gold-halo",
+  },
+  {
+    id: "golden-acrylic-letter-showroom",
+    name: "Golden Acrylic Letter for Showroom & Reception",
+    category: "3D & SS Letters",
+    badge: "MIRROR GOLD",
+    priceText: "₹95 / sq.in",
+    priceNumeric: 95,
+    unit: "sq.in",
+    delivery: "2–4 Working Days",
+    description:
+      "High-shine gold mirror cast acrylic 3D letters with optional warm LED halo lighting — affordable luxury gold look for showrooms, boutiques, and salons.",
+    specs: [
+      { label: "Face Finish", value: "Mirror Gold / Rose Gold Cast Acrylic" },
+      { label: "Lighting", value: "Optional Warm-White 3000K Backlit Halo" },
+      { label: "Usage", value: "Showroom Facades, Jewellers & Interiors" },
+    ],
+    bestFor: "Jewellery Boutiques, Saree Showrooms, Salons & Wedding Studios",
+    image: "/assets/products/ss-gold-halo.jpg",
+    swatchBg: "linear-gradient(135deg, #92400e, #f59e0b)",
+    swatchColor: "#111318",
+    studioPreset: "ss-gold-halo",
+  },
+  {
+    id: "office-reception-logo-board",
+    name: "Custom Acrylic Logo Board for Office Reception",
+    category: "Printing, Branding & Name Plates",
+    badge: "RECEPTION LOGO",
+    priceText: "₹3,500 – ₹12,000 / Set",
+    priceNumeric: 3500,
+    unit: "set",
+    delivery: "2–4 Working Days",
+    description:
+      "Laser-cut 3D backlit or non-lit custom company logo signage mounted with concealed wiring or SS studs for executive office receptions and conference walls.",
+    specs: [
+      { label: "Customization", value: "Exact Brand Vector Logo & Font Cut" },
+      { label: "Options", value: "3D Backlit Halo, Mirror Gold or Frosted Acrylic" },
+      { label: "Mounting", value: "Flush Concealed Wall Fit or SS Standoffs" },
+    ],
+    bestFor: "Corporate Offices, IT Companies, Hospitals, Coaching & Real Estate HQs",
+    image: "/assets/products/led-nameplate-reception.jpg",
+    swatchBg: "linear-gradient(135deg, #0f172a, #334155)",
+    swatchColor: "#f5b832",
+    studioPreset: "ss-gold-halo",
   },
 ];

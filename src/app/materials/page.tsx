@@ -211,7 +211,7 @@ export default function MaterialsPage() {
                 Direct Manufacturing Price List (<DynamicYear />)
               </h2>
               <p>
-                Want to see all 22 products including Pixel LED, Glow Signs &amp; Safety Signage?{" "}
+                Want to see all 28 products including P10 Running LED, Glow Signs, Flex &amp; UV Printing, LED Name Plates &amp; Safety Signage?{" "}
                 <Link href="/products/" style={{ color: "#9e6c08", fontWeight: 700 }}>
                   Explore Full Products Catalogue →
                 </Link>
@@ -288,7 +288,7 @@ export default function MaterialsPage() {
                 <Box size={16} /> Test Materials in 3D Studio
               </Link>
               <Link href="/products/" className="btn btn-outline-light">
-                View All 22 Products <ArrowRight size={15} />
+                View All 28 Products <ArrowRight size={15} />
               </Link>
               <a
                 href={buildWhatsAppUrl("Hi Namho Galaxy Signage, please share your full ACP & 3D LED material rate card.")}

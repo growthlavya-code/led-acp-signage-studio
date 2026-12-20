@@ -1,5 +1,7 @@
 import { SITE_INFO, SITE_URL } from "@/data/site";
 import { FULL_PRODUCTS_CATALOG } from "@/data/products";
+import { buildCityKeywords } from "@/lib/seo-keywords";
+import { VERIFIED_GOOGLE_REVIEWS } from "@/components/GoogleReviewsSection";
 import type { ResolvedCityProfile } from "@/data/cities";
 
 export function buildOrganizationGraph() {
@@ -24,6 +26,18 @@ export function buildOrganizationGraph() {
           "@type": "Person",
           name: SITE_INFO.founder,
         },
+        knowsAbout: [
+          "LED Sign Board Manufacturing",
+          "ACP Elevation & ACP Cladding",
+          "3D Acrylic Letters & Golden Acrylic Letters",
+          "Stainless Steel 304 LED Letters",
+          "Custom Silicone Neon Sign Boards",
+          "Glow Sign Boards & Shop Front Design",
+          "P10 Running LED Display Boards & Pixel LED Screens",
+          "Flex Printing, UV Printing & Digital Printing",
+          "LED Name Plates & Office Reception Logo Boards",
+          "Outdoor Advertising & Signage Fabrication",
+        ],
         address: {
           "@type": "PostalAddress",
           streetAddress:
@@ -61,6 +75,16 @@ export function buildOrganizationGraph() {
           reviewCount: SITE_INFO.reviewCount,
           bestRating: "5",
         },
+        review: VERIFIED_GOOGLE_REVIEWS.map((rev) => ({
+          "@type": "Review",
+          author: { "@type": "Person", name: rev.author },
+          reviewRating: {
+            "@type": "Rating",
+            ratingValue: String(rev.rating),
+            bestRating: "5",
+          },
+          reviewBody: rev.text,
+        })),
       },
       {
         "@type": "WebSite",
@@ -77,8 +101,8 @@ export function buildOrganizationGraph() {
  * Full SEO + AEO + GEO JSON-LD @graph for every /[city] page:
  * - WebPage with SpeakableSpecification (Voice Search / AEO)
  * - BreadcrumbList (Rich Snippets)
- * - Service + GeoCoordinates + AreaServed (Local SEO / GEO)
- * - Complete 22-item OfferCatalog with explicit INR Prices (AEO / AI Shopping & Citations)
+ * - Service + GeoCoordinates + AreaServed + 50+ localized keywords (Local SEO / GEO)
+ * - Complete 28-item OfferCatalog with explicit INR Prices (AEO / AI Shopping & Citations)
  * - FAQPage (People Also Ask + AI Overviews)
  * - HowTo (Step-by-step ordering in that city)
  */
@@ -86,6 +110,8 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
   const pageUrl = `${SITE_URL}/${city.slug}/`;
   const loc =
     city.state === "India" ? city.name : `${city.name}, ${city.state}`;
+  const stateLabel = city.state === "India" ? "India" : city.state;
+  const kw = buildCityKeywords(city.name, stateLabel);
 
   return {
     "@context": "https://schema.org",
@@ -94,8 +120,9 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
         "@type": "WebPage",
         "@id": `${pageUrl}#webpage`,
         url: pageUrl,
-        name: `LED & ACP Sign Board Maker in ${city.name} | ${SITE_INFO.brandName}`,
+        name: `Best LED Sign Board Manufacturer in ${city.name} | Signage Company in ${stateLabel} — ${SITE_INFO.brandName}`,
         description: city.quickAnswer,
+        keywords: kw.allKeywords.join(", "),
         inLanguage: "en-IN",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         about: { "@id": `${pageUrl}#service` },
@@ -123,7 +150,7 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
           {
             "@type": "ListItem",
             position: 3,
-            name: `LED & ACP Signboard in ${city.name}`,
+            name: `LED Sign Board Manufacturer in ${city.name}`,
             item: pageUrl,
           },
         ],
@@ -131,9 +158,8 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
       {
         "@type": "Service",
         "@id": `${pageUrl}#service`,
-        name: `Complete LED, ACP, 3D Acrylic, SS Gold, Neon & Pixel LED Signage Services in ${loc}`,
-        serviceType:
-          "ACP LED Sign Boards, ACP Elevations, 3D Acrylic Letters, SS 304 Gold/Rose Gold Letters, Silicone Neon Boards, Pixel & Running LED Displays, Glow & Digital Boards, Flange Lollipop Signs, Safety Signage, Unipole Hoardings & Mobile LED Display Vans",
+        name: `Best LED Sign Board Manufacturer, ACP Elevation, 3D Acrylic Letters, Flex & UV Printing in ${loc}`,
+        serviceType: kw.coreLocal.slice(0, 15).join(", "),
         provider: {
           "@type": "LocalBusiness",
           "@id": `${SITE_URL}/#organization`,
@@ -142,22 +168,28 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
           taxID: SITE_INFO.gstNumber,
           priceRange: "₹₹",
         },
-        areaServed: {
-          "@type": "City",
-          name: city.name,
-          containedInPlace: {
+        areaServed: [
+          {
+            "@type": "City",
+            name: city.name,
+            containedInPlace: {
+              "@type": "State",
+              name: stateLabel,
+            },
+            geo: {
+              "@type": "GeoCoordinates",
+              latitude: city.lat,
+              longitude: city.lng,
+            },
+          },
+          {
             "@type": "State",
-            name: city.state,
+            name: stateLabel,
           },
-          geo: {
-            "@type": "GeoCoordinates",
-            latitude: city.lat,
-            longitude: city.lng,
-          },
-        },
+        ],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: `All 22 Signage Products & Price List in ${city.name}`,
+          name: `All ${FULL_PRODUCTS_CATALOG.length} Signage Products & Price List in ${city.name}, ${stateLabel}`,
           itemListElement: FULL_PRODUCTS_CATALOG.map((p) => ({
             "@type": "Offer",
             itemOffered: {

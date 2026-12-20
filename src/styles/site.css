@@ -1297,7 +1297,7 @@ img {
    CITY-WISE SEO / AEO / GEO LANDING PAGE & ALL-INDIA DIRECTORY STYLES
    ========================================================================== */
 .breadcrumb-bar {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;

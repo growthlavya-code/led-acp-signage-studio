@@ -3,6 +3,7 @@ import { Outfit, Plus_Jakarta_Sans, Montserrat } from "next/font/google";
 import "@/styles/site.css";
 import { SITE_INFO, SITE_URL } from "@/data/site";
 import { buildOrganizationGraph } from "@/lib/seo-schema";
+import { GLOBAL_SEO_KEYWORDS } from "@/lib/seo-keywords";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -28,23 +29,12 @@ const montserrat = Montserrat({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_INFO.brandName} — 3D LED & ACP Sign Board Manufacturer All India (Est. 2009)`,
+    default: `${SITE_INFO.brandName} — Best LED & ACP Sign Board Manufacturer, ACP Elevation & Signage Company in Jodhpur, Pali, Rajasthan & India`,
     template: `%s | ${SITE_INFO.brandName}`,
   },
   description:
-    "Namho Galaxy Signage (Est. 2009, Jodhpur · Pali · Mumbai) manufactures custom 3D LED Sign Boards, 4mm PVDF ACP Elevations, Acrylic Channel Letters, SS 304 Gold Letters & Neon Boards across India. Preview your shop name & logo live in 3D!",
-  keywords: [
-    "Namho Galaxy Signage",
-    "LED Sign Board Maker India",
-    "ACP Sign Board Manufacturer",
-    "3D LED Acrylic Letters",
-    "SS 304 Gold Backlit Letters",
-    "LED Sign Board Jodhpur",
-    "LED Sign Board Mumbai",
-    "LED Sign Board Pali",
-    "Neon Sign Board India",
-    "3D Signboard Preview Online",
-  ],
+    "Namho Galaxy Signage (Est. 2009 · 4.9★ Google Rated · Jodhpur, Pali, Mumbai & Pan-India) — Leading LED Sign Board Manufacturer, ACP Elevation & Cladding Contractor, 3D Acrylic & Stainless Steel Letter Maker, Neon & Glow Sign Boards, P10 Pixel LED Displays, Flex, UV & Digital Printing, LED Name Plates & Shop Front Branding.",
+  keywords: GLOBAL_SEO_KEYWORDS,
   openGraph: {
     type: "website",
     locale: "en_IN",

@@ -59,7 +59,7 @@ export default function NotFound() {
               Page Not Found
             </h1>
             <p style={{ color: "var(--ink-secondary)", maxWidth: "56ch", margin: "0 auto 24px" }}>
-              Explore our custom 3D LED &amp; ACP signboards, preview your shop name live in 3D, or view our full 22-product catalogue.
+              Explore our custom 3D LED &amp; ACP signboards, preview your shop name live in 3D, or view our full 28-product catalogue.
             </p>
             <div className="hero-actions">
               <Link href="/" className="btn btn-black">Back to Homepage</Link>

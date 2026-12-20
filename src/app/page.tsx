@@ -18,24 +18,25 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
 import AnatomyDiagram from "@/components/AnatomyDiagram";
+import GoogleReviewsSection from "@/components/GoogleReviewsSection";
 import { DynamicExperience, DynamicYear } from "@/components/DynamicYear";
 
 const HOME_FAQS = [
   {
-    q: "What is the starting rate of an LED & ACP signboard?",
-    a: "At Namho Galaxy Signage (Est. 2009), 4mm PVDF ACP LED Sign Boards start at ₹550–₹600/sq.ft, 3D LED Acrylic Channel Letters at ₹85–₹90/sq.in, SS 304 Gold/Rose Gold Letters at ₹135/sq.in, and Silicone Neon Boards at ₹550/sq.ft.",
+    q: "What is the starting rate of an LED & ACP signboard, ACP elevation, or 3D acrylic letter?",
+    a: "At Namho Galaxy Signage (Est. 2009 · 4.9★ Google Rated), 4mm PVDF ACP LED Sign Boards & Commercial Building ACP Elevations start at ₹550–₹600/sq.ft, 3D Acrylic LED Letters at ₹85–₹90/sq.in, Golden Acrylic Letters at ₹95/sq.in, Stainless Steel 304 Letters at ₹135/sq.in, Neon Sign Boards at ₹550/sq.ft, P10 Running LED Display Boards at ₹1,500/sq.ft, Glow Sign Boards at ₹190/sq.ft, Flex Printing at ₹18/sq.ft, and UV Printing at ₹95/sq.ft.",
   },
   {
     q: "Can I see my shop name and logo in 3D before ordering?",
-    a: "Yes! Use our free 3D Live Signboard Studio — type your shop name, upload your PNG/SVG logo, choose ACP textures, 3D Acrylic, SS Gold, or Neon, toggle Day/Night glow, and send the exact specs to WhatsApp.",
+    a: "Yes! Use our free 3D Live Signboard Studio — type your shop name, upload your PNG/SVG logo, choose ACP textures, 3D Acrylic, Golden Mirror, SS 304 Gold, or Neon, toggle Day/Night glow, and send the exact specs on WhatsApp.",
   },
   {
-    q: "Do you deliver and install across India?",
-    a: "Yes! We operate from Jodhpur Head Office, Pali Branch, and Mumbai Hub and deliver custom-fabricated signboards across India with insured crating and installation support.",
+    q: "Do you offer Flex Printing, UV Printing, LED Name Plates & Office Reception Logo Boards too?",
+    a: "Yes! Alongside LED & ACP signboards and commercial building ACP cladding, we provide in-house Flex Printing, 1440 DPI UV Printing, Digital Printing, Custom LED Name Plates, Acrylic Logo Boards for Office Receptions, Flange Lollipop Signs, and Outdoor Unipole Advertising.",
   },
   {
-    q: "Are your outdoor LED boards waterproof?",
-    a: "Every outdoor board uses IP67 waterproof Samsung/LG 12V LED modules, 4mm exterior-grade PVDF ACP sheets, anti-rust epoxy-primed frames, and waterproof Mean Well SMPS backed by a 3–5 year warranty.",
+    q: "Do you deliver and install across Jodhpur, Pali, Rajasthan & all of India?",
+    a: "Yes! We operate from Jodhpur Head Office, Pali Branch, and Mumbai Hub and deliver custom-fabricated signboards across Rajasthan and all Indian states with insured crating and installation support backed by a 3–5 year warranty.",
   },
 ];
 
@@ -111,7 +112,7 @@ export default function HomePage() {
 
               <div className="hero-actions">
                 <Link href="/products/" className="btn btn-outline-light">
-                  Explore 22 Products <ArrowRight size={15} />
+                  Explore 28 Products <ArrowRight size={15} />
                 </Link>
                 <Link href="/projects/" className="btn btn-outline-light">
                   Installed Projects
@@ -169,8 +170,8 @@ export default function HomePage() {
                 <Sparkles size={20} />
               </span>
               <div>
-                <div className="trust-num">3–5 Years</div>
-                <div className="trust-label">Written Material Warranty</div>
+                <div className="trust-num">4.9 ★ Google</div>
+                <div className="trust-label">3–5 Yr Written Warranty</div>
               </div>
             </div>
           </div>
@@ -183,7 +184,7 @@ export default function HomePage() {
               <p className="eyebrow">SIGNBOARD ENGINEERING</p>
               <h2>Inside a Namho Galaxy LED &amp; ACP Board</h2>
               <p>
-                Hover or click any layer to explore how we build weatherproof commercial signboards that stay crisp for years.
+                Hover or click any layer to explore how we build weatherproof commercial signboards, ACP elevations, 3D acrylic letters, and LED displays that stay crisp for years.
               </p>
             </div>
             <AnatomyDiagram />
@@ -195,9 +196,9 @@ export default function HomePage() {
           <div className="container">
             <div className="section-head">
               <p className="eyebrow"><DynamicYear /> FACTORY CATALOGUE &amp; RATES</p>
-              <h2>Signature LED &amp; ACP Signboard Systems</h2>
+              <h2>Signature LED, ACP Elevation, 3D Letter &amp; Printing Systems</h2>
               <p>
-                Real transparent pricing direct from our CNC &amp; laser fabrication unit — preview any style live in 3D or view our full 22-product catalogue.
+                Direct factory pricing from our Jodhpur, Pali &amp; Mumbai fabrication units — covering 3D Acrylic &amp; Golden Letters, Stainless Steel Letters, Neon &amp; Glow Boards, P10 Running LED Displays, Flex &amp; UV Printing, LED Name Plates, and Commercial ACP Cladding.
               </p>
             </div>
 
@@ -224,9 +225,60 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="hero-actions" style={{ marginTop: 36 }}>
+            <div
+              className="glass-dark"
+              style={{
+                marginTop: 28,
+                padding: "18px 20px",
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <span
+                style={{
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "var(--gold-bright)",
+                  marginRight: 6,
+                }}
+              >
+                Also In-House:
+              </span>
+              {[
+                "3D Acrylic & Golden Letters",
+                "Stainless Steel 304 Letters",
+                "Commercial ACP Elevation & Cladding",
+                "P10 Running & Digital LED Displays",
+                "Neon & Glow Sign Boards",
+                "Flex Printing & 1440 DPI UV Printing",
+                "Digital Printing & Shop Front Design",
+                "LED Name Plates & Office Reception Logos",
+                "Outdoor Advertising & Signage Fabrication",
+              ].map((tag) => (
+                <span
+                  key={tag}
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                    padding: "5px 11px",
+                    borderRadius: 999,
+                    background: "rgba(255, 255, 255, 0.06)",
+                    border: "1px solid rgba(255, 255, 255, 0.14)",
+                    color: "#e6e9f2",
+                  }}
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <div className="hero-actions" style={{ marginTop: 32 }}>
               <Link href="/products/" className="btn btn-gold">
-                View All 22 Products &amp; <DynamicYear /> Rate Card <ArrowRight size={15} />
+                View All 28 Products &amp; <DynamicYear /> Rate Card <ArrowRight size={15} />
               </Link>
             </div>
           </div>
@@ -252,17 +304,20 @@ export default function HomePage() {
               </article>
               <article className="step-card glass-light">
                 <span className="step-num">03</span>
-                <h3>CNC &amp; Laser Build</h3>
-                <p>Precision V-grooved 4mm PVDF ACP, cast acrylic / SS 304 letters &amp; 24-hr IP67 LED test.</p>
+                <h3>CNC, Laser &amp; UV Build</h3>
+                <p>Precision V-grooved 4mm PVDF ACP, cast acrylic / SS 304 letters, UV/Flex printing &amp; 24-hr IP67 LED test.</p>
               </article>
               <article className="step-card glass-light">
                 <span className="step-num">04</span>
                 <h3>Pan-India Delivery</h3>
-                <p>Direct installation in Jodhpur, Pali &amp; Mumbai; foam-crated dispatch across all Indian states.</p>
+                <p>Direct installation in Jodhpur, Pali, Rajasthan &amp; Mumbai; foam-crated dispatch across all Indian states.</p>
               </article>
             </div>
           </div>
         </section>
+
+        {/* BLACK GLASS SECTION: VERIFIED GOOGLE REVIEWS & LIVE GOOGLE MAPS EMBED */}
+        <GoogleReviewsSection showMap darkSurface />
 
         {/* SOFT GLASS SECTION: FAQS */}
         <section className="section section-soft">

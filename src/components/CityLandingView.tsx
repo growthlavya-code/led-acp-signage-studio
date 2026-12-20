@@ -26,10 +26,12 @@ import {
   type ProductCategory,
 } from "@/data/products";
 import { buildCityJsonLd } from "@/lib/seo-schema";
+import { buildCityKeywords } from "@/lib/seo-keywords";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
 import WhatsAppFab from "./WhatsAppFab";
 import AnatomyDiagram from "./AnatomyDiagram";
+import GoogleReviewsSection from "./GoogleReviewsSection";
 import { DynamicYear } from "./DynamicYear";
 
 interface CityLandingViewProps {
@@ -45,6 +47,8 @@ export default function CityLandingView({
 
   const loc =
     city.state === "India" ? city.name : `${city.name}, ${city.state}`;
+  const stateLabel = city.state === "India" ? "India" : city.state;
+  const kw = useMemo(() => buildCityKeywords(city.name, stateLabel), [city.name, stateLabel]);
   const jsonLd = buildCityJsonLd(city);
   const waMsg = `Hi Namho Galaxy Signage, I need a custom LED & ACP signboard in ${loc}. Please share your best price and site visit details.`;
 
@@ -57,7 +61,7 @@ export default function CityLandingView({
   useEffect(() => {
     if (!isDynamicFallback) return;
     const yr = new Date().getFullYear();
-    document.title = `LED & ACP Sign Board Maker in ${city.name} (${yr}) | 3D Acrylic, SS Gold, Neon & Pixel LED — ${SITE_INFO.brandName}`;
+    document.title = `Best LED Sign Board Manufacturer in ${city.name} (${yr}) | ACP Elevation, 3D Acrylic, Neon, Flex & UV Printing — ${SITE_INFO.brandName}`;
     const desc = document.querySelector('meta[name="description"]');
     if (desc) {
       desc.setAttribute("content", city.quickAnswer);
@@ -67,33 +71,33 @@ export default function CityLandingView({
   const cityServices = [
     {
       icon: Layers,
-      title: `ACP Elevations & Building Facades in ${city.name}`,
-      desc: `Turnkey 4mm PVDF ACP exterior cladding, aluminum sub-framing, V-grooved folds & showroom front modernization across ${city.name}.`,
+      title: `ACP Elevation & ACP Cladding in ${city.name}`,
+      desc: `Best ACP elevation for shop fronts & commercial building ACP cladding across ${city.name} and ${stateLabel} with 4mm exterior PVDF sheets.`,
     },
     {
       icon: Box,
-      title: `3D Acrylic, SS 304 Gold & Neon Fabrication`,
-      desc: `Laser-cut 15mm–55mm raised 3D letters, Titanium Gold / Rose Gold backlit halo signs, and waterproof 12V silicone neon boards.`,
+      title: `3D Acrylic, Golden & Stainless Steel Letters`,
+      desc: `3D letter manufacturer in ${city.name}: 3D acrylic letters with LED light, golden acrylic letters for showrooms & stainless steel 304 LED letter boards.`,
     },
     {
       icon: Sparkles,
-      title: `Pixel LED Video Walls & Running Boards`,
-      desc: `Outdoor P08 advertising screens, indoor fine-pitch SMD LED displays, and Wi-Fi programmable scrolling LED boards in ${city.name}.`,
+      title: `P10 Running & Outdoor Digital LED Displays`,
+      desc: `LED display board supplier in ${stateLabel}: P10 running LED display boards, outdoor digital LED video screens & indoor SMD displays.`,
     },
     {
       icon: Ruler,
-      title: `Site Sizing, 3D Mockup & Custom Branding`,
-      desc: `Free live 3D shop name & logo preview online plus accurate facade dimension planning before CNC fabrication starts.`,
+      title: `Flex Printing, UV Printing & Digital Printing`,
+      desc: `In-house flex printing, 1440 DPI UV flatbed printing on acrylic/ACP/glass, digital printing & complete shop branding solutions in ${city.name}.`,
     },
     {
       icon: Wrench,
-      title: `Turnkey Installation & Waterproof Wiring`,
-      desc: `Complete wall, pole, rooftop, flange, or frame mounting with IP67 Samsung/LG LEDs and surge-protected 12V Mean Well SMPS.`,
+      title: `Shop Front Design, LED Name Plates & Reception Logos`,
+      desc: `Custom LED name plates, acrylic logo boards for office receptions, neon & glow sign boards with turnkey design and installation in ${city.name}.`,
     },
     {
       icon: Truck,
-      title: `Safety Signage, Unipoles & Mobile LED Vans`,
-      desc: `Industrial fire/safety compliance signs, highway unipole hoardings, glow/digital shop boards, and roadshow LED display vans.`,
+      title: `Outdoor Advertising, Signage Fabrication & Agency`,
+      desc: `Full-service signage fabrication & advertising company in ${stateLabel}: unipole hoardings, double-sided flange signs, safety signs & LED display vans.`,
     },
   ];
 
@@ -125,19 +129,20 @@ export default function CityLandingView({
             </nav>
 
             <p className="eyebrow">
-              <MapPin size={13} /> COMPLETE SIGNAGE MANUFACTURER IN{" "}
-              {city.name.toUpperCase()}
+              <MapPin size={13} /> BEST LED SIGN BOARD MANUFACTURER IN{" "}
+              {city.name.toUpperCase()}, {stateLabel.toUpperCase()}
             </p>
             <h1 className="city-hero-h1">
-              LED &amp; ACP Sign Board Maker in {city.name}
+              LED Board Manufacturer &amp; Sign Board Maker in {city.name}
             </h1>
-            <p style={{ maxWidth: "68ch" }}>
-              Factory-direct 4mm PVDF ACP LED boards, building ACP elevations,
-              3D Acrylic &amp; SS 304 Gold/Rose Gold letters, Silicone Neon
-              signs, Pixel &amp; Running LED displays, Glow/Digital boards,
-              Flange signs, Safety signage &amp; Outdoor Unipoles delivered
-              across <strong>{loc}</strong> by{" "}
-              <strong>{SITE_INFO.brandName}</strong> (Est. {SITE_INFO.established}).
+            <p style={{ maxWidth: "70ch" }}>
+              Factory-direct waterproof outdoor LED sign boards, commercial
+              building ACP elevation &amp; ACP cladding, 3D Acrylic &amp; Golden
+              Acrylic letters, Stainless Steel 304 letters, Neon &amp; Glow sign
+              boards, P10 Running &amp; Digital LED displays, Flex Printing, UV
+              Printing, Digital Printing, LED Name Plates, Office Reception Logo
+              Boards &amp; Shop Front Design in <strong>{loc}</strong> by{" "}
+              <strong>{SITE_INFO.brandName}</strong> (Est. {SITE_INFO.established} · 4.9★ Google Rated).
             </p>
 
             <div className="hero-actions" style={{ justifyContent: "flex-start", marginTop: 22 }}>
@@ -547,6 +552,9 @@ export default function CityLandingView({
           </div>
         </section>
 
+        {/* BLACK GLASS SECTION: VERIFIED GOOGLE REVIEWS & LIVE GOOGLE MAPS EMBED */}
+        <GoogleReviewsSection cityName={city.name} showMap darkSurface />
+
         {/* WHITE SECTION: AEO CITY-SPECIFIC FAQs */}
         <section className="section section-white">
           <div className="container">
@@ -565,6 +573,75 @@ export default function CityLandingView({
                   <p>{faq.a}</p>
                 </details>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* SOFT GLASS SECTION: COMPLETE LOCALIZED SERVICES & CAPABILITIES INDEX (SEO / AEO / GEO) */}
+        <section className="section section-soft">
+          <div className="container">
+            <div className="section-head">
+              <p className="eyebrow">
+                <Sparkles size={13} /> {city.name.toUpperCase()} &amp; {stateLabel.toUpperCase()} SIGNAGE CAPABILITIES
+              </p>
+              <h2>
+                Specialized Signage, ACP Elevation &amp; Printing in {city.name}
+              </h2>
+              <p>
+                Every custom signage, 3D letter, P10 LED display, flex &amp; UV
+                printing, and commercial branding solution manufactured and
+                installed across {loc} and {stateLabel}.
+              </p>
+            </div>
+
+            <div className="cards-2" style={{ alignItems: "start" }}>
+              <article className="feature-card glass-light">
+                <h3>Core Services in {city.name}</h3>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+                  {kw.coreLocal.map((item) => (
+                    <span
+                      key={item}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        padding: "6px 12px",
+                        borderRadius: 999,
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        background: "rgba(17, 19, 24, 0.05)",
+                        border: "1px solid var(--border-light)",
+                        color: "var(--ink)",
+                      }}
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </article>
+
+              <article className="feature-card glass-light">
+                <h3>{stateLabel} Commercial &amp; Custom Solutions</h3>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+                  {[...kw.stateLevel, ...kw.longTail.slice(0, 14)].map((item) => (
+                    <span
+                      key={item}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        padding: "6px 12px",
+                        borderRadius: 999,
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        background: "rgba(217, 155, 24, 0.08)",
+                        border: "1px solid rgba(217, 155, 24, 0.28)",
+                        color: "var(--ink)",
+                      }}
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </article>
             </div>
           </div>
         </section>
