@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     siteName: SITE_INFO.brandName,
     title: `${SITE_INFO.brandName} — 3D LED & ACP Sign Board Manufacturer (All India)`,
     description:
-      "Preview your shop name & logo live in 3D LED & ACP materials. Factory-direct custom signboards, ACP elevations, 3D acrylic letters, Flex & UV printing across 176+ Indian cities.",
+      "Factory-direct custom LED signboards, commercial ACP elevations, 3D acrylic & SS 304 letters, P10 LED displays, Flex & UV printing across 176+ Indian cities.",
   },
   robots: {
     index: true,

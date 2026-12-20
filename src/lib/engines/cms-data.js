@@ -5,7 +5,7 @@ const BP = process.env.NEXT_PUBLIC_BASE_PATH || "";
  * Pre-populated with authentic Namho Galaxy Signage business details (Est. 2009, Jodhpur / Pali / Mumbai).
  */
 
-export const CMS_STORAGE_KEY = "namho_galaxy_cms_v2";
+export const CMS_STORAGE_KEY = "namho_galaxy_cms_v3";
 
 let uidSeq = 1;
 export function genId(prefix = "sec") {
@@ -36,17 +36,17 @@ export const SECTION_TYPES = [
   {
     type: "hero-video",
     label: "Video Hero",
-    desc: "Full-bleed looping signage video with minimal headline & 3D Studio bar",
+    desc: "Full-bleed looping signage video with minimal headline & quick action buttons",
     defaults: () => ({
       style: defaultSectionStyle("black", { paddingY: 110, align: "center" }),
       data: {
         kicker: "NAMHO GALAXY SIGNAGE · EST. 2009",
         headline: "3D LED & ACP Signboards.",
-        subtitle: "Preview your shop name & logo live in 3D before we craft it.",
+        subtitle: "Custom LED Sign Boards, Commercial ACP Elevations, 3D Acrylic & SS 304 Letters, Flex & UV Printing across India.",
         placeholder: "Apni dukan ka naam likhein (e.g. SHARMA JEWELLERS)",
-        ctaLabel: "Preview in 3D →",
-        secondaryLabel: "Upload Logo in Studio",
-        secondaryHref: `${BP}/studio/`,
+        ctaLabel: "Explore 28 Products →",
+        secondaryLabel: "Installed Projects",
+        secondaryHref: `${BP}/products/`,
         videoSrc: `${BP}/assets/hero-bg.mp4`,
         posterSrc: `${BP}/assets/jewellery-board.jpg`
       }
@@ -104,7 +104,7 @@ export const SECTION_TYPES = [
   {
     type: "products-grid",
     label: "Products & Services Grid",
-    desc: "Namho Galaxy Signage products with specs, custom quote tags & 3D Studio links",
+    desc: "Namho Galaxy Signage products with specs, custom quote tags & inquiry links",
     defaults: () => ({
       style: defaultSectionStyle("black", { paddingY: 84 }),
       data: {
@@ -119,8 +119,8 @@ export const SECTION_TYPES = [
             title: "ACP LED Sign Board & Elevations",
             description: "Indoor & outdoor waterproof IP67 ACP cladding trays with custom 3D acrylic LED letters.",
             price: "Custom Factory Quote",
-            linkLabel: "Design in 3D →",
-            linkHref: `${BP}/studio/?acp=matte-black&letter=acrylic-front`
+            linkLabel: "Get Quote →",
+            linkHref: `${BP}/contact/`
           },
           {
             badge: "3D ACRYLIC LED",
@@ -129,8 +129,8 @@ export const SECTION_TYPES = [
             title: "LED Acrylic & Golden 3D Letters",
             description: "3mm glossy virgin cast acrylic front-lit & backlit SMD LED letters in Warm, Cool & RGB colors.",
             price: "Custom Factory Quote",
-            linkLabel: "Try Acrylic 3D →",
-            linkHref: `${BP}/studio/?letter=acrylic-front`
+            linkLabel: "Get Quote →",
+            linkHref: `${BP}/contact/`
           },
           {
             badge: "SS 304 GOLD",
@@ -139,8 +139,8 @@ export const SECTION_TYPES = [
             title: "S.S. 304 Rose Gold & Gold Letters",
             description: "Matt & glossy SS 304 border letters with acrylic face & ACP tray, plus 15mm solid & liquid epoxy options.",
             price: "Custom Factory Quote",
-            linkLabel: "Try Gold SS →",
-            linkHref: `${BP}/studio/?letter=gold-mirror`
+            linkLabel: "Get Quote →",
+            linkHref: `${BP}/contact/`
           },
           {
             badge: "NEON FLEX",
@@ -149,8 +149,8 @@ export const SECTION_TYPES = [
             title: "Neon & Glow Sign Boards",
             description: "Vibrant shatterproof 12V silicone neon boards for cafes, restaurants, bars & LED selfie points.",
             price: "Custom Factory Quote",
-            linkLabel: "Try Neon 3D →",
-            linkHref: `${BP}/studio/?letter=neon-flex`
+            linkLabel: "Get Quote →",
+            linkHref: `${BP}/contact/`
           },
           {
             badge: "FLEX & UV PRINTING",
@@ -192,13 +192,13 @@ export const SECTION_TYPES = [
   {
     type: "acp-finishes",
     label: "8 ACP Finishes Grid",
-    desc: "Showcase all 8 PVDF ACP sheet finishes with specs and 3D Studio links",
+    desc: "Showcase all 8 PVDF ACP sheet finishes with specs and quote links",
     defaults: () => ({
       style: defaultSectionStyle("black", { paddingY: 84 }),
       data: {
         eyebrow: "4MM PVDF EXTERIOR ACP",
         heading: "8 Architectural ACP Backing Finishes",
-        subheading: "Click any finish to load it straight into our 3D Live Signboard Studio.",
+        subheading: "Explore exterior-grade 4mm PVDF ACP sheet finishes engineered for Indian weather.",
         items: [
           { id: "matte-black", badge: "MATTE BLACK", bg: "linear-gradient(160deg,#1e2026,#121418)", color: "#fff", name: "Matte Charcoal Black", desc: "4mm PVDF Exterior · Ideal for luxury gold halo letters." },
           { id: "brushed-gold", badge: "BRUSHED GOLD", bg: "linear-gradient(135deg,#c9a24b,#997123,#d9b662)", color: "#111", name: "Brushed Gold ACP", desc: "4mm PVDF Exterior · Hairline metallic gold showroom fascia." },
@@ -230,7 +230,7 @@ export const SECTION_TYPES = [
             title: "Aura Jewels Flagship",
             description: "40mm brushed gold 304 stainless steel letters with warm 3000K backlit glow.",
             city: "Jodhpur, Rajasthan",
-            studioUrl: `${BP}/studio/?shop=AURA%20JEWELS&acp=matte-black&letter=gold-mirror`
+            studioUrl: `${BP}/contact/`
           },
           {
             category: "cafe",
@@ -239,7 +239,7 @@ export const SECTION_TYPES = [
             title: "Roast & Co Artisan Cafe",
             description: "CNC-grooved walnut wood-grain ACP fascia with bright 6500K front-lit acrylic letters.",
             city: "Pali & Jaipur",
-            studioUrl: `${BP}/studio/?shop=ROAST%20%26%20CO&acp=walnut-wood&letter=acrylic-front`
+            studioUrl: `${BP}/contact/`
           },
           {
             category: "retail",
@@ -248,7 +248,7 @@ export const SECTION_TYPES = [
             title: "Verve Optics Showroom",
             description: "Full exterior silver metallic ACP cladding with cool white & emerald 3D letters.",
             city: "Mumbai, Maharashtra",
-            studioUrl: `${BP}/studio/?shop=VERVE%20OPTICS&acp=brushed-silver&letter=acrylic-front`
+            studioUrl: `${BP}/contact/`
           }
         ]
       }
@@ -326,9 +326,9 @@ export const SECTION_TYPES = [
       data: {
         eyebrow: "DESIGN BEFORE YOU ORDER",
         heading: "Signage Is More Than Identification — It Is A Vital Business Asset.",
-        body: "Use our 3D Live Signboard Studio to test your exact shop name, upload your logo, switch between 8 ACP finishes and 6 3D letter types, and send specs straight to our Jodhpur factory on WhatsApp.",
-        primaryLabel: "Open 3D Live Studio →",
-        primaryHref: `${BP}/studio/`,
+        body: "Share your shop dimensions, preferred ACP finish, 3D Acrylic or SS 304 letter style, or Flex/UV printing requirements directly with our Jodhpur, Pali & Mumbai fabrication team.",
+        primaryLabel: "Explore All 28 Products →",
+        primaryHref: `${BP}/products/`,
         secondaryLabel: "Call +91 76888 17000",
         secondaryHref: "tel:+917688817000"
       }
@@ -373,7 +373,7 @@ export function createDefaultSiteData() {
         title: "Home",
         navVisible: true,
         seoTitle: "Namho Galaxy Signage — 3D LED & ACP Signboard Manufacturers | Jodhpur, Pali & Mumbai",
-        seoDescription: "Established in 2009, Namho Galaxy Signage manufactures 3D Acrylic LED letters, SS 304 Rose Gold backlit signage, Neon Flex, and 4mm PVDF ACP shop boards. Preview live in 3D.",
+        seoDescription: "Established in 2009, Namho Galaxy Signage manufactures 3D Acrylic LED letters, SS 304 Rose Gold backlit signage, Neon Flex, and 4mm PVDF ACP shop boards. Pan-India delivery & installation.",
         sections: [
           createSection("hero-video"),
           createSection("trust-strip"),
@@ -416,7 +416,7 @@ export function createDefaultSiteData() {
             data: {
               eyebrow: "PORTFOLIO GALLERY",
               headline: "Installed LED & ACP Storefronts",
-              subtitle: "Filter by business category and launch any style straight into our 3D Live Signboard Studio."
+              subtitle: "Filter by business category to explore our installed commercial signboards across India."
             }
           }),
           createSection("projects-gallery"),

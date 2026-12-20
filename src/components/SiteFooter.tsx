@@ -36,8 +36,7 @@ export default function SiteFooter() {
             <h4>Quick Links</h4>
             <ul>
               <li><Link href="/">Home</Link></li>
-              <li><Link href="/products/">All Products &amp; Rates</Link></li>
-              <li><Link href="/studio/">3D Live Signboard Studio</Link></li>
+              <li><Link href="/products/">All Products &amp; Services</Link></li>
               <li><Link href="/materials/">Materials &amp; LED Physics</Link></li>
               <li><Link href="/projects/">Installed Projects</Link></li>
               <li><Link href="/contact/">Contact &amp; Quote</Link></li>

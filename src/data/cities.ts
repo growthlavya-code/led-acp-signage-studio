@@ -476,19 +476,19 @@ export function resolveCityProfile(rawSlug: string): ResolvedCityProfile | null 
     },
     {
       q: `How do I get a custom factory quote for LED Boards, ACP Elevations, Neon, Flex & UV Printing in ${record.name}?`,
-      a: `Every shop front and building project in ${locLabel} is custom-quoted based on board dimensions, 4mm PVDF ACP finish, 3D Acrylic / Golden Acrylic / Stainless Steel 304 letter size, P10 LED display specs, or Flex/UV printing media. Share your size or 3D Studio mockup on WhatsApp (+91 76888 17000) for an instant factory-direct quotation with GST invoice.`,
+      a: `Every shop front and building project in ${locLabel} is custom-quoted based on board dimensions, 4mm PVDF ACP finish, 3D Acrylic / Golden Acrylic / Stainless Steel 304 letter size, P10 LED display specs, or Flex/UV printing media. Share your size or shop photo on WhatsApp (+91 76888 17000) for an instant factory-direct quotation with GST invoice.`,
     },
     {
       q: `Do you offer complete shop front design, LED board installation, and commercial branding in ${record.name}?`,
-      a: `Yes! Our in-house team handles end-to-end shop front design, 3D live preview mockups, CNC & laser signage fabrication, ACP cladding, flex/UV/vinyl branding, and turnkey installation in ${locLabel} (${nearestHub.dispatchDays}) backed by a 3–5 year written warranty.`,
+      a: `Yes! Our in-house team handles end-to-end shop front design, custom design mockups, CNC & laser signage fabrication, ACP cladding, flex/UV/vinyl branding, and turnkey installation in ${locLabel} (${nearestHub.dispatchDays}) backed by a 3–5 year written warranty.`,
     },
     {
       q: `Which outdoor LED sign board and ACP elevation material is best for ${record.name}'s weather?`,
       a: `${climateSpec.recommendation} Every board uses IP67 waterproof Samsung/LG LEDs, 4mm PVDF ACP sheets, rust-free framing, and surge-protected 12V Mean Well SMPS.`,
     },
     {
-      q: `Can I preview my shop name and logo in 3D before ordering in ${record.name}?`,
-      a: `Yes! Open our free 3D Live Signboard Studio on this website, type your shop name, upload your PNG/SVG logo, test ACP sheets, 3D Acrylic, Golden Mirror, SS 304, or Neon in Day & Night lighting, and send exact specs on WhatsApp (+91 76888 17000) for an instant ${record.name} quote.`,
+      q: `Do you provide a design layout mockup before fabrication in ${record.name}?`,
+      a: `Yes! Send your ${record.name} shop name, logo, facade photo, and preferred ACP, 3D Acrylic, Golden Mirror, SS 304, or Neon finish on WhatsApp (+91 76888 17000) and our designers will prepare a custom layout mockup before production.`,
     },
     {
       q: `Which commercial areas of ${record.name}, ${stateLabel} do you cover?`,

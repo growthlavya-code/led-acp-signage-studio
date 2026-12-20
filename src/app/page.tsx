@@ -2,9 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
-  Box,
   Play,
   Pause,
   ShieldCheck,
@@ -24,11 +22,11 @@ import { DynamicExperience, DynamicYear } from "@/components/DynamicYear";
 const HOME_FAQS = [
   {
     q: "How do I get a custom quote for an LED & ACP signboard, ACP elevation, or 3D acrylic letter?",
-    a: "At Namho Galaxy Signage (Est. 2009 · 4.9★ Google Rated), every 4mm PVDF ACP LED Sign Board, Commercial Building ACP Elevation, 3D Acrylic & Golden Acrylic Letter, Stainless Steel 304 Letter, Neon Sign Board, P10 Running LED Display Board, Glow Sign Board, Flex Printing, and UV Printing project is custom-quoted based on dimensions, material grade, and site requirements. Share your size or 3D Studio mockup on WhatsApp (+91 76888 17000) for an instant factory-direct quote.",
+    a: "At Namho Galaxy Signage (Est. 2009 · 4.9★ Google Rated), every 4mm PVDF ACP LED Sign Board, Commercial Building ACP Elevation, 3D Acrylic & Golden Acrylic Letter, Stainless Steel 304 Letter, Neon Sign Board, P10 Running LED Display Board, Glow Sign Board, Flex Printing, and UV Printing project is custom-quoted based on dimensions, material grade, and site requirements. Share your size or shop photo on WhatsApp (+91 76888 17000) for an instant factory-direct quote.",
   },
   {
-    q: "Can I see my shop name and logo in 3D before ordering?",
-    a: "Yes! Use our free 3D Live Signboard Studio — type your shop name, upload your PNG/SVG logo, choose ACP textures, 3D Acrylic, Golden Mirror, SS 304 Gold, or Neon, toggle Day/Night glow, and send the exact specs on WhatsApp.",
+    q: "Do you provide a design mockup before manufacturing my shop signboard?",
+    a: "Yes! Share your shop name, logo, facade photo, and dimensions on WhatsApp (+91 76888 17000). Our in-house design team prepares a tailored layout mockup matching your ACP texture, 3D Acrylic, Golden Mirror, SS 304 Gold, or Neon finish before CNC & laser fabrication.",
   },
   {
     q: "Do you offer Flex Printing, UV Printing, LED Name Plates & Office Reception Logo Boards too?",
@@ -41,16 +39,8 @@ const HOME_FAQS = [
 ];
 
 export default function HomePage() {
-  const router = useRouter();
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [shopName, setShopName] = useState("");
   const [videoPlaying, setVideoPlaying] = useState(true);
-
-  const handleLaunchStudio = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = shopName.trim() ? `?shop=${encodeURIComponent(shopName.trim())}` : "";
-    router.push(`/studio/${q}`);
-  };
 
   const toggleVideo = () => {
     const v = videoRef.current;
@@ -69,7 +59,7 @@ export default function HomePage() {
       <SiteHeader />
 
       <main>
-        {/* FULL-BLEED VIDEO HERO WITH CENTERED MINIMAL TEXT & GLASS QUICK-LAUNCH */}
+        {/* FULL-BLEED VIDEO HERO WITH CENTERED MINIMAL TEXT */}
         <section className="hero">
           <div className="hero-video-wrap" aria-hidden="true">
             <video
@@ -93,25 +83,11 @@ export default function HomePage() {
               </p>
               <h1>3D LED &amp; ACP Signboards.</h1>
               <p className="hero-sub">
-                Preview your shop name &amp; logo live in 3D before we build it.
+                Custom LED Sign Boards, Commercial ACP Elevations, 3D Acrylic &amp; SS 304 Letters, P10 LED Displays, Flex &amp; UV Printing across India.
               </p>
 
-              <form className="hero-glass-bar" onSubmit={handleLaunchStudio}>
-                <input
-                  type="text"
-                  className="hero-glass-input"
-                  placeholder="Type your shop name (e.g. ROYAL JEWELLERS)"
-                  value={shopName}
-                  onChange={(e) => setShopName(e.target.value)}
-                  aria-label="Shop name for 3D signboard preview"
-                />
-                <button type="submit" className="btn btn-gold">
-                  <Box size={16} /> Preview in 3D
-                </button>
-              </form>
-
               <div className="hero-actions">
-                <Link href="/products/" className="btn btn-outline-light">
+                <Link href="/products/" className="btn btn-gold">
                   Explore 28 Products <ArrowRight size={15} />
                 </Link>
                 <Link href="/projects/" className="btn btn-outline-light">
@@ -217,9 +193,13 @@ export default function HomePage() {
                   <p>{item.description}</p>
                   <div className="card-foot">
                     <span>{item.warranty}</span>
-                    <Link href={`/studio/?preset=${item.studioPreset}`}>
-                      Preview 3D →
-                    </Link>
+                    <a
+                      href={buildWhatsAppUrl(`Hi Namho Galaxy Signage, I want a custom quote for ${item.title}.`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Get Quote →
+                    </a>
                   </div>
                 </article>
               ))}
@@ -289,18 +269,18 @@ export default function HomePage() {
           <div className="container">
             <div className="section-head">
               <p className="eyebrow">HOW IT WORKS</p>
-              <h2>From Live 3D Mockup to Installed Facade</h2>
+              <h2>From Custom Design to Installed Facade</h2>
             </div>
             <div className="steps-4">
               <article className="step-card glass-light">
                 <span className="step-num">01</span>
-                <h3>Design in 3D Studio</h3>
-                <p>Type your shop name, upload logo, test ACP &amp; 3D letter finishes in Day &amp; Night modes.</p>
+                <h3>Share Specs &amp; Logo</h3>
+                <p>Send your shop name, facade dimensions, logo, and preferred ACP or 3D letter style.</p>
               </article>
               <article className="step-card glass-light">
                 <span className="step-num">02</span>
-                <h3>Instant Quote</h3>
-                <p>Send specs directly on WhatsApp ({SITE_INFO.phonePrimary}) for a custom factory-direct quote.</p>
+                <h3>Design &amp; Instant Quote</h3>
+                <p>Get a tailored layout mockup and factory-direct quote on WhatsApp ({SITE_INFO.phonePrimary}).</p>
               </article>
               <article className="step-card glass-light">
                 <span className="step-num">03</span>
@@ -341,14 +321,14 @@ export default function HomePage() {
         <section className="section section-black">
           <div className="container">
             <div className="cta-band glass-dark">
-              <p className="eyebrow">READY TO LIGHT UP YOUR SHOP?</p>
-              <h2>See Your Shop Name in 3D LED Right Now</h2>
+              <p className="eyebrow">READY TO UPGRADE YOUR SHOP FRONT?</p>
+              <h2>Get a Factory-Direct Custom Signage Quote Today</h2>
               <p>
-                Zero sign-up required. Customize colors, ACP sheet texture, 3D extrusion depth, and logo placement in 60 seconds.
+                Share your shop dimensions, preferred ACP sheet finish, 3D acrylic or SS 304 letter style, or Flex/UV printing requirements directly with our manufacturing team.
               </p>
               <div className="hero-actions">
-                <Link href="/studio/" className="btn btn-gold">
-                  <Box size={16} /> Open 3D Signboard Studio
+                <Link href="/products/" className="btn btn-gold">
+                  Explore All 28 Products <ArrowRight size={15} />
                 </Link>
                 <a
                   href={buildWhatsAppUrl("Hi Namho Galaxy Signage, please share a quote for my shop signboard.")}

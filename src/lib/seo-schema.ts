@@ -225,14 +225,14 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
           {
             "@type": "HowToStep",
             position: 1,
-            name: "Preview Your Shop Name in 3D",
-            text: `Open Namho Galaxy 3D Studio, type your ${city.name} shop name, upload your logo, and select ACP sheet & 3D letter materials.`,
+            name: "Share Shop Specs & Logo",
+            text: `Share your ${city.name} shop name, facade dimensions, logo, and preferred ACP sheet & 3D letter materials on WhatsApp.`,
           },
           {
             "@type": "HowToStep",
             position: 2,
-            name: "Get Instant Quote & Site Sizing",
-            text: `Share your dimensions and 3D mockup on WhatsApp (${SITE_INFO.phonePrimary}) for a custom factory quotation.`,
+            name: "Get Design Mockup & Custom Quote",
+            text: `Receive a tailored design mockup and custom factory quotation on WhatsApp (${SITE_INFO.phonePrimary}).`,
           },
           {
             "@type": "HowToStep",

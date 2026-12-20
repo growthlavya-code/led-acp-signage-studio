@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Search,
-  Box,
   CheckCircle2,
   Clock,
   Sparkles,
@@ -185,14 +184,6 @@ export default function ProductsCatalogClient() {
                     >
                       Request Custom Quote
                     </a>
-                    {item.studioPreset && (
-                      <Link
-                        href={`/studio/?preset=${item.studioPreset}`}
-                        className="btn btn-outline-dark btn-sm"
-                      >
-                        <Box size={13} /> 3D Preview
-                      </Link>
-                    )}
                   </div>
                 </article>
               );
@@ -273,12 +264,9 @@ export default function ProductsCatalogClient() {
             <p className="eyebrow">DIRECT FACTORY MANUFACTURING · GST {SITE_INFO.gstNumber}</p>
             <h2>Need Bulk Franchise or Custom Commercial Signage?</h2>
             <p>
-              Share your shop dimensions, logo, or elevation drawings on WhatsApp for custom wholesale pricing and turnkey pan-India delivery.
+              Share your shop dimensions, logo, or elevation drawings on WhatsApp for a custom factory quote and turnkey pan-India delivery.
             </p>
             <div className="hero-actions">
-              <Link href="/studio/" className="btn btn-gold">
-                <Box size={16} /> Preview Your Shop in 3D
-              </Link>
               <a
                 href={buildWhatsAppUrl(
                   "Hi Namho Galaxy Signage, I checked your full product catalogue and need a custom quote."
@@ -289,11 +277,14 @@ export default function ProductsCatalogClient() {
               >
                 WhatsApp {SITE_INFO.phonePrimary}
               </a>
+              <Link href="/contact/" className="btn btn-gold">
+                Request Custom Quote <ArrowRight size={14} />
+              </Link>
               <a
                 href={`tel:${SITE_INFO.phonePrimary.replace(/\s+/g, "")}`}
                 className="btn btn-outline-light"
               >
-                <Phone size={15} /> Call Factory <ArrowRight size={14} />
+                <Phone size={15} /> Call Factory
               </a>
             </div>
           </div>

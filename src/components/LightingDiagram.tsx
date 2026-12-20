@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { Box } from "lucide-react";
-import { withBasePath } from "@/data/site";
+import { buildWhatsAppUrl, withBasePath } from "@/data/site";
 
 const MODES = [
   {
@@ -165,9 +163,15 @@ export default function LightingDiagram() {
             </ul>
           </div>
 
-          <Link href={`/studio/?preset=${current.preset}`} className="btn btn-black btn-sm" style={{ width: "100%" }}>
-            <Box size={14} /> Try {current.label} in 3D Studio
-          </Link>
+          <a
+            href={buildWhatsAppUrl(`Hi Namho Galaxy Signage, I want a custom quote for ${current.label}.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-whatsapp btn-sm"
+            style={{ width: "100%" }}
+          >
+            Request {current.label} Quote
+          </a>
         </div>
       </div>
     </div>

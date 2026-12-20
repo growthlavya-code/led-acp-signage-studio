@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Box,
   Home,
   ShoppingBag,
   Layers,
@@ -31,7 +30,7 @@ export default function SiteHeader() {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem("namho_galaxy_cms_v1");
+      const raw = localStorage.getItem("namho_galaxy_cms_v3");
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (parsed?.brand?.name) setBrandName(parsed.brand.name);
@@ -97,8 +96,8 @@ export default function SiteHeader() {
         </nav>
 
         <div className="nav-cta-group">
-          <Link href="/studio/" id="nav-open-studio" className="btn btn-black btn-sm">
-            <Box size={14} /> 3D Studio
+          <Link href="/contact/" className="btn btn-black btn-sm">
+            <Phone size={13} /> Get Quote
           </Link>
           <button
             type="button"
@@ -127,9 +126,6 @@ export default function SiteHeader() {
         </Link>
         <Link href="/contact/" onClick={() => setDrawerOpen(false)} className={isActive("/contact") ? "is-active" : ""}>
           <Phone size={15} /> Contact &amp; Branches
-        </Link>
-        <Link href="/studio/" onClick={() => setDrawerOpen(false)} className={isActive("/studio") ? "is-active" : ""}>
-          <Box size={15} /> 3D Live Signboard Studio
         </Link>
         <Link href="/cities/" onClick={() => setDrawerOpen(false)} className={isActive("/cities") ? "is-active" : ""}>
           <MapPin size={15} /> Pan-India Service Areas

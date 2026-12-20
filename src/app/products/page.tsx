@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Box, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { ShieldCheck, Sparkles, Truck } from "lucide-react";
 import { FULL_PRODUCTS_CATALOG } from "@/data/products";
 import {
   SITE_INFO,
@@ -105,9 +105,6 @@ export default function ProductsPage() {
               className="hero-actions"
               style={{ justifyContent: "flex-start", marginTop: 22 }}
             >
-              <Link href="/studio/" className="btn btn-gold">
-                <Box size={16} /> Preview Your Shop in 3D Studio
-              </Link>
               <a
                 href={buildWhatsAppUrl(
                   `Hi Namho Galaxy Signage, please share your product brochure & custom quote for my shop.`
@@ -118,6 +115,9 @@ export default function ProductsPage() {
               >
                 Request Custom Quote on WhatsApp
               </a>
+              <Link href="/contact/" className="btn btn-outline-light">
+                Contact Our Factory
+              </Link>
             </div>
 
             <div className="city-hero-meta">

@@ -63,11 +63,9 @@ export function renderHeaderHTML(siteData, activeSlug) {
       </a>
       <nav class="nav-links" aria-label="Main navigation">
         ${navLinks}
-        <a href="${BP}/studio/" class="nav-studio-link">3D Studio</a>
       </nav>
       <div class="nav-cta-group">
-        <a href="${BP}/cms/" class="btn btn-outline-dark" style="padding:8px 12px;font-size:12.5px;" title="Open Shopify+Elementor Visual CMS">Edit CMS</a>
-        <a href="${BP}/studio/" class="btn btn-black" id="nav-open-studio">3D Studio →</a>
+        <a href="${BP}/contact/" class="btn btn-black">Get Quote →</a>
         <button id="btn-mobile-menu" class="nav-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
@@ -75,8 +73,7 @@ export function renderHeaderHTML(siteData, activeSlug) {
     </div>
     <nav id="mobile-nav-drawer" class="mobile-nav-drawer" hidden aria-label="Mobile navigation">
       ${navLinks}
-      <a href="${BP}/studio/" style="color:#9e6c08;font-weight:700;">3D Live Board Studio →</a>
-      <a href="${BP}/cms/">Open Visual CMS Editor</a>
+      <a href="${BP}/contact/" style="color:#9e6c08;font-weight:700;">Get Custom Quote →</a>
     </nav>
   </header>`;
 }
@@ -94,7 +91,7 @@ export function renderFooterHTML(siteData) {
         </div>
         <div class="footer-col">
           <h4>Pages</h4>
-          <ul>${pageLinks}<li><a href="${BP}/studio/">3D Live Studio</a></li><li><a href="${BP}/cms/">Visual CMS Admin</a></li></ul>
+          <ul>${pageLinks}</ul>
         </div>
         <div class="footer-col">
           <h4>Workshops</h4>
@@ -144,8 +141,8 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
       return `
       <section class="hero"${anchorAttr}>
         <div class="hero-video-wrap" aria-hidden="true">
-          <video id="hero-bg-video" class="hero-video" autoplay muted loop playsinline preload="auto" poster="${esc(data.posterSrc || "${BP}/assets/jewellery-board.jpg")}">
-            <source src="${esc(data.videoSrc || "${BP}/assets/hero-bg.mp4")}" type="video/mp4" />
+          <video id="hero-bg-video" class="hero-video" autoplay muted loop playsinline preload="auto" poster="${esc(data.posterSrc || `${BP}/assets/jewellery-board.jpg`)}">
+            <source src="${esc(data.videoSrc || `${BP}/assets/hero-bg.mp4`)}" type="video/mp4" />
           </video>
           <div class="hero-video-scrim"></div>
         </div>
@@ -153,13 +150,10 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           <p class="hero-kicker"${ed(editable, "kicker")}>${esc(data.kicker)}</p>
           <h1${ed(editable, "headline")}>${esc(data.headline)}</h1>
           <p class="hero-sub"${ed(editable, "subtitle")}>${esc(data.subtitle)}</p>
-          <form class="hero-glass-bar" id="quick-studio-form">
-            <input id="hero-shop-name" class="hero-glass-input" type="text" placeholder="${esc(data.placeholder || "Enter your shop name…")}" aria-label="Enter your shop name" required />
-            <button type="submit" class="btn btn-gold">${esc(data.ctaLabel || "Preview in 3D →")}</button>
-          </form>
           <div class="hero-actions">
-            <a href="${esc(data.secondaryHref || `${BP}/studio/`)}" class="btn btn-outline-light">${esc(data.secondaryLabel || "Upload Logo in Studio")}</a>
-            <a href="${BP}/projects/" class="btn btn-outline-light">Explore Projects</a>
+            <a href="${esc(data.secondaryHref || `${BP}/products/`)}" class="btn btn-gold">${esc(data.ctaLabel || "Explore 28 Products →")}</a>
+            <a href="${BP}/projects/" class="btn btn-outline-light">${esc(data.secondaryLabel || "Explore Projects")}</a>
+            <a href="${BP}/contact/" class="btn btn-whatsapp">Request Quote</a>
           </div>
         </div>
       </section>`;
@@ -280,7 +274,7 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
                 <p>${esc(it.description)}</p>
                 <div class="card-foot">
                   <span>${esc(it.price)}</span>
-                  <a href="${esc(it.linkHref || `${BP}/studio/`)}" style="color:var(--gold);">${esc(it.linkLabel || "Test in 3D →")}</a>
+                  <a href="${esc(it.linkHref || `${BP}/contact/`)}" style="color:var(--gold);">${esc(it.linkLabel || "Get Quote →")}</a>
                 </div>
               </article>`
               )
@@ -335,7 +329,7 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
                 <div class="swatch-bar" style="background:${esc(it.bg)};color:${esc(it.color)};">${esc(it.badge)}</div>
                 <h3>${esc(it.name)}</h3>
                 <p>${esc(it.desc)}</p>
-                <div class="card-foot"><a href="${BP}/studio/?acp=${esc(it.id)}" style="color:var(--gold);">Preview in 3D →</a></div>
+                <div class="card-foot"><a href="${BP}/contact/" style="color:var(--gold);">Get Quote →</a></div>
               </article>`
               )
               .join("")}
@@ -373,7 +367,7 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
                   <p>${esc(it.description)}</p>
                   <div class="card-foot" style="margin-top:10px;">
                     <span>${esc(it.city || "India")}</span>
-                    <a href="${esc(it.studioUrl || `${BP}/studio/`)}" style="color:var(--gold);">Customize Similar →</a>
+                    <a href="${esc(it.studioUrl || `${BP}/contact/`)}" style="color:var(--gold);">Request Similar Quote →</a>
                   </div>
                 </div>
               </article>`
@@ -480,7 +474,7 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
             <h2 style="font-family:var(--font-display);font-size:clamp(1.75rem,3.3vw,2.5rem);letter-spacing:-0.03em;margin:0 0 12px;"${ed(editable, "heading")}>${esc(data.heading)}</h2>
             <p style="max-width:56ch;margin:0 auto 24px;"${ed(editable, "body")}>${esc(data.body)}</p>
             <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;">
-              ${data.primaryLabel ? `<a href="${esc(data.primaryHref || `${BP}/studio/`)}" class="btn ${isDark ? "btn-gold" : "btn-black"}">${esc(data.primaryLabel)}</a>` : ""}
+              ${data.primaryLabel ? `<a href="${esc(data.primaryHref || `${BP}/contact/`)}" class="btn ${isDark ? "btn-gold" : "btn-black"}">${esc(data.primaryLabel)}</a>` : ""}
               ${data.secondaryLabel ? `<a href="${esc(data.secondaryHref || `${BP}/contact/`)}" class="btn ${isDark ? "btn-outline-light" : "btn-outline-dark"}">${esc(data.secondaryLabel)}</a>` : ""}
             </div>
           </div>

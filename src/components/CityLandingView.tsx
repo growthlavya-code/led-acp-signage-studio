@@ -146,12 +146,6 @@ export default function CityLandingView({
             </p>
 
             <div className="hero-actions" style={{ justifyContent: "flex-start", marginTop: 22 }}>
-              <Link
-                href={`/studio/?city=${encodeURIComponent(city.name)}`}
-                className="btn btn-gold"
-              >
-                <Box size={16} /> Preview Your {city.name} Shop in 3D
-              </Link>
               <a
                 href={buildWhatsAppUrl(waMsg)}
                 target="_blank"
@@ -162,10 +156,13 @@ export default function CityLandingView({
               </a>
               <a
                 href={`tel:${city.nearestHub.phone.replace(/\s+/g, "")}`}
-                className="btn btn-outline-light"
+                className="btn btn-gold"
               >
                 <Phone size={15} /> {city.nearestHub.phone}
               </a>
+              <Link href="/products/" className="btn btn-outline-light">
+                All 28 Products
+              </Link>
             </div>
 
             <div className="city-hero-meta">
@@ -382,14 +379,6 @@ export default function CityLandingView({
                       >
                         Get {city.name} Quote
                       </a>
-                      {item.studioPreset && (
-                        <Link
-                          href={`/studio/?city=${encodeURIComponent(city.name)}&preset=${item.studioPreset}`}
-                          className="btn btn-outline-dark btn-sm"
-                        >
-                          <Box size={13} /> 3D Preview
-                        </Link>
-                      )}
                     </div>
                   </article>
                 );
@@ -508,18 +497,18 @@ export default function CityLandingView({
             <div className="steps-4">
               <article className="step-card glass-light">
                 <span className="step-num">01</span>
-                <h3>3D Live Shop Preview</h3>
+                <h3>Share Shop Specs &amp; Logo</h3>
                 <p>
-                  Enter your {city.name} shop name &amp; upload your logo in our
-                  3D Studio to lock colors and materials live.
+                  Send your {city.name} shop name, logo, facade photo, and preferred
+                  ACP or 3D letter style on WhatsApp.
                 </p>
               </article>
               <article className="step-card glass-light">
                 <span className="step-num">02</span>
-                <h3>Instant Quote &amp; Sizing</h3>
+                <h3>Design Mockup &amp; Quote</h3>
                 <p>
                   Share facade width × height on WhatsApp ({SITE_INFO.phonePrimary})
-                  for exact factory pricing with GST invoice.
+                  for a custom layout mockup and factory quote with GST invoice.
                 </p>
               </article>
               <article className="step-card glass-light">

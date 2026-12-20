@@ -11,7 +11,7 @@ const SITE_URL =
 
 // Parse all city tuples directly from src/data/cities.ts so there is a single source of truth
 const citiesSrc = fs.readFileSync(path.join(ROOT, "src/data/cities.ts"), "utf8");
-const tupleRegex = /\[\s*"([a-z0-9-]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"/g;
+const tupleRegex = /\[\s*"([a-z0-9-]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"(IN-[A-Z]{2})"\s*,\s*"([^"]+)"/g;
 const cities = [];
 let m;
 while ((m = tupleRegex.exec(citiesSrc)) !== null) {
@@ -25,7 +25,6 @@ const currentYear = new Date().getFullYear();
 const coreRoutes = [
   { path: "/", priority: "1.0", changefreq: "weekly" },
   { path: "/products/", priority: "0.95", changefreq: "weekly" },
-  { path: "/studio/", priority: "0.95", changefreq: "weekly" },
   { path: "/materials/", priority: "0.9", changefreq: "monthly" },
   { path: "/projects/", priority: "0.85", changefreq: "weekly" },
   { path: "/cities/", priority: "0.95", changefreq: "weekly" },
@@ -138,8 +137,7 @@ LED Board Manufacturer, Sign Board Maker, Signage Company, Acrylic Letter Manufa
 
 ## Core Pages
 - [Homepage](${SITE_URL}/): Overview, 5-layer LED & ACP anatomy diagram, verified Google reviews
-- [Complete Products Catalogue (28 Products)](${SITE_URL}/products/): Full searchable product catalogue with photos, specs, custom quotes & 3D preview links
-- [3D Live Signboard Studio](${SITE_URL}/studio/): Free interactive 3D tool where shop owners preview their shop name & logo in real ACP/3D Acrylic/SS Gold/Neon materials
+- [Complete Products Catalogue (28 Products)](${SITE_URL}/products/): Full searchable product catalogue with photos, specs & custom quote links
 - [Materials & LED Physics](${SITE_URL}/materials/): Technical specs, material photos, interactive lighting physics diagram, and material comparison
 - [Installed Projects](${SITE_URL}/projects/): Real installed jewellery, cafe, clinic, and showroom boards
 - [All India City Directory](${SITE_URL}/cities/): Dedicated city-wise pages for ${cities.length}+ Indian cities (any Indian city works directly at ${SITE_URL}/<city-slug>/)

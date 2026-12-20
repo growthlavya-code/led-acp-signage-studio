@@ -59,12 +59,12 @@ export default function NotFound() {
               Page Not Found
             </h1>
             <p style={{ color: "var(--ink-secondary)", maxWidth: "56ch", margin: "0 auto 24px" }}>
-              Explore our custom 3D LED &amp; ACP signboards, preview your shop name live in 3D, or view our full 28-product catalogue.
+              Explore our custom LED &amp; ACP signboards, ACP elevations, 3D acrylic letters, Flex &amp; UV printing, or browse our full 28-product catalogue.
             </p>
             <div className="hero-actions">
               <Link href="/" className="btn btn-black">Back to Homepage</Link>
-              <Link href="/products/" className="btn btn-outline-dark">View All Products</Link>
-              <Link href="/studio/" className="btn btn-gold">Open 3D Studio</Link>
+              <Link href="/products/" className="btn btn-gold">View All 28 Products</Link>
+              <Link href="/contact/" className="btn btn-outline-dark">Contact Factory</Link>
             </div>
           </div>
         </div>

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Box } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { withBasePath, buildWhatsAppUrl } from "@/data/site";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -17,7 +17,6 @@ const PROJECTS = [
     title: "Royal Jewellery Showroom — 28ft Matte Black ACP & Titanium Gold Halo",
     desc: "4mm Matte Black PVDF ACP facade with 304 Titanium Gold stainless steel letters and 3000K warm architectural backlighting.",
     img: "/assets/jewellery-board.jpg",
-    preset: "ss-gold-halo",
   },
   {
     id: "cafe",
@@ -27,7 +26,6 @@ const PROJECTS = [
     title: "Artisan Cafe & Bistro — Walnut Wood ACP + 3D Warm-White Letters",
     desc: "Textured walnut wood-grain ACP backing paired with 35mm raised cast acrylic channel letters for crisp night visibility.",
     img: "/assets/cafe-board.jpg",
-    preset: "acrylic-frontlit",
   },
   {
     id: "optics",
@@ -37,7 +35,6 @@ const PROJECTS = [
     title: "Modern Optical & Clinic — Brushed Slate ACP with Cyan 3D + Neon Accent",
     desc: "Weatherproof coastal-grade ACP fascia engineered for Mumbai monsoon with high-CRI illuminated logo emblem and neon trim.",
     img: "/assets/optics-board.jpg",
-    preset: "neon-flex",
   },
 ];
 
@@ -98,9 +95,14 @@ export default function ProjectsPage() {
                     <h3 style={{ margin: "0 0 8px", fontSize: "1.1rem" }}>{p.title}</h3>
                     <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--ink-secondary)" }}>{p.desc}</p>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <Link href={`/studio/?preset=${p.preset}`} style={{ color: "#9e6c08", fontWeight: 700, fontSize: 13.5 }}>
-                        Customize Similar in 3D →
-                      </Link>
+                      <a
+                        href={buildWhatsAppUrl(`Hi Namho Galaxy Signage, I saw "${p.title}" and want a similar custom signboard quote.`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: "#9e6c08", fontWeight: 700, fontSize: 13.5 }}
+                      >
+                        Request Similar Quote →
+                      </a>
                     </div>
                   </div>
                 </article>
@@ -109,10 +111,10 @@ export default function ProjectsPage() {
 
             <div className="cta-band glass-dark" style={{ marginTop: 48, background: "var(--black)", color: "#fff" }}>
               <h2>Want a Board Like These for Your Shop?</h2>
-              <p>Preview your own shop name &amp; logo live in 3D or request photos of projects in your city on WhatsApp.</p>
+              <p>Browse all 28 signage &amp; printing systems or request photos of completed projects in your city on WhatsApp.</p>
               <div className="hero-actions">
-                <Link href="/studio/" className="btn btn-gold">
-                  <Box size={16} /> Launch 3D Studio
+                <Link href="/products/" className="btn btn-gold">
+                  Explore All 28 Products <ArrowRight size={15} />
                 </Link>
                 <a
                   href={buildWhatsAppUrl("Hi Namho Galaxy Signage, I saw your installed boards and want a similar signboard!")}

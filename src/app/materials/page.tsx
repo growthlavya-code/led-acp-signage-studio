@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Box, CheckCircle2, ArrowRight } from "lucide-react";
+import { CheckCircle2, ArrowRight } from "lucide-react";
 import {
   PRODUCTS_CATALOG,
   SITE_INFO,
@@ -158,11 +158,11 @@ export default function MaterialsPage() {
                   </ul>
 
                   <div className="card-foot">
-                    <Link href={`/studio/?preset=${m.preset}`} style={{ color: "#9e6c08" }}>
-                      Preview in 3D →
+                    <Link href="/products/" style={{ color: "#9e6c08" }}>
+                      View Products →
                     </Link>
                     <a
-                      href={buildWhatsAppUrl(`Hi Namho Galaxy Signage, please share sample photos & rate for ${m.title}.`)}
+                      href={buildWhatsAppUrl(`Hi Namho Galaxy Signage, please share sample photos & custom quote for ${m.title}.`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{ color: "#1da851" }}
@@ -200,12 +200,12 @@ export default function MaterialsPage() {
           </div>
         </section>
 
-        {/* SOFT SECTION: DYNAMIC YEAR FACTORY RATE CARD */}
+        {/* SOFT SECTION: DYNAMIC YEAR COMPARISON TABLE */}
         <section className="section section-soft">
           <div className="container">
             <div className="section-head">
               <p className="eyebrow">
-                <DynamicYear /> FACTORY RATE CARD
+                <DynamicYear /> SIGNAGE SPECIFICATIONS
               </p>
               <h2>
                 Complete Signage System Comparison (<DynamicYear />)
@@ -226,7 +226,7 @@ export default function MaterialsPage() {
                     <th>Quotation</th>
                     <th>Ideal Businesses</th>
                     <th>Warranty</th>
-                    <th>3D Test</th>
+                    <th>Enquiry</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -239,9 +239,14 @@ export default function MaterialsPage() {
                       <td>{p.bestFor}</td>
                       <td>{p.warranty}</td>
                       <td>
-                        <Link href={`/studio/?preset=${p.studioPreset}`} style={{ color: "#9e6c08", fontWeight: 700 }}>
-                          Preview 3D →
-                        </Link>
+                        <a
+                          href={buildWhatsAppUrl(`Hi Namho Galaxy Signage, I want a custom quote for ${p.title}.`)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: "#9e6c08", fontWeight: 700 }}
+                        >
+                          Get Quote →
+                        </a>
                       </td>
                     </tr>
                   ))}
@@ -284,10 +289,7 @@ export default function MaterialsPage() {
             </div>
 
             <div className="hero-actions" style={{ marginTop: 36 }}>
-              <Link href="/studio/" className="btn btn-gold">
-                <Box size={16} /> Test Materials in 3D Studio
-              </Link>
-              <Link href="/products/" className="btn btn-outline-light">
+              <Link href="/products/" className="btn btn-gold">
                 View All 28 Products <ArrowRight size={15} />
               </Link>
               <a
