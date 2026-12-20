@@ -18,7 +18,6 @@ import {
 } from "@/data/products";
 import { SITE_INFO, buildWhatsAppUrl } from "@/data/site";
 import { DynamicYear } from "./DynamicYear";
-import CityQuickFinder from "./CityQuickFinder";
 
 export default function ProductsCatalogClient() {
   const [selectedCat, setSelectedCat] = useState<"All" | ProductCategory>("All");
@@ -281,10 +280,10 @@ export default function ProductsCatalogClient() {
         </div>
       </section>
 
-      {/* BLACK GLASS SECTION: PAN-INDIA CITY FINDER & DIRECT FACTORY CTA */}
+      {/* BLACK GLASS SECTION: DIRECT FACTORY CTA */}
       <section className="section section-black">
         <div className="container">
-          <div className="cta-band glass-dark" style={{ marginBottom: 36 }}>
+          <div className="cta-band glass-dark">
             <p className="eyebrow">DIRECT FACTORY MANUFACTURING · GST {SITE_INFO.gstNumber}</p>
             <h2>Need Bulk Franchise or Custom Commercial Signage?</h2>
             <p>
@@ -312,8 +311,6 @@ export default function ProductsCatalogClient() {
               </a>
             </div>
           </div>
-
-          <CityQuickFinder compact />
         </div>
       </section>
     </>

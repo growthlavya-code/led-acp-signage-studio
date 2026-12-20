@@ -3,33 +3,14 @@ import Link from "next/link";
 import { SITE_INFO, buildWhatsAppUrl } from "@/data/site";
 import { DynamicYear } from "./DynamicYear";
 
-const TOP_FOOTER_CITIES = [
-  { slug: "jodhpur", name: "Jodhpur" },
-  { slug: "pali", name: "Pali" },
-  { slug: "jaipur", name: "Jaipur" },
-  { slug: "udaipur", name: "Udaipur" },
-  { slug: "mumbai", name: "Mumbai" },
-  { slug: "delhi", name: "Delhi" },
-  { slug: "bengaluru", name: "Bengaluru" },
-  { slug: "hyderabad", name: "Hyderabad" },
-  { slug: "ahmedabad", name: "Ahmedabad" },
-  { slug: "surat", name: "Surat" },
-  { slug: "pune", name: "Pune" },
-  { slug: "chennai", name: "Chennai" },
-  { slug: "kolkata", name: "Kolkata" },
-  { slug: "indore", name: "Indore" },
-  { slug: "lucknow", name: "Lucknow" },
-  { slug: "chandigarh", name: "Chandigarh" },
-];
-
 export default function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
           <div className="footer-col">
-            <Link href="/" className="brand" style={{ marginBottom: 12 }}>
-              <span className="brand-mark" aria-hidden="true">
+            <Link href="/" className="brand-logo" style={{ marginBottom: 12, color: "#ffffff" }}>
+              <span className="brand-emblem" style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.16)" }} aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path d="M12 2L2 7l10 5 10-5-10-5z" />
                   <path d="M2 17l10 5 10-5" />
@@ -37,9 +18,7 @@ export default function SiteFooter() {
                 </svg>
               </span>
               <span className="brand-text">
-                <span className="brand-logo" style={{ color: "#fff" }}>
-                  {SITE_INFO.brandName}
-                </span>
+                <span style={{ color: "#ffffff" }}>{SITE_INFO.brandName}</span>
                 <span className="brand-sub" style={{ color: "#9da4b3" }}>
                   {SITE_INFO.tagline}
                 </span>
@@ -57,28 +36,29 @@ export default function SiteFooter() {
             <h4>Quick Links</h4>
             <ul>
               <li><Link href="/">Home</Link></li>
-              <li><Link href="/products/">All Products &amp; Rates (22)</Link></li>
+              <li><Link href="/products/">All Products &amp; Rates</Link></li>
               <li><Link href="/studio/">3D Live Signboard Studio</Link></li>
               <li><Link href="/materials/">Materials &amp; LED Physics</Link></li>
               <li><Link href="/projects/">Installed Projects</Link></li>
-              <li><Link href="/cities/">All India Cities (176+)</Link></li>
               <li><Link href="/cms/">Visual CMS Editor</Link></li>
               <li><Link href="/contact/">Contact &amp; Quote</Link></li>
             </ul>
           </div>
 
           <div className="footer-col">
-            <h4>Major Cities Served</h4>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 10px", fontSize: 13 }}>
-              {TOP_FOOTER_CITIES.map((c) => (
-                <Link key={c.slug} href={`/${c.slug}/`} prefetch={false} style={{ color: "#cfd5e1" }}>
-                  {c.name}
+            <h4>Signage Solutions</h4>
+            <ul>
+              <li><Link href="/products/">ACP LED Sign Boards</Link></li>
+              <li><Link href="/products/">3D LED Acrylic Letters</Link></li>
+              <li><Link href="/products/">SS 304 Gold &amp; Rose Gold</Link></li>
+              <li><Link href="/products/">Silicone LED Neon Boards</Link></li>
+              <li><Link href="/products/">Pixel &amp; Running LED Displays</Link></li>
+              <li>
+                <Link href="/cities/" prefetch={false} style={{ color: "#f5b832", fontWeight: 700 }}>
+                  Pan-India Service Locations →
                 </Link>
-              ))}
-              <Link href="/cities/" style={{ color: "#f5b832", fontWeight: 700 }}>
-                + All India Cities →
-              </Link>
-            </div>
+              </li>
+            </ul>
           </div>
 
           <div className="footer-col">

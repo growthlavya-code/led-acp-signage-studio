@@ -307,6 +307,23 @@ img {
   border-color: var(--ink);
 }
 
+.btn-whatsapp {
+  background: var(--whatsapp);
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(37, 211, 102, 0.32);
+}
+
+.btn-whatsapp:hover {
+  background: var(--whatsapp-dark);
+  box-shadow: 0 12px 26px rgba(37, 211, 102, 0.42);
+}
+
+.btn-sm {
+  padding: 8px 13px;
+  font-size: 12.5px;
+  border-radius: 9px;
+}
+
 /* ==========================================================================
    MINIMAL VIDEO HERO (Clean, Short Text, High Impact Glass Bar)
    ========================================================================== */
@@ -757,7 +774,63 @@ img {
 .steps-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  gap: 20px;
+}
+
+.step-card {
+  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step-card:hover {
+  transform: translateY(-4px);
+}
+
+.step-num {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--black);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.section-black .step-num {
+  background: rgba(245, 184, 50, 0.16);
+  border: 1px solid rgba(245, 184, 50, 0.35);
+}
+
+.step-card h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.section-black .step-card h3 {
+  color: var(--ink-light);
+}
+
+.step-card p {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.section-black .step-card p {
+  color: var(--ink-light-secondary);
 }
 
 .feature-card {
@@ -791,6 +864,7 @@ img {
 
 .swatch-bar {
   height: 76px;
+  padding: 0 18px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
@@ -799,7 +873,7 @@ img {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: 0.08em;
-  font-size: 14.5px;
+  font-size: 13.5px;
 }
 
 .card-foot {
@@ -974,15 +1048,16 @@ img {
   background: #ffffff;
 }
 
-.faq-stack {
+.faq-stack,
+.faq-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 780px;
+  max-width: 820px;
 }
 
 .faq-item {
-  padding: 18px 20px;
+  padding: 18px 22px;
 }
 
 .faq-item summary {
@@ -1005,6 +1080,7 @@ img {
   content: "+";
   font-size: 20px;
   color: var(--gold);
+  flex-shrink: 0;
 }
 
 .faq-item[open] summary::after {
@@ -1014,7 +1090,34 @@ img {
 .faq-item p {
   margin: 10px 0 0;
   font-size: 14px;
+  line-height: 1.62;
   color: var(--ink-secondary);
+}
+
+/* CTA Band (Centered Glass Banner) */
+.cta-band {
+  padding: 48px 36px;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cta-band h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.cta-band p {
+  margin: 0 0 10px;
+  max-width: 56ch;
+  color: var(--ink-light-secondary);
 }
 
 /* Footer (Crisp Black Anchor) */
@@ -1311,6 +1414,22 @@ img {
 .section-black .city-pill:hover {
   border-color: var(--gold-bright);
   background: rgba(245, 184, 50, 0.18);
+}
+
+.section-black .city-finder-card.glass-light {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.section-black .city-finder-card.glass-light .city-pill {
+  background: var(--off-white);
+  border-color: var(--border-light);
+  color: var(--ink);
+}
+
+.section-black .city-finder-card.glass-light .city-pill:hover {
+  border-color: var(--gold);
+  background: #fffbeb;
 }
 
 .state-group-card {

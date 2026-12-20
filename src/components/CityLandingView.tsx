@@ -393,6 +393,7 @@ export default function CityLandingView({
               ))}
               <Link
                 href="/cities/"
+                prefetch={false}
                 className="city-pill"
                 style={{
                   background: "var(--gold-bright)",
@@ -401,7 +402,7 @@ export default function CityLandingView({
                   fontWeight: 700,
                 }}
               >
-                Explore All 165+ Indian Cities →
+                Explore All 175+ Indian Cities →
               </Link>
             </div>
 

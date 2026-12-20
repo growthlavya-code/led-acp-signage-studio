@@ -60,8 +60,8 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link href="/" className="brand" aria-label={`${brandName} Home`}>
-          <span className="brand-mark" aria-hidden="true">
+        <Link href="/" className="brand-logo" aria-label={`${brandName} Home`}>
+          <span className="brand-emblem" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4">
               <path d="M12 2L2 7l10 5 10-5-10-5z" />
               <path d="M2 17l10 5 10-5" />
@@ -69,7 +69,7 @@ export default function SiteHeader() {
             </svg>
           </span>
           <span className="brand-text">
-            <span className="brand-logo">{brandName}</span>
+            <span>{brandName}</span>
             <span className="brand-sub">{tagline}</span>
           </span>
         </Link>
@@ -86,9 +86,6 @@ export default function SiteHeader() {
           </Link>
           <Link href="/projects/" className={isActive("/projects") ? "is-active" : ""}>
             <Grid2x2 size={14} /> Projects
-          </Link>
-          <Link href="/cities/" className={isActive("/cities") ? "is-active" : ""}>
-            <MapPin size={14} /> All India
           </Link>
           <Link href="/contact/" className={isActive("/contact") ? "is-active" : ""}>
             <Phone size={14} /> Contact
@@ -132,9 +129,6 @@ export default function SiteHeader() {
         <Link href="/projects/" onClick={() => setDrawerOpen(false)} className={isActive("/projects") ? "is-active" : ""}>
           <Grid2x2 size={15} /> Installed Projects
         </Link>
-        <Link href="/cities/" onClick={() => setDrawerOpen(false)} className={isActive("/cities") ? "is-active" : ""}>
-          <MapPin size={15} /> All India Cities (176+)
-        </Link>
         <Link href="/contact/" onClick={() => setDrawerOpen(false)} className={isActive("/contact") ? "is-active" : ""}>
           <Phone size={15} /> Contact &amp; Branches
         </Link>
@@ -143,6 +137,9 @@ export default function SiteHeader() {
         </Link>
         <Link href="/cms/" onClick={() => setDrawerOpen(false)} className={isActive("/cms") ? "is-active" : ""}>
           <Sliders size={15} /> Visual CMS Editor
+        </Link>
+        <Link href="/cities/" onClick={() => setDrawerOpen(false)} className={isActive("/cities") ? "is-active" : ""}>
+          <MapPin size={15} /> Pan-India Service Areas
         </Link>
         {customPages.map((cp) => (
           <Link key={cp.slug} href={`/page/?p=${encodeURIComponent(cp.slug)}`} onClick={() => setDrawerOpen(false)}>

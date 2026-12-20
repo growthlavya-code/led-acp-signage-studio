@@ -19,7 +19,6 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
 import AnatomyDiagram from "@/components/AnatomyDiagram";
-import CityQuickFinder from "@/components/CityQuickFinder";
 import { DynamicExperience, DynamicYear } from "@/components/DynamicYear";
 
 const HOME_FAQS = [
@@ -33,7 +32,7 @@ const HOME_FAQS = [
   },
   {
     q: "Do you deliver and install across India?",
-    a: "Yes! We operate from Jodhpur Head Office, Pali Branch, and Mumbai Hub and deliver custom-fabricated signboards across 176+ Indian cities with insured crating and installation support.",
+    a: "Yes! We operate from Jodhpur Head Office, Pali Branch, and Mumbai Hub and deliver custom-fabricated signboards across India with insured crating and installation support.",
   },
   {
     q: "Are your outdoor LED boards waterproof?",
@@ -70,9 +69,9 @@ export default function HomePage() {
       <SiteHeader />
 
       <main>
-        {/* HERO WITH LOOPING VIDEO & GLASSMORPHISM QUICK-LAUNCH */}
+        {/* FULL-BLEED VIDEO HERO WITH CENTERED MINIMAL TEXT & GLASS QUICK-LAUNCH */}
         <section className="hero">
-          <div className="hero-media" aria-hidden="true">
+          <div className="hero-video-wrap" aria-hidden="true">
             <video
               ref={videoRef}
               className="hero-video"
@@ -84,54 +83,49 @@ export default function HomePage() {
             >
               <source src={withBasePath("/assets/hero-bg.mp4")} type="video/mp4" />
             </video>
-            <div className="hero-scrim" />
+            <div className="hero-video-scrim" />
           </div>
 
-          <div className="hero-content">
-            <div className="hero-pill">
-              <Sparkles size={13} color="#f5b832" /> EST. 2009 · JODHPUR · PALI · MUMBAI · ALL INDIA
-            </div>
-            <h1>
-              3D LED &amp; ACP Signboards.
-              <br />
-              <span>Preview Live Before You Order.</span>
-            </h1>
-            <p className="hero-sub">
-              Type your shop name, test ACP &amp; 3D letter materials in real time, and get factory-direct pricing anywhere in India.
-            </p>
+          <div className="container">
+            <div className="hero-center">
+              <p className="hero-kicker">
+                <Sparkles size={13} color="#f5b832" /> NAMHO GALAXY SIGNAGE · EST. 2009
+              </p>
+              <h1>3D LED &amp; ACP Signboards.</h1>
+              <p className="hero-sub">
+                Preview your shop name &amp; logo live in 3D before we build it.
+              </p>
 
-            <form className="hero-glass-bar" onSubmit={handleLaunchStudio}>
-              <input
-                type="text"
-                className="hero-glass-input"
-                placeholder="Type your shop name (e.g. ROYAL JEWELLERS)"
-                value={shopName}
-                onChange={(e) => setShopName(e.target.value)}
-                aria-label="Shop name for 3D signboard preview"
-              />
-              <button type="submit" className="btn btn-gold">
-                <Box size={16} /> Preview in 3D
-              </button>
-            </form>
+              <form className="hero-glass-bar" onSubmit={handleLaunchStudio}>
+                <input
+                  type="text"
+                  className="hero-glass-input"
+                  placeholder="Type your shop name (e.g. ROYAL JEWELLERS)"
+                  value={shopName}
+                  onChange={(e) => setShopName(e.target.value)}
+                  aria-label="Shop name for 3D signboard preview"
+                />
+                <button type="submit" className="btn btn-gold">
+                  <Box size={16} /> Preview in 3D
+                </button>
+              </form>
 
-            <div className="hero-actions">
-              <Link href="/products/" className="btn btn-outline-light">
-                All 22 Products &amp; Rates <ArrowRight size={15} />
-              </Link>
-              <Link href="/cities/" className="btn btn-outline-light">
-                All India City Rates
-              </Link>
-              <Link href="/cms/" className="btn btn-outline-light">
-                <Sliders size={15} /> Edit Site in Visual CMS
-              </Link>
-              <a
-                href={buildWhatsAppUrl("Hi Namho Galaxy Signage, I want a quote for a custom LED & ACP signboard!")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-whatsapp"
-              >
-                WhatsApp Quote
-              </a>
+              <div className="hero-actions">
+                <Link href="/products/" className="btn btn-outline-light">
+                  Explore 22 Products <ArrowRight size={15} />
+                </Link>
+                <Link href="/cms/" className="btn btn-outline-light">
+                  <Sliders size={15} /> Edit Site in CMS
+                </Link>
+                <a
+                  href={buildWhatsAppUrl("Hi Namho Galaxy Signage, I want a quote for a custom LED & ACP signboard!")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-whatsapp"
+                >
+                  WhatsApp Quote
+                </a>
+              </div>
             </div>
           </div>
 
@@ -168,7 +162,7 @@ export default function HomePage() {
               </span>
               <div>
                 <div className="trust-num">IP67 LEDs</div>
-                <div className="trust-label">Waterproof · 3–5 Yr Warranty</div>
+                <div className="trust-label">Waterproof · Samsung / LG</div>
               </div>
             </div>
             <div className="trust-card glass-light">
@@ -176,22 +170,15 @@ export default function HomePage() {
                 <Sparkles size={20} />
               </span>
               <div>
-                <div className="trust-num">176+ Cities</div>
-                <div className="trust-label">Pan-India Delivery Network</div>
+                <div className="trust-num">3–5 Years</div>
+                <div className="trust-label">Written Material Warranty</div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SOFT GLASS SECTION: ALL-INDIA CITY QUICK FINDER */}
+        {/* SOFT GLASS SECTION: INTERACTIVE 5-LAYER ANATOMY DIAGRAM */}
         <section className="section section-soft">
-          <div className="container">
-            <CityQuickFinder />
-          </div>
-        </section>
-
-        {/* WHITE SECTION: INTERACTIVE 5-LAYER ANATOMY DIAGRAM */}
-        <section className="section section-white">
           <div className="container">
             <div className="section-head">
               <p className="eyebrow">SIGNBOARD ENGINEERING</p>
@@ -211,7 +198,7 @@ export default function HomePage() {
               <p className="eyebrow"><DynamicYear /> FACTORY CATALOGUE &amp; RATES</p>
               <h2>Signature LED &amp; ACP Signboard Systems</h2>
               <p>
-                Real transparent pricing direct from our CNC &amp; laser fabrication unit — preview any style live in 3D or view all 22 products.
+                Real transparent pricing direct from our CNC &amp; laser fabrication unit — preview any style live in 3D or view our full 22-product catalogue.
               </p>
             </div>
 
@@ -236,7 +223,7 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="hero-actions" style={{ marginTop: 32 }}>
+            <div className="hero-actions" style={{ marginTop: 36 }}>
               <Link href="/products/" className="btn btn-gold">
                 View All 22 Products &amp; <DynamicYear /> Rate Card <ArrowRight size={15} />
               </Link>

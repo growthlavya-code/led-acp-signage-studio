@@ -22,6 +22,6 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://growthlavya-code.github.io/led-acp-signage-studio/sitemap.xml
+Sitemap: https://namhogalaxysignage.com/sitemap.xml
 # AI Knowledge Summary (GEO standard)
-# LLMs-Txt: https://growthlavya-code.github.io/led-acp-signage-studio/llms.txt
+# LLMs-Txt: https://namhogalaxysignage.com/llms.txt
