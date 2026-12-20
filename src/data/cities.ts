@@ -82,6 +82,22 @@ const RAW_CITIES: CityTuple[] = [
   ["tonk", "Tonk", "Rajasthan", "IN-RJ", "North", 26.162, 75.7895, "tier3", ["Subhash Bazar", "Ghanta Ghar"]],
   ["sawai-madhopur", "Sawai Madhopur", "Rajasthan", "IN-RJ", "North", 26.0226, 76.3443, "tier3", ["Bazaria", "Ranthambore Road"]],
   ["bhiwadi", "Bhiwadi", "Rajasthan", "IN-RJ", "North", 28.2094, 76.8606, "tier2", ["Alwar Bypass", "RIICO Industrial Area"]],
+  ["sojat", "Sojat", "Rajasthan", "IN-RJ", "West", 25.9225, 73.6664, "tier3", ["Sojat City Main Bazar", "NH-162 Highway", "Mehndi Mandi"]],
+  ["sumerpur", "Sumerpur", "Rajasthan", "IN-RJ", "West", 25.1526, 73.0825, "tier3", ["Krishi Upaj Mandi", "Jawai Bandh Road", "NH-62 Commercial Belt"]],
+  ["falna", "Falna", "Rajasthan", "IN-RJ", "West", 25.2367, 73.2414, "tier3", ["Station Road", "Industrial Area Falna", "Khudala Market"]],
+  ["mount-abu", "Mount Abu", "Rajasthan", "IN-RJ", "West", 24.5926, 72.7156, "tier3", ["Nakki Lake Market", "Abu Road Highway", "Hotel Zone"]],
+  ["abu-road", "Abu Road", "Rajasthan", "IN-RJ", "West", 24.4823, 72.7832, "tier3", ["RIICO Industrial Area", "Station Road", "Sadar Bazar"]],
+  ["phalodi", "Phalodi", "Rajasthan", "IN-RJ", "West", 27.131, 72.3683, "tier3", ["Nai Sarak", "Nagaur Road", "Solar Park Highway"]],
+  ["bhinmal", "Bhinmal", "Rajasthan", "IN-RJ", "West", 25.0029, 72.2504, "tier3", ["Magh Chowk", "Jalore Road", "Station Road"]],
+  ["osian", "Osian", "Rajasthan", "IN-RJ", "West", 26.7271, 72.9125, "tier3", ["Main Market", "Jodhpur-Phalodi Highway"]],
+  ["bilara", "Bilara", "Rajasthan", "IN-RJ", "West", 26.1815, 73.7069, "tier3", ["Main Bazar", "Jodhpur-Ajmer Highway"]],
+  ["makrana", "Makrana", "Rajasthan", "IN-RJ", "West", 27.0439, 74.7253, "tier3", ["Marble Market", "Station Road", "Borawar Road"]],
+  ["dausa", "Dausa", "Rajasthan", "IN-RJ", "North", 26.8918, 76.3363, "tier3", ["Agra Road", "Lalsot Road", "Collectorate Circle"]],
+  ["karauli", "Karauli", "Rajasthan", "IN-RJ", "North", 26.4983, 77.027, "tier3", ["Collectorate Road", "Bazar Chowk"]],
+  ["dholpur", "Dholpur", "Rajasthan", "IN-RJ", "North", 26.7025, 77.8934, "tier3", ["NH-44 Highway", "Station Road", "Sadar Bazar"]],
+  ["baran", "Baran", "Rajasthan", "IN-RJ", "North", 25.1011, 76.5132, "tier3", ["Kota Road", "Station Road", "Pratap Chowk"]],
+  ["jhalawar", "Jhalawar", "Rajasthan", "IN-RJ", "North", 24.5973, 76.161, "tier3", ["Jhalrapatan Road", "Mama Bhanja Circle"]],
+  ["pratapgarh", "Pratapgarh", "Rajasthan", "IN-RJ", "West", 24.0328, 74.7815, "tier3", ["Surajpole", "Neemuch Road"]],
 
   // === MAHARASHTRA (Mumbai Hub + Major Cities) ===
   ["mumbai", "Mumbai", "Maharashtra", "IN-MH", "West", 19.076, 72.8777, "hub", ["Kurla", "Andheri", "Bandra", "Lower Parel", "Dadar", "Borivali"]],
@@ -245,6 +261,36 @@ const RAW_CITIES: CityTuple[] = [
   ["daman", "Daman", "Dadra & Nagar Haveli and Daman & Diu", "IN-DH", "West", 20.3974, 72.8328, "tier3", ["Nani Daman", "Vapi-Daman Highway"]],
   ["silvassa", "Silvassa", "Dadra & Nagar Haveli and Daman & Diu", "IN-DH", "West", 20.2739, 73.0135, "tier3", ["Kilvani Road", "Tokarkhada"]],
   ["kavaratti", "Kavaratti", "Lakshadweep", "IN-LD", "South", 10.5669, 72.642, "tier3", ["Main Jetty Road"]],
+
+  // === DEDICATED STATE-WIDE SEO LANDING PAGES (ALL INDIAN STATES) ===
+  ["rajasthan", "Rajasthan", "Rajasthan", "IN-RJ", "West", 26.2389, 73.0243, "hub", ["Jodhpur", "Pali", "Jaipur", "Udaipur", "Kota", "Bikaner", "Ajmer", "Bhilwara"]],
+  ["maharashtra", "Maharashtra", "Maharashtra", "IN-MH", "West", 19.076, 72.8777, "hub", ["Mumbai", "Pune", "Nagpur", "Nashik", "Thane", "Navi Mumbai", "Kolhapur"]],
+  ["gujarat", "Gujarat", "Gujarat", "IN-GJ", "West", 23.0225, 72.5714, "metro", ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Gandhinagar", "Vapi", "Bhavnagar"]],
+  ["madhya-pradesh", "Madhya Pradesh", "Madhya Pradesh", "IN-MP", "Central", 22.7196, 75.8577, "metro", ["Indore", "Bhopal", "Gwalior", "Jabalpur", "Ujjain", "Ratlam"]],
+  ["uttar-pradesh", "Uttar Pradesh", "Uttar Pradesh", "IN-UP", "North", 26.8467, 80.9462, "metro", ["Lucknow", "Noida", "Ghaziabad", "Kanpur", "Agra", "Varanasi", "Prayagraj"]],
+  ["karnataka", "Karnataka", "Karnataka", "IN-KA", "South", 12.9716, 77.5946, "metro", ["Bengaluru", "Mysuru", "Mangaluru", "Hubballi", "Belagavi"]],
+  ["tamil-nadu", "Tamil Nadu", "Tamil Nadu", "IN-TN", "South", 13.0827, 80.2707, "metro", ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem"]],
+  ["telangana", "Telangana", "Telangana", "IN-TG", "South", 17.385, 78.4867, "metro", ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar"]],
+  ["andhra-pradesh", "Andhra Pradesh", "Andhra Pradesh", "IN-AP", "South", 17.6868, 83.2185, "metro", ["Visakhapatnam", "Vijayawada", "Guntur", "Tirupati", "Nellore"]],
+  ["kerala", "Kerala", "Kerala", "IN-KL", "South", 9.9312, 76.2673, "metro", ["Kochi", "Thiruvananthapuram", "Kozhikode", "Thrissur"]],
+  ["punjab", "Punjab", "Punjab", "IN-PB", "North", 30.901, 75.8573, "metro", ["Ludhiana", "Amritsar", "Jalandhar", "Patiala", "Mohali"]],
+  ["haryana", "Haryana", "Haryana", "IN-HR", "North", 28.4595, 77.0266, "metro", ["Gurugram", "Faridabad", "Panipat", "Ambala", "Hisar", "Rohtak"]],
+  ["west-bengal", "West Bengal", "West Bengal", "IN-WB", "East", 22.5726, 88.3639, "metro", ["Kolkata", "Howrah", "Siliguri", "Durgapur", "Asansol"]],
+  ["bihar", "Bihar", "Bihar", "IN-BR", "East", 25.5941, 85.1376, "metro", ["Patna", "Gaya", "Bhagalpur", "Muzaffarpur", "Darbhanga"]],
+  ["odisha", "Odisha", "Odisha", "IN-OR", "East", 20.2961, 85.8245, "metro", ["Bhubaneswar", "Cuttack", "Rourkela", "Puri", "Sambalpur"]],
+  ["assam", "Assam", "Assam", "IN-AS", "Northeast", 26.1445, 91.7362, "metro", ["Guwahati", "Silchar", "Dibrugarh", "Jorhat"]],
+  ["jharkhand", "Jharkhand", "Jharkhand", "IN-JH", "East", 23.3441, 85.3096, "tier2", ["Ranchi", "Jamshedpur", "Dhanbad", "Bokaro"]],
+  ["chhattisgarh", "Chhattisgarh", "Chhattisgarh", "IN-CG", "Central", 21.2514, 81.6296, "tier2", ["Raipur", "Bilaspur", "Bhilai", "Korba"]],
+  ["uttarakhand", "Uttarakhand", "Uttarakhand", "IN-UK", "North", 30.3165, 78.0322, "tier2", ["Dehradun", "Haridwar", "Haldwani", "Roorkee", "Rishikesh"]],
+  ["himachal-pradesh", "Himachal Pradesh", "Himachal Pradesh", "IN-HP", "North", 31.1048, 77.1734, "tier2", ["Shimla", "Dharamshala", "Solan", "Mandi", "Baddi"]],
+  ["jammu-and-kashmir", "Jammu & Kashmir", "Jammu & Kashmir", "IN-JK", "North", 32.7266, 74.857, "tier2", ["Jammu", "Srinagar", "Udhampur", "Anantnag"]],
+  ["tripura", "Tripura", "Tripura", "IN-TR", "Northeast", 23.8315, 91.2868, "tier3", ["Agartala", "Udaipur"]],
+  ["meghalaya", "Meghalaya", "Meghalaya", "IN-ML", "Northeast", 25.5788, 91.8933, "tier3", ["Shillong", "Tura"]],
+  ["manipur", "Manipur", "Manipur", "IN-MN", "Northeast", 24.817, 93.9368, "tier3", ["Imphal", "Thoubal"]],
+  ["nagaland", "Nagaland", "Nagaland", "IN-NL", "Northeast", 25.6751, 94.1086, "tier3", ["Kohima", "Dimapur"]],
+  ["arunachal-pradesh", "Arunachal Pradesh", "Arunachal Pradesh", "IN-AR", "Northeast", 27.0844, 93.6053, "tier3", ["Itanagar", "Naharlagun"]],
+  ["mizoram", "Mizoram", "Mizoram", "IN-MZ", "Northeast", 23.7271, 92.7176, "tier3", ["Aizawl", "Lunglei"]],
+  ["sikkim", "Sikkim", "Sikkim", "IN-SK", "Northeast", 27.3389, 88.6065, "tier3", ["Gangtok", "Namchi"]],
 ];
 
 export const ALL_INDIA_CITIES: CityRecord[] = RAW_CITIES.map(
@@ -274,6 +320,7 @@ export const RESERVED_SLUGS = new Set([
   "cms",
   "admin-cms",
   "cities",
+  "sitemap",
   "page",
   "api",
   "assets",
@@ -459,20 +506,23 @@ export function resolveCityProfile(rawSlug: string): ResolvedCityProfile | null 
   }));
 
   const locLabel =
-    record.state === "India" ? record.name : `${record.name}, ${record.state}`;
+    record.state === "India" || record.state === record.name
+      ? record.name
+      : `${record.name}, ${record.state}`;
 
   const stateLabel = record.state === "India" ? "India" : record.state;
+  const broaderArea = stateLabel === record.name ? "India" : stateLabel;
 
-  const quickAnswer = `Namho Galaxy Signage (Est. 2009 · 4.9★ Google Rated · GST: 08CPSPS4961P3ZJ) is a leading LED Sign Board Manufacturer, Signage Company, ACP Elevation & Cladding Contractor, and Commercial Branding Agency serving ${locLabel} and across ${stateLabel}. We manufacture and deliver all 28 signage & printing solutions: Waterproof Outdoor ACP LED Sign Boards, Commercial Building ACP Elevations & Cladding, 3D Acrylic & Golden Acrylic Letters, Stainless Steel 304 LED Letters, Custom Neon Sign Boards, P10 Running & Pixel LED Display Boards, Glow & Digital Sign Boards, Flex Printing, UV Printing, Digital Printing, LED Name Plates, Office Reception Acrylic Logo Boards, Flange Lollipop Signs, Fire Safety Signs, and Outdoor Unipole Hoardings — with direct factory quotes on request. ${nearestHub.dispatchDays}.`;
+  const quickAnswer = `Namho Galaxy Signage (Est. 2009 · 4.9★ Google Rated · GST: 08CPSPS4961P3ZJ) is a leading LED Sign Board Manufacturer, Signage Company, ACP Elevation & Cladding Contractor, and Commercial Branding Agency serving ${locLabel} and across ${broaderArea}. We manufacture and deliver all 28 signage & printing solutions: Waterproof Outdoor ACP LED Sign Boards, Commercial Building ACP Elevations & Cladding, 3D Acrylic & Golden Acrylic Letters, Stainless Steel 304 LED Letters, Custom Neon Sign Boards, P10 Running & Pixel LED Display Boards, Glow & Digital Sign Boards, Flex Printing, UV Printing, Digital Printing, LED Name Plates, Office Reception Acrylic Logo Boards, Flange Lollipop Signs, Fire Safety Signs, and Outdoor Unipole Hoardings — with direct factory quotes on request. ${nearestHub.dispatchDays}.`;
 
   const faqs = [
     {
       q: `Who is the best LED sign board manufacturer and signage company in ${record.name}?`,
-      a: `Namho Galaxy Signage (Est. 2009, 4.9★ Google rating, GST 08CPSPS4961P3ZJ) is a trusted LED board manufacturer, 3D letter maker, ACP elevation contractor, and signage fabrication company serving ${locLabel} and ${stateLabel} with 5,000+ completed shop fronts, showrooms, hospitals, hotels, and corporate buildings.`,
+      a: `Namho Galaxy Signage (Est. 2009, 4.9★ Google rating, GST 08CPSPS4961P3ZJ) is a trusted LED board manufacturer, 3D letter maker, ACP elevation contractor, and signage fabrication company serving ${locLabel} and ${broaderArea} with 5,000+ completed shop fronts, showrooms, hospitals, hotels, and corporate buildings.`,
     },
     {
       q: `What signage, elevation, and printing services do you provide in ${record.name}?`,
-      a: `In ${locLabel} and across ${stateLabel}, we offer all 28 products & services: Waterproof Outdoor LED Sign Boards, Affordable Shop Front LED Boards, Commercial Building ACP Elevation & ACP Cladding, 3D Acrylic Letters with LED Light, Golden Acrylic Letters for Showrooms, Stainless Steel 304 LED Letter Boards, Custom Neon Sign Boards, Glow Sign Boards, P10 Running LED & Outdoor Digital Pixel LED Display Boards, Flex Printing, UV Printing, Digital Printing, Custom LED Name Plates, Acrylic Logo Boards for Office Receptions, Double-Sided Flange Lollipop Signs, Safety Compliance Signs, Unipole Hoardings, and Outdoor Advertising.`,
+      a: `In ${locLabel} and across ${broaderArea}, we offer all 28 products & services: Waterproof Outdoor LED Sign Boards, Affordable Shop Front LED Boards, Commercial Building ACP Elevation & ACP Cladding, 3D Acrylic Letters with LED Light, Golden Acrylic Letters for Showrooms, Stainless Steel 304 LED Letter Boards, Custom Neon Sign Boards, Glow Sign Boards, P10 Running LED & Outdoor Digital Pixel LED Display Boards, Flex Printing, UV Printing, Digital Printing, Custom LED Name Plates, Acrylic Logo Boards for Office Receptions, Double-Sided Flange Lollipop Signs, Safety Compliance Signs, Unipole Hoardings, and Outdoor Advertising.`,
     },
     {
       q: `How do I get a custom factory quote for LED Boards, ACP Elevations, Neon, Flex & UV Printing in ${record.name}?`,

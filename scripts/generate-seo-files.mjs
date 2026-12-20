@@ -29,6 +29,7 @@ const coreRoutes = [
   { path: "/projects/", priority: "0.85", changefreq: "weekly" },
   { path: "/cities/", priority: "0.95", changefreq: "weekly" },
   { path: "/contact/", priority: "0.85", changefreq: "monthly" },
+  { path: "/sitemap/", priority: "0.8", changefreq: "weekly" },
 ];
 
 const urlEntries = [
@@ -140,8 +141,10 @@ LED Board Manufacturer, Sign Board Maker, Signage Company, Acrylic Letter Manufa
 - [Complete Products Catalogue (28 Products)](${SITE_URL}/products/): Full searchable product catalogue with photos, specs & custom quote links
 - [Materials & LED Physics](${SITE_URL}/materials/): Technical specs, material photos, interactive lighting physics diagram, and material comparison
 - [Installed Projects](${SITE_URL}/projects/): Real installed jewellery, cafe, clinic, and showroom boards
-- [All India City Directory](${SITE_URL}/cities/): Dedicated city-wise pages for ${cities.length}+ Indian cities (any Indian city works directly at ${SITE_URL}/<city-slug>/)
+- [All India City Directory](${SITE_URL}/cities/): Dedicated city & state pages for ${cities.length}+ Indian locations (any Indian city works directly at ${SITE_URL}/<city-slug>/)
 - [Contact & Branches](${SITE_URL}/contact/): Jodhpur, Pali, and Mumbai branches, Google Maps & WhatsApp quote
+- [Full Visual HTML Sitemap](${SITE_URL}/sitemap/): Complete searchable directory of all static pages, 28 products, 28 states & 192+ Indian cities
+- [XML Sitemap](${SITE_URL}/sitemap.xml): Search engine XML index of all ${urlEntries.length} canonical URLs
 
 ## Top All-India City Pages
 ${cities

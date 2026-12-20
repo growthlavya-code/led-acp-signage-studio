@@ -28,12 +28,14 @@ export async function generateMetadata({
 
   const year = getCurrentYear();
   const loc =
-    city.state === "India" ? city.name : `${city.name}, ${city.state}`;
+    city.state === "India" || city.state === city.name
+      ? city.name
+      : `${city.name}, ${city.state}`;
   const stateLabel = city.state === "India" ? "India" : city.state;
   const kw = buildCityKeywords(city.name, stateLabel);
   const canonicalUrl = `${SITE_URL}/${city.slug}/`;
   const title = `Best LED Sign Board Manufacturer in ${city.name} (${year}) | ACP Elevation, 3D Acrylic, Neon, Flex & UV Printing`;
-  const description = `Top Signage Company & LED Board Manufacturer in ${loc} (${year} Rates): ACP Elevation & Cladding, 3D Acrylic & Stainless Steel Letters, Neon & Glow Sign Boards, P10 LED Display, Flex & UV Printing, LED Name Plates & Shop Front Design in ${stateLabel}. ${city.nearestHub.dispatchDays}.`;
+  const description = `Top Signage Company & LED Board Manufacturer in ${loc} (${year}): ACP Elevation & Cladding, 3D Acrylic & Stainless Steel Letters, Neon & Glow Sign Boards, P10 LED Display, Flex & UV Printing, LED Name Plates & Shop Front Design in ${stateLabel}. ${city.nearestHub.dispatchDays}.`;
 
   return {
     title,

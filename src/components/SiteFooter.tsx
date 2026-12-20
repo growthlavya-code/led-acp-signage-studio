@@ -34,6 +34,12 @@ export default function SiteFooter() {
               <li><Link href="/materials/">Materials &amp; LED Physics</Link></li>
               <li><Link href="/projects/">Installed Projects</Link></li>
               <li><Link href="/contact/">Contact &amp; Quote</Link></li>
+              <li><Link href="/sitemap/">Full Sitemap (HTML)</Link></li>
+              <li>
+                <a href={withBasePath("/sitemap.xml")} target="_blank" rel="noopener noreferrer">
+                  XML Sitemap
+                </a>
+              </li>
             </ul>
           </div>
 

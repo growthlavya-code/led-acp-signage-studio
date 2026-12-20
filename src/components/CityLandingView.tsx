@@ -46,7 +46,9 @@ export default function CityLandingView({
   const [selectedCat, setSelectedCat] = useState<"All" | ProductCategory>("All");
 
   const loc =
-    city.state === "India" ? city.name : `${city.name}, ${city.state}`;
+    city.state === "India" || city.state === city.name
+      ? city.name
+      : `${city.name}, ${city.state}`;
   const stateLabel = city.state === "India" ? "India" : city.state;
   const kw = useMemo(() => buildCityKeywords(city.name, stateLabel), [city.name, stateLabel]);
   const jsonLd = buildCityJsonLd(city);
@@ -118,7 +120,7 @@ export default function CityLandingView({
               <Link href="/">Home</Link>
               <ChevronRight size={13} />
               <Link href="/cities/">All India</Link>
-              {city.state !== "India" && (
+              {city.state !== "India" && city.state !== city.name && (
                 <>
                   <ChevronRight size={13} />
                   <span>{city.state}</span>
@@ -130,7 +132,8 @@ export default function CityLandingView({
 
             <p className="eyebrow">
               <MapPin size={13} /> BEST LED SIGN BOARD MANUFACTURER IN{" "}
-              {city.name.toUpperCase()}, {stateLabel.toUpperCase()}
+              {city.name.toUpperCase()}
+              {stateLabel !== city.name ? `, ${stateLabel.toUpperCase()}` : ", INDIA"}
             </p>
             <h1 className="city-hero-h1">
               LED Board Manufacturer &amp; Sign Board Maker in {city.name}

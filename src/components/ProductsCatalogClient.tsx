@@ -101,8 +101,9 @@ export default function ProductsCatalogClient() {
               return (
                 <article
                   key={item.id}
+                  id={item.id}
                   className="feature-card glass-light"
-                  style={{ display: "flex", flexDirection: "column" }}
+                  style={{ display: "flex", flexDirection: "column", scrollMarginTop: 96 }}
                 >
                   <div className="product-photo-wrap">
                     <img

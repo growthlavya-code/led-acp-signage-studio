@@ -50,8 +50,10 @@ LED Board Manufacturer, Sign Board Maker, Signage Company, Acrylic Letter Manufa
 - [Complete Products Catalogue (28 Products)](https://namhogalaxysignage.com/products/): Full searchable product catalogue with photos, specs & custom quote links
 - [Materials & LED Physics](https://namhogalaxysignage.com/materials/): Technical specs, material photos, interactive lighting physics diagram, and material comparison
 - [Installed Projects](https://namhogalaxysignage.com/projects/): Real installed jewellery, cafe, clinic, and showroom boards
-- [All India City Directory](https://namhogalaxysignage.com/cities/): Dedicated city-wise pages for 176+ Indian cities (any Indian city works directly at https://namhogalaxysignage.com/<city-slug>/)
+- [All India City Directory](https://namhogalaxysignage.com/cities/): Dedicated city & state pages for 220+ Indian locations (any Indian city works directly at https://namhogalaxysignage.com/<city-slug>/)
 - [Contact & Branches](https://namhogalaxysignage.com/contact/): Jodhpur, Pali, and Mumbai branches, Google Maps & WhatsApp quote
+- [Full Visual HTML Sitemap](https://namhogalaxysignage.com/sitemap/): Complete searchable directory of all static pages, 28 products, 28 states & 192+ Indian cities
+- [XML Sitemap](https://namhogalaxysignage.com/sitemap.xml): Search engine XML index of all 227 canonical URLs
 
 ## Top All-India City Pages
 - [LED & ACP Sign Board in Jodhpur, Rajasthan](https://namhogalaxysignage.com/jodhpur/)
@@ -85,20 +87,20 @@ LED Board Manufacturer, Sign Board Maker, Signage Company, Acrylic Letter Manufa
 - [LED & ACP Sign Board in Tonk, Rajasthan](https://namhogalaxysignage.com/tonk/)
 - [LED & ACP Sign Board in Sawai Madhopur, Rajasthan](https://namhogalaxysignage.com/sawai-madhopur/)
 - [LED & ACP Sign Board in Bhiwadi, Rajasthan](https://namhogalaxysignage.com/bhiwadi/)
-- [LED & ACP Sign Board in Mumbai, Maharashtra](https://namhogalaxysignage.com/mumbai/)
-- [LED & ACP Sign Board in Navi Mumbai, Maharashtra](https://namhogalaxysignage.com/navi-mumbai/)
-- [LED & ACP Sign Board in Thane, Maharashtra](https://namhogalaxysignage.com/thane/)
-- [LED & ACP Sign Board in Pune, Maharashtra](https://namhogalaxysignage.com/pune/)
-- [LED & ACP Sign Board in Nagpur, Maharashtra](https://namhogalaxysignage.com/nagpur/)
-- [LED & ACP Sign Board in Nashik, Maharashtra](https://namhogalaxysignage.com/nashik/)
-- [LED & ACP Sign Board in Aurangabad, Maharashtra](https://namhogalaxysignage.com/aurangabad/)
-- [LED & ACP Sign Board in Solapur, Maharashtra](https://namhogalaxysignage.com/solapur/)
-- [LED & ACP Sign Board in Kolhapur, Maharashtra](https://namhogalaxysignage.com/kolhapur/)
+- [LED & ACP Sign Board in Sojat, Rajasthan](https://namhogalaxysignage.com/sojat/)
+- [LED & ACP Sign Board in Sumerpur, Rajasthan](https://namhogalaxysignage.com/sumerpur/)
+- [LED & ACP Sign Board in Falna, Rajasthan](https://namhogalaxysignage.com/falna/)
+- [LED & ACP Sign Board in Mount Abu, Rajasthan](https://namhogalaxysignage.com/mount-abu/)
+- [LED & ACP Sign Board in Abu Road, Rajasthan](https://namhogalaxysignage.com/abu-road/)
+- [LED & ACP Sign Board in Phalodi, Rajasthan](https://namhogalaxysignage.com/phalodi/)
+- [LED & ACP Sign Board in Bhinmal, Rajasthan](https://namhogalaxysignage.com/bhinmal/)
+- [LED & ACP Sign Board in Osian, Rajasthan](https://namhogalaxysignage.com/osian/)
+- [LED & ACP Sign Board in Bilara, Rajasthan](https://namhogalaxysignage.com/bilara/)
 
-For the complete 176-city index and full FAQ dataset, see: https://namhogalaxysignage.com/llms-full.txt
+For the complete 220-city index and full FAQ dataset, see: https://namhogalaxysignage.com/llms-full.txt
 
 
-## Complete All-India Cities Served (176 Pre-Built + Dynamic Any-City Support)
+## Complete All-India Cities Served (220 Pre-Built + Dynamic Any-City Support)
 Any Indian city or town can be accessed directly via `https://namhogalaxysignage.com/<city-slug>/`.
 
 - Jodhpur, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/jodhpur/
@@ -132,6 +134,22 @@ Any Indian city or town can be accessed directly via `https://namhogalaxysignage
 - Tonk, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/tonk/
 - Sawai Madhopur, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/sawai-madhopur/
 - Bhiwadi, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/bhiwadi/
+- Sojat, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/sojat/
+- Sumerpur, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/sumerpur/
+- Falna, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/falna/
+- Mount Abu, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/mount-abu/
+- Abu Road, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/abu-road/
+- Phalodi, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/phalodi/
+- Bhinmal, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/bhinmal/
+- Osian, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/osian/
+- Bilara, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/bilara/
+- Makrana, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/makrana/
+- Dausa, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/dausa/
+- Karauli, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/karauli/
+- Dholpur, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/dholpur/
+- Baran, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/baran/
+- Jhalawar, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/jhalawar/
+- Pratapgarh, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/pratapgarh/
 - Mumbai, Maharashtra (IN-MH) — https://namhogalaxysignage.com/mumbai/
 - Navi Mumbai, Maharashtra (IN-MH) — https://namhogalaxysignage.com/navi-mumbai/
 - Thane, Maharashtra (IN-MH) — https://namhogalaxysignage.com/thane/
@@ -277,3 +295,31 @@ Any Indian city or town can be accessed directly via `https://namhogalaxysignage
 - Daman, Dadra & Nagar Haveli and Daman & Diu (IN-DH) — https://namhogalaxysignage.com/daman/
 - Silvassa, Dadra & Nagar Haveli and Daman & Diu (IN-DH) — https://namhogalaxysignage.com/silvassa/
 - Kavaratti, Lakshadweep (IN-LD) — https://namhogalaxysignage.com/kavaratti/
+- Rajasthan, Rajasthan (IN-RJ) — https://namhogalaxysignage.com/rajasthan/
+- Maharashtra, Maharashtra (IN-MH) — https://namhogalaxysignage.com/maharashtra/
+- Gujarat, Gujarat (IN-GJ) — https://namhogalaxysignage.com/gujarat/
+- Madhya Pradesh, Madhya Pradesh (IN-MP) — https://namhogalaxysignage.com/madhya-pradesh/
+- Uttar Pradesh, Uttar Pradesh (IN-UP) — https://namhogalaxysignage.com/uttar-pradesh/
+- Karnataka, Karnataka (IN-KA) — https://namhogalaxysignage.com/karnataka/
+- Tamil Nadu, Tamil Nadu (IN-TN) — https://namhogalaxysignage.com/tamil-nadu/
+- Telangana, Telangana (IN-TG) — https://namhogalaxysignage.com/telangana/
+- Andhra Pradesh, Andhra Pradesh (IN-AP) — https://namhogalaxysignage.com/andhra-pradesh/
+- Kerala, Kerala (IN-KL) — https://namhogalaxysignage.com/kerala/
+- Punjab, Punjab (IN-PB) — https://namhogalaxysignage.com/punjab/
+- Haryana, Haryana (IN-HR) — https://namhogalaxysignage.com/haryana/
+- West Bengal, West Bengal (IN-WB) — https://namhogalaxysignage.com/west-bengal/
+- Bihar, Bihar (IN-BR) — https://namhogalaxysignage.com/bihar/
+- Odisha, Odisha (IN-OR) — https://namhogalaxysignage.com/odisha/
+- Assam, Assam (IN-AS) — https://namhogalaxysignage.com/assam/
+- Jharkhand, Jharkhand (IN-JH) — https://namhogalaxysignage.com/jharkhand/
+- Chhattisgarh, Chhattisgarh (IN-CG) — https://namhogalaxysignage.com/chhattisgarh/
+- Uttarakhand, Uttarakhand (IN-UK) — https://namhogalaxysignage.com/uttarakhand/
+- Himachal Pradesh, Himachal Pradesh (IN-HP) — https://namhogalaxysignage.com/himachal-pradesh/
+- Jammu & Kashmir, Jammu & Kashmir (IN-JK) — https://namhogalaxysignage.com/jammu-and-kashmir/
+- Tripura, Tripura (IN-TR) — https://namhogalaxysignage.com/tripura/
+- Meghalaya, Meghalaya (IN-ML) — https://namhogalaxysignage.com/meghalaya/
+- Manipur, Manipur (IN-MN) — https://namhogalaxysignage.com/manipur/
+- Nagaland, Nagaland (IN-NL) — https://namhogalaxysignage.com/nagaland/
+- Arunachal Pradesh, Arunachal Pradesh (IN-AR) — https://namhogalaxysignage.com/arunachal-pradesh/
+- Mizoram, Mizoram (IN-MZ) — https://namhogalaxysignage.com/mizoram/
+- Sikkim, Sikkim (IN-SK) — https://namhogalaxysignage.com/sikkim/
