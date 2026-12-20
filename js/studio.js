@@ -1,5 +1,5 @@
 /**
- * LuminaSign — Live 3D LED & ACP Signboard Designer Engine
+ * Nanoh Galaxy Signage — Live 3D LED & ACP Signboard Designer Engine
  * True multi-layer 3D letter extrusion, realistic ACP finishes,
  * live custom logo upload, drag-to-orbit 3D stage, INR price calculator & PNG snapshot export.
  */
@@ -995,7 +995,7 @@ document.getElementById("btn-download-png").addEventListener("click", async () =
   ctx.font = `600 18px "Plus Jakarta Sans", sans-serif`;
   ctx.fillStyle = state.lighting === "day" ? "#333" : "#a1a6b2";
   ctx.fillText(
-    `LuminaSign 3D Mockup · ${acp.name} · ${lt.name} · ${state.widthFt}×${state.heightFt} ft (${state.depthMm}mm 3D)`,
+    `Nanoh Galaxy Signage 3D Mockup · ${acp.name} · ${lt.name} · ${state.widthFt}×${state.heightFt} ft (${state.depthMm}mm 3D)`,
     canvas.width / 2,
     620
   );
@@ -1019,7 +1019,7 @@ document.getElementById("btn-open-quote").addEventListener("click", () => {
   const lt = getLetterType();
   const est = computeEstimate();
   const specText = [
-    "LuminaSign — Custom 3D LED & ACP Signboard Spec",
+    "Nanoh Galaxy Signage — Custom 3D LED & ACP Signboard Spec",
     "------------------------------------------------",
     `Shop Name      : ${state.shopName || "N/A"}`,
     `Tagline        : ${state.tagline || "None"}`,
