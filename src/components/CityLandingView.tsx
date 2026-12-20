@@ -21,7 +21,6 @@ import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
 import WhatsAppFab from "./WhatsAppFab";
 import AnatomyDiagram from "./AnatomyDiagram";
-import CityQuickFinder from "./CityQuickFinder";
 import { DynamicYear } from "./DynamicYear";
 
 interface CityLandingViewProps {
@@ -405,8 +404,6 @@ export default function CityLandingView({
                 Explore All 175+ Indian Cities →
               </Link>
             </div>
-
-            <CityQuickFinder compact />
           </div>
         </section>
       </main>

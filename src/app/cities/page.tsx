@@ -7,7 +7,6 @@ import { ALL_INDIA_CITIES, getStatesSummary } from "@/data/cities";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
-import CityQuickFinder from "@/components/CityQuickFinder";
 
 export default function CitiesDirectoryPage() {
   const [query, setQuery] = useState("");
@@ -42,18 +41,12 @@ export default function CitiesDirectoryPage() {
             <p className="eyebrow">PAN-INDIA COVERAGE · 28 STATES &amp; 8 UTs</p>
             <h1>All India City-Wise LED &amp; ACP Signboard Pages</h1>
             <p>
-              Every city below has a dedicated SEO, AEO &amp; GEO optimized landing page with local rate cards, dispatch timelines, and weather-engineered signage specs. Don&apos;t see your town? Type any Indian town below to open its instant page at <code>/your-city</code>!
+              Browse our dedicated local rate cards, dispatch timelines, and weather-engineered signage specifications across India.
             </p>
           </div>
         </section>
 
-        <section className="section section-soft" style={{ paddingBottom: 40 }}>
-          <div className="container">
-            <CityQuickFinder />
-          </div>
-        </section>
-
-        <section className="section section-white" style={{ paddingTop: 40 }}>
+        <section className="section section-white" style={{ paddingTop: 48 }}>
           <div className="container">
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>
               <div style={{ position: "relative", flex: "1 1 280px", maxWidth: 420 }}>
