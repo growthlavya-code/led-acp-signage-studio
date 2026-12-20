@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { SITE_INFO, buildWhatsAppUrl } from "@/data/site";
+import { DynamicYear } from "./DynamicYear";
 
 const TOP_FOOTER_CITIES = [
   { slug: "jodhpur", name: "Jodhpur" },
@@ -56,10 +57,11 @@ export default function SiteFooter() {
             <h4>Quick Links</h4>
             <ul>
               <li><Link href="/">Home</Link></li>
+              <li><Link href="/products/">All Products &amp; Rates (22)</Link></li>
               <li><Link href="/studio/">3D Live Signboard Studio</Link></li>
-              <li><Link href="/materials/">Materials &amp; Rate Card</Link></li>
+              <li><Link href="/materials/">Materials &amp; LED Physics</Link></li>
               <li><Link href="/projects/">Installed Projects</Link></li>
-              <li><Link href="/cities/">All India Cities (165+)</Link></li>
+              <li><Link href="/cities/">All India Cities (176+)</Link></li>
               <li><Link href="/cms/">Visual CMS Editor</Link></li>
               <li><Link href="/contact/">Contact &amp; Quote</Link></li>
             </ul>
@@ -116,7 +118,7 @@ export default function SiteFooter() {
         </div>
 
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} {SITE_INFO.brandName}. All Rights Reserved.</span>
+          <span>© <DynamicYear /> {SITE_INFO.brandName}. All Rights Reserved.</span>
           <span>Jodhpur · Pali · Mumbai · Pan-India Delivery</span>
         </div>
       </div>

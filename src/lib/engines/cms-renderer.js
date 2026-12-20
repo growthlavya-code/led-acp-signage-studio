@@ -113,7 +113,7 @@ export function renderFooterHTML(siteData) {
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 ${esc(brand.name)}. All rights reserved.</span>
+        <span>© ${new Date().getFullYear()} ${esc(brand.name)}. All rights reserved.</span>
         <span>Jodhpur · Pali · Barmer · Mumbai · Pan-India</span>
       </div>
     </div>

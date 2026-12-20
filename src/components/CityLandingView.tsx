@@ -22,6 +22,7 @@ import SiteFooter from "./SiteFooter";
 import WhatsAppFab from "./WhatsAppFab";
 import AnatomyDiagram from "./AnatomyDiagram";
 import CityQuickFinder from "./CityQuickFinder";
+import { DynamicYear } from "./DynamicYear";
 
 interface CityLandingViewProps {
   city: ResolvedCityProfile;
@@ -40,7 +41,8 @@ export default function CityLandingView({
   // For dynamic client-side fallback (e.g. unlisted towns on static hosting), update document title & meta dynamically
   useEffect(() => {
     if (!isDynamicFallback) return;
-    document.title = `LED & ACP Sign Board Maker in ${city.name} | 3D Acrylic & Neon Boards — ${SITE_INFO.brandName}`;
+    const yr = new Date().getFullYear();
+    document.title = `LED & ACP Sign Board Maker in ${city.name} (${yr}) | 3D Acrylic & Neon Boards — ${SITE_INFO.brandName}`;
     const desc = document.querySelector('meta[name="description"]');
     if (desc) {
       desc.setAttribute("content", city.quickAnswer);
@@ -136,7 +138,7 @@ export default function CityLandingView({
                   <Sparkles size={12} /> Quick Answer · {city.name} Signage Guide
                 </span>
                 <span style={{ fontSize: 12, color: "var(--ink-muted)", fontWeight: 600 }}>
-                  Updated 2026 · Verified Factory Rates
+                  Updated <DynamicYear /> · Verified Factory Rates
                 </span>
               </div>
               <p>{city.quickAnswer}</p>
@@ -196,11 +198,16 @@ export default function CityLandingView({
           <div className="container">
             <div className="section-head">
               <p className="eyebrow">TRANSPARENT RATE CARD</p>
-              <h2>LED &amp; ACP Sign Board Price List in {city.name} (2026)</h2>
+              <h2>
+                LED &amp; ACP Sign Board Price List in {city.name} (<DynamicYear />)
+              </h2>
               <p>
                 Direct factory pricing from Namho Galaxy Signage with zero
-                middleman markup. Compare board types and preview your exact
-                shop name in 3D before ordering.
+                middleman markup. Compare board types, browse our{" "}
+                <Link href="/products/" style={{ color: "#9e6c08", fontWeight: 700 }}>
+                  full 22-product catalogue
+                </Link>
+                , or preview your shop name in 3D before ordering.
               </p>
             </div>
 

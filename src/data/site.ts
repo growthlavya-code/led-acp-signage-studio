@@ -15,6 +15,14 @@ export function withBasePath(path: string): string {
   return `${BASE_PATH}${normalized}`;
 }
 
+export function getCurrentYear(): number {
+  return new Date().getFullYear();
+}
+
+export function getExperienceYears(since = 2009): string {
+  return `${Math.max(1, getCurrentYear() - since)}+ Years`;
+}
+
 export const SITE_INFO = {
   brandName: "Namho Galaxy Signage",
   brandShort: "Namho Galaxy",
@@ -28,7 +36,9 @@ export const SITE_INFO = {
   whatsappNumber: "917688817000",
   email: "info@namhogalaxysignage.com",
   domain: "https://namhogalaxysignage.com",
-  experienceYears: "16+ Years",
+  get experienceYears() {
+    return getExperienceYears(2009);
+  },
   boardsDelivered: "5,000+",
   warrantyText: "3–5 Years",
   ratingValue: "4.9",

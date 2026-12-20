@@ -1,0 +1,148 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Box, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { FULL_PRODUCTS_CATALOG } from "@/data/products";
+import {
+  SITE_INFO,
+  SITE_URL,
+  buildWhatsAppUrl,
+  getCurrentYear,
+} from "@/data/site";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import WhatsAppFab from "@/components/WhatsAppFab";
+import ProductsCatalogClient from "@/components/ProductsCatalogClient";
+import { DynamicYear } from "@/components/DynamicYear";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const year = getCurrentYear();
+  return {
+    title: `Products & Price List (${year}) — LED Sign Boards, ACP, 3D Acrylic, SS Gold, Neon & Pixel LED`,
+    description: `Explore all ${FULL_PRODUCTS_CATALOG.length} verified signage products & ${year} factory rates from ${SITE_INFO.brandName} (Est. 2009): ACP LED Boards (₹550–₹600/sq.ft), 3D Acrylic Letters (₹85–₹90/sq.in), SS 304 Gold (₹135/sq.in), Neon Boards (₹550/sq.ft), Pixel LED Displays & Outdoor Signage.`,
+    alternates: {
+      canonical: `${SITE_URL}/products/`,
+    },
+    openGraph: {
+      title: `Namho Galaxy Signage — Complete Product Catalogue & Rates (${year})`,
+      description: `Compare ${FULL_PRODUCTS_CATALOG.length} LED, ACP, 3D Acrylic, SS 304, Neon & Pixel LED signage products direct from factory with pan-India delivery.`,
+      url: `${SITE_URL}/products/`,
+      type: "website",
+      locale: "en_IN",
+    },
+  };
+}
+
+export default function ProductsPage() {
+  const year = getCurrentYear();
+  const productGraph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/products/#webpage`,
+        url: `${SITE_URL}/products/`,
+        name: `Namho Galaxy Signage Products & Rate Card (${year})`,
+        description: `Complete verified product catalogue of ${SITE_INFO.brandName} across LED sign boards, 4mm ACP elevations, 3D acrylic letters, SS 304 gold letters, neon signs, and pixel LED screens.`,
+      },
+      {
+        "@type": "ItemList",
+        name: `Namho Galaxy Signage Products (${year})`,
+        numberOfItems: FULL_PRODUCTS_CATALOG.length,
+        itemListElement: FULL_PRODUCTS_CATALOG.map((p, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          item: {
+            "@type": "Product",
+            name: p.name,
+            category: p.category,
+            description: p.description,
+            brand: {
+              "@type": "Brand",
+              name: SITE_INFO.brandName,
+            },
+            offers: {
+              "@type": "Offer",
+              price: p.priceNumeric,
+              priceCurrency: "INR",
+              availability: "https://schema.org/InStock",
+              seller: {
+                "@type": "Organization",
+                name: SITE_INFO.brandName,
+              },
+            },
+          },
+        })),
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productGraph) }}
+      />
+
+      <SiteHeader />
+
+      <main>
+        <section className="page-banner">
+          <div className="container">
+            <p className="eyebrow">
+              <Sparkles size={13} /> NAMHO GALAXY SIGNAGE · <DynamicYear />{" "}
+              PRODUCT CATALOGUE
+            </p>
+            <h1>
+              All Signage Products &amp; Factory Rates (<DynamicYear />)
+            </h1>
+            <p style={{ maxWidth: "66ch" }}>
+              Browse all <strong>{FULL_PRODUCTS_CATALOG.length} verified signage products</strong>{" "}
+              manufactured by <strong>{SITE_INFO.brandName}</strong> — from 4mm
+              PVDF ACP LED boards and 3D Acrylic / SS 304 Gold letters to Neon
+              signs, Pixel LED display screens, and safety &amp; outdoor media.
+            </p>
+
+            <div
+              className="hero-actions"
+              style={{ justifyContent: "flex-start", marginTop: 22 }}
+            >
+              <Link href="/studio/" className="btn btn-gold">
+                <Box size={16} /> Preview Your Shop in 3D Studio
+              </Link>
+              <a
+                href={buildWhatsAppUrl(
+                  `Hi Namho Galaxy Signage, please share your ${year} product brochure & best wholesale rates.`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp"
+              >
+                Request Brochure on WhatsApp
+              </a>
+            </div>
+
+            <div className="city-hero-meta">
+              <span className="city-meta-pill">
+                <ShieldCheck size={14} color="#f5b832" /> Est. 2009 · GST{" "}
+                {SITE_INFO.gstNumber}
+              </span>
+              <span className="city-meta-pill">
+                <Truck size={14} color="#f5b832" /> 3–5 Days Dispatch · Pan-India
+              </span>
+              <span className="city-meta-pill">
+                <Sparkles size={14} color="#f5b832" />{" "}
+                {FULL_PRODUCTS_CATALOG.length} Verified Products · Direct Factory
+                Prices
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <ProductsCatalogClient />
+      </main>
+
+      <SiteFooter />
+      <WhatsAppFab message="Hi Namho Galaxy Signage, I saw your Products Catalogue and want a quote for my shop signboard!" />
+    </>
+  );
+}

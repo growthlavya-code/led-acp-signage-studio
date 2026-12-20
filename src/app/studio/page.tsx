@@ -25,6 +25,7 @@ export default function StudioPage() {
           </Link>
           <span className="bar-sep" />
           <nav className="studio-nav-links" aria-label="Site pages">
+            <Link href="/products/">Products</Link>
             <Link href="/materials/">Materials</Link>
             <Link href="/projects/">Projects</Link>
             <Link href="/cities/">All India</Link>

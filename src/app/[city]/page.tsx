@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ALL_INDIA_CITIES, resolveCityProfile } from "@/data/cities";
-import { SITE_INFO, SITE_URL } from "@/data/site";
+import { SITE_INFO, SITE_URL, getCurrentYear } from "@/data/site";
 import CityLandingView from "@/components/CityLandingView";
 
 interface CityPageProps {
   params: Promise<{ city: string }>;
 }
 
-// Pre-render all 165+ Indian cities across all 28 States & 8 Union Territories at build time.
+// Pre-render all 176+ Indian cities across all 28 States & 8 Union Territories at build time.
 // In standard Next.js SSR mode (Vercel / Node), any other /<city> also renders live on-demand.
 export async function generateStaticParams() {
   return ALL_INDIA_CITIES.map((c) => ({ city: c.slug }));
@@ -25,11 +25,12 @@ export async function generateMetadata({
     };
   }
 
+  const year = getCurrentYear();
   const loc =
     city.state === "India" ? city.name : `${city.name}, ${city.state}`;
   const canonicalUrl = `${SITE_URL}/${city.slug}/`;
-  const title = `LED & ACP Sign Board Maker in ${city.name} | 3D Acrylic, SS Gold & Neon`;
-  const description = `Best LED & ACP Sign Board manufacturer in ${loc}. Factory rates from ₹550/sq.ft, 3D Acrylic letters ₹85/sq.in, SS 304 Gold ₹135/sq.in, IP67 waterproof LEDs & 3–5 yr warranty. ${city.nearestHub.dispatchDays}.`;
+  const title = `LED & ACP Sign Board Maker in ${city.name} (${year} Rates) | 3D Acrylic, SS Gold & Neon`;
+  const description = `Best LED & ACP Sign Board manufacturer in ${loc} (${year} Price List). Factory rates from ₹550/sq.ft, 3D Acrylic letters ₹85/sq.in, SS 304 Gold ₹135/sq.in, IP67 waterproof LEDs & 3–5 yr warranty. ${city.nearestHub.dispatchDays}.`;
 
   return {
     title,

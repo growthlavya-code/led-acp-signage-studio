@@ -19,10 +19,12 @@ while ((m = tupleRegex.exec(citiesSrc)) !== null) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
+const currentYear = new Date().getFullYear();
 
 // 1. public/sitemap.xml
 const coreRoutes = [
   { path: "/", priority: "1.0", changefreq: "weekly" },
+  { path: "/products/", priority: "0.95", changefreq: "weekly" },
   { path: "/studio/", priority: "0.95", changefreq: "weekly" },
   { path: "/materials/", priority: "0.9", changefreq: "monthly" },
   { path: "/projects/", priority: "0.85", changefreq: "weekly" },
@@ -86,33 +88,46 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `;
 
 // 3. public/llms.txt (Concise GEO specification for AI models)
-const llmsTxt = `# Namho Galaxy Signage
+const llmsTxt = `# Namho Galaxy Signage (${currentYear})
 
-> Leading Indian manufacturer of 3D LED Sign Boards, 4mm PVDF ACP Cladding, Cast Acrylic Channel Letters, SS 304 Gold/Rose Gold Backlit Letters, Silicone Neon Boards, and Programmable Pixel LED Displays. Established 2009. GST: 08CPSPS4961P3ZJ.
+> Leading Indian manufacturer of 3D LED Sign Boards, 4mm PVDF ACP Cladding, Cast Acrylic Channel Letters, SS 304 Gold/Rose Gold Backlit Letters, Silicone Neon Boards, Pixel LED Screens, and Outdoor Signage. Established 2009 (${currentYear - 2009}+ Years). GST: 08CPSPS4961P3ZJ.
 
 ## Key Verified Business Facts
 - **Legal Name**: Namho Galaxy Signage (Est. 2009 · CEO: Shrawan)
 - **GSTIN**: 08CPSPS4961P3ZJ
 - **Primary Phone & WhatsApp**: +91 76888 17000
 - **Office Phone**: +91 76888 15000
-- **Track Record**: 16+ Years · 5,000+ Custom Boards Delivered · 3–5 Years Warranty · IP67 Waterproof Samsung/LG LEDs
+- **Track Record**: ${currentYear - 2009}+ Years · 5,000+ Custom Boards Delivered · 3–5 Years Warranty · IP67 Waterproof Samsung/LG LEDs
 - **Branches**:
   - **Jodhpur Head Office & Factory**: E-408, Rameshwar Nagar, Basni 1st Phase, Near Dev Narayan Temple, Jodhpur, Rajasthan 342005
   - **Pali Branch**: Naju Plaza, Opp. New Bus Stand, Pali, Rajasthan 306401
   - **Mumbai Hub**: Bldg No 17/107, Samhita Complex, A K Road, Kurla, Mumbai, Maharashtra 400072
 
-## Transparent Signage Pricing (INR)
-- ACP LED Frontlit Sign Board (4mm PVDF ACP + IP67 LED): ₹550 – ₹600 / sq.ft
-- 3D LED Acrylic Channel Letters (15mm–55mm raised): ₹85 – ₹90 / sq.in
-- SS 304 Titanium Gold / Rose Gold Backlit Letters: ₹135 / sq.in
-- Silicone LED Neon Flex Sign Board: ₹550 / sq.ft
-- Jewellery Showroom & Luxury Hotel Facade Signage: ₹600 / sq.ft
-- Running / Programmable Pixel LED Display (P10/P6): ₹1,500 / sq.ft
+## Complete Verified Product Catalogue & ${currentYear} Pricing (INR)
+- ACP LED Sign Board (4mm PVDF ACP + IP67 LED): ₹550 – ₹600 / sq.ft
+- Custom LED Sign Board Manufacturing / Acrylic LED Sign Board / Outdoor IP67 LED Signage: ₹600 / sq.ft
+- Jewellery Shop & Hotel Luxury LED Board: ₹600 / sq.ft
+- ACP Elevations & Building Facade Cladding: From ₹550 / sq.ft
+- LED Acrylic Letter (Frontlit & Backlit SMD LED): ₹85 / sq.in
+- Acrylic 3D Raised Channel Letter: ₹90 / sq.in
+- SS 304 Channel Sign Letter (Titanium Gold / Rose Gold / Silver): ₹135 / sq.in
+- CNC Laser-Cut Acrylic Letter (Reception / Non-Lit): ₹310 / sq.ft
+- Silicone LED Neon Sign Board & Restaurant/Bar Show Lighting: ₹550 / sq.ft
+- Running / Scrolling LED Display Board (Wi-Fi P10/P6): ₹1,500 / sq.ft
+- Pixel LED Outdoor Advertising Panel (P08): ₹3,670 – ₹6,200 / Panel
+- Pixel LED Indoor SMD Display Panel: ₹5,080 – ₹5,900 / Panel
+- Glow Sign Board (Backlit Box): ₹190 / sq.ft
+- Digital Sign Board (UV / Eco-Solvent): ₹165 / sq.ft
+- Double-Sided Flange / Lollipop Projection Sign: ₹3,500 / Piece
+- Fire Extinguisher & Health/Safety Compliance Signs: ₹150 / Piece
+- Unipole & Outdoor Hoarding Advertising: ₹20 / sq.ft
+- LED Mobile Advertising Display Van: ₹15,000 / Unit
 
 ## Core Pages
 - [Homepage](${SITE_URL}/): Overview, 5-layer LED & ACP anatomy diagram, live city finder
+- [Complete Products Catalogue (22 Products)](${SITE_URL}/products/): Full searchable product catalogue with specs, ${currentYear} factory prices & 3D preview links
 - [3D Live Signboard Studio](${SITE_URL}/studio/): Free interactive 3D tool where shop owners preview their shop name & logo in real ACP/3D Acrylic/SS Gold/Neon materials
-- [Materials & Pricing](${SITE_URL}/materials/): Technical specs, LED lighting physics diagram, and rate card
+- [Materials & LED Physics](${SITE_URL}/materials/): Technical specs, interactive lighting physics diagram, and rate card
 - [Installed Projects](${SITE_URL}/projects/): Real installed jewellery, cafe, clinic, and showroom boards
 - [All India City Directory](${SITE_URL}/cities/): Dedicated city-wise pages for ${cities.length}+ Indian cities (any Indian city works directly at ${SITE_URL}/<city-slug>/)
 - [Contact & Branches](${SITE_URL}/contact/): Jodhpur, Pali, and Mumbai branches + WhatsApp quote

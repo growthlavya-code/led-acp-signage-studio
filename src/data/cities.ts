@@ -267,6 +267,7 @@ const CITY_MAP = new Map<string, CityRecord>(
 
 export const RESERVED_SLUGS = new Set([
   "studio",
+  "products",
   "materials",
   "projects",
   "contact",

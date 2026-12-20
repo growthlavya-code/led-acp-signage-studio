@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Box, CheckCircle2 } from "lucide-react";
-import { PRODUCTS_CATALOG, SITE_INFO, buildWhatsAppUrl } from "@/data/site";
+import { PRODUCTS_CATALOG, SITE_INFO, buildWhatsAppUrl, getCurrentYear } from "@/data/site";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
 import LightingDiagram from "@/components/LightingDiagram";
+import { DynamicYear } from "@/components/DynamicYear";
 
-export const metadata: Metadata = {
-  title: "Materials, Specs & Rate Card — ACP, 3D Acrylic, SS 304 Gold & Neon",
-  description:
-    "Compare 4mm PVDF ACP sheets, 3D cast acrylic letters, SS 304 Titanium Gold/Rose Gold backlit signage, and silicone LED neon rates from Namho Galaxy Signage (Est. 2009).",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const year = getCurrentYear();
+  return {
+    title: `Materials, Specs & Rate Card (${year}) — ACP, 3D Acrylic, SS 304 Gold & Neon`,
+    description: `Compare 4mm PVDF ACP sheets, 3D cast acrylic letters, SS 304 Titanium Gold/Rose Gold backlit signage, and silicone LED neon ${year} rates from Namho Galaxy Signage (Est. 2009).`,
+  };
+}
 
 export default function MaterialsPage() {
   return (
@@ -42,8 +45,18 @@ export default function MaterialsPage() {
         <section className="section section-soft">
           <div className="container">
             <div className="section-head">
-              <p className="eyebrow">2026 FACTORY RATE CARD</p>
-              <h2>Direct Manufacturing Price List (All India)</h2>
+              <p className="eyebrow">
+                <DynamicYear /> FACTORY RATE CARD
+              </p>
+              <h2>
+                Direct Manufacturing Price List (<DynamicYear />)
+              </h2>
+              <p>
+                Want to see all 22 products including Pixel LED, Glow Signs &amp; Safety Signage?{" "}
+                <Link href="/products/" style={{ color: "#9e6c08", fontWeight: 700 }}>
+                  Explore Full Products Catalogue →
+                </Link>
+              </p>
             </div>
 
             <div className="pricing-table-wrap glass-light">

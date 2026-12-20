@@ -20,6 +20,7 @@ import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
 import AnatomyDiagram from "@/components/AnatomyDiagram";
 import CityQuickFinder from "@/components/CityQuickFinder";
+import { DynamicExperience, DynamicYear } from "@/components/DynamicYear";
 
 const HOME_FAQS = [
   {
@@ -32,7 +33,7 @@ const HOME_FAQS = [
   },
   {
     q: "Do you deliver and install across India?",
-    a: "Yes! We operate from Jodhpur Head Office, Pali Branch, and Mumbai Hub and deliver custom-fabricated signboards across 165+ Indian cities with insured crating and installation support.",
+    a: "Yes! We operate from Jodhpur Head Office, Pali Branch, and Mumbai Hub and deliver custom-fabricated signboards across 176+ Indian cities with insured crating and installation support.",
   },
   {
     q: "Are your outdoor LED boards waterproof?",
@@ -114,8 +115,11 @@ export default function HomePage() {
             </form>
 
             <div className="hero-actions">
+              <Link href="/products/" className="btn btn-outline-light">
+                All 22 Products &amp; Rates <ArrowRight size={15} />
+              </Link>
               <Link href="/cities/" className="btn btn-outline-light">
-                All India City Rates <ArrowRight size={15} />
+                All India City Rates
               </Link>
               <Link href="/cms/" className="btn btn-outline-light">
                 <Sliders size={15} /> Edit Site in Visual CMS
@@ -145,7 +149,7 @@ export default function HomePage() {
                 <Award size={20} />
               </span>
               <div>
-                <div className="trust-num">{SITE_INFO.experienceYears}</div>
+                <div className="trust-num"><DynamicExperience since={SITE_INFO.established} /></div>
                 <div className="trust-label">Serving Since {SITE_INFO.established}</div>
               </div>
             </div>
@@ -172,7 +176,7 @@ export default function HomePage() {
                 <Sparkles size={20} />
               </span>
               <div>
-                <div className="trust-num">165+ Cities</div>
+                <div className="trust-num">176+ Cities</div>
                 <div className="trust-label">Pan-India Delivery Network</div>
               </div>
             </div>
@@ -204,10 +208,10 @@ export default function HomePage() {
         <section className="section section-black">
           <div className="container">
             <div className="section-head">
-              <p className="eyebrow">FACTORY CATALOGUE &amp; RATES</p>
+              <p className="eyebrow"><DynamicYear /> FACTORY CATALOGUE &amp; RATES</p>
               <h2>Signature LED &amp; ACP Signboard Systems</h2>
               <p>
-                Real transparent pricing direct from our CNC &amp; laser fabrication unit — preview any style live in 3D.
+                Real transparent pricing direct from our CNC &amp; laser fabrication unit — preview any style live in 3D or view all 22 products.
               </p>
             </div>
 
@@ -230,6 +234,12 @@ export default function HomePage() {
                   </div>
                 </article>
               ))}
+            </div>
+
+            <div className="hero-actions" style={{ marginTop: 32 }}>
+              <Link href="/products/" className="btn btn-gold">
+                View All 22 Products &amp; <DynamicYear /> Rate Card <ArrowRight size={15} />
+              </Link>
             </div>
           </div>
         </section>
