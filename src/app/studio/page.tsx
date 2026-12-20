@@ -45,9 +45,9 @@ export default function StudioPage() {
         </div>
 
         <div className="bar-right">
-          <div className="price-pill" title="Instant estimated manufacturing cost">
-            <span className="price-pill-label">Est. Cost</span>
-            <strong id="topbar-price">₹28,400</strong>
+          <div className="price-pill" title="Live signboard dimensions">
+            <span className="price-pill-label">Board Size</span>
+            <strong id="topbar-price">12 × 4 ft</strong>
           </div>
           <button
             id="btn-download-png"
@@ -221,7 +221,7 @@ export default function StudioPage() {
 
             <div id="tab-scene" className="tab-pane" hidden>
               <div className="ctrl-group">
-                <div className="group-title">Board Dimensions &amp; Live Price</div>
+                <div className="group-title">Board Dimensions &amp; Build Specs</div>
                 <div className="slider-field">
                   <div className="slider-head"><span>Board Width</span><strong id="val-width-ft">12 ft</strong></div>
                   <input id="rng-width-ft" type="range" min="4" max="28" step="1" defaultValue="12" />
@@ -233,10 +233,10 @@ export default function StudioPage() {
 
                 <div className="estimate-card">
                   <div className="est-row"><span>Total Area</span><strong id="est-area">48 sq.ft</strong></div>
-                  <div className="est-row"><span>4mm ACP Sheet + MS Frame</span><strong id="est-acp">₹13,440</strong></div>
-                  <div className="est-row"><span>3D LED Letters &amp; Logo</span><strong id="est-letters">₹12,460</strong></div>
-                  <div className="est-row"><span>IP67 SMPS Power + Fitting</span><strong id="est-install">₹2,500</strong></div>
-                  <div className="est-total"><span>Estimated Total</span><strong id="est-total">₹28,400</strong></div>
+                  <div className="est-row"><span>4mm ACP Sheet + MS Frame</span><strong id="est-acp">Exterior PVDF</strong></div>
+                  <div className="est-row"><span>3D LED Letters &amp; Logo</span><strong id="est-letters">Laser Cut 3D</strong></div>
+                  <div className="est-row"><span>IP67 SMPS Power + Fitting</span><strong id="est-install">3–5 Yr Warranty</strong></div>
+                  <div className="est-total"><span>Quotation</span><strong id="est-total">Custom Quote</strong></div>
                 </div>
               </div>
 

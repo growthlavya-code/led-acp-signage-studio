@@ -303,16 +303,48 @@ function renderBrandForm() {
 }
 
 // =========================================================================
-// RENDER LIVE CANVAS WITH ELEMENTOR-STYLE FLOATING SECTION HANDLES
+// RENDER LIVE CANVAS WITH ELEMENTOR-STYLE STICKY SECTION HANDLES
 // =========================================================================
+function focusInspectorEditor(itemIdx = null) {
+  if (activeInspTab !== "content") {
+    const contentTabBtn = document.querySelector('[data-insp="content"]');
+    if (contentTabBtn) contentTabBtn.click();
+  }
+  requestAnimationFrame(() => {
+    if (itemIdx !== null) {
+      const repCard = inspBody.querySelector(`[data-rep-idx="${itemIdx}"]`);
+      if (repCard) {
+        repCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        repCard.classList.add("is-flash");
+        setTimeout(() => repCard.classList.remove("is-flash"), 1100);
+        const inp = repCard.querySelector("input, textarea");
+        if (inp) inp.focus();
+        return;
+      }
+    }
+    const firstInput = inspBody.querySelector("input, textarea");
+    if (firstInput) {
+      firstInput.focus();
+      firstInput.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+}
+
 function renderCanvas() {
   const page = store.getActivePage();
   if (!page) return;
 
   canvasEl.innerHTML = "";
   const headerWrap = document.createElement("div");
+  headerWrap.className = "cms-brand-clickable";
+  headerWrap.title = "Click to edit Header & Site Info";
   headerWrap.innerHTML = renderHeaderHTML(store.data, page.slug);
   headerWrap.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+  headerWrap.addEventListener("click", () => {
+    const brandBtn = document.querySelector('[data-left-tab="brand"]');
+    if (brandBtn) brandBtn.click();
+    toast("Editing Header & Site Info");
+  });
   canvasEl.appendChild(headerWrap);
 
   const mainEl = document.createElement("main");
@@ -321,27 +353,45 @@ function renderCanvas() {
     wrap.className = `cms-canvas-wrap${sec.id === store.selectedSectionId ? " is-selected" : ""}${sec.hidden ? " is-hidden-sec" : ""}`;
     wrap.dataset.cmsSec = sec.id;
 
-    // Elementor-style top-center section handle
+    // Elementor-style sticky floating action bar (always visible even in tall sections!)
+    const rail = document.createElement("div");
+    rail.className = "cms-sec-handle-rail";
+
     const handle = document.createElement("div");
     handle.className = "cms-sec-handle";
     handle.innerHTML = `
       <span class="cms-handle-tag">${getSectionLabel(sec.type)}</span>
+      <button type="button" class="cms-handle-btn primary" data-ha="edit" title="Edit this section">✎ Edit</button>
+      <button type="button" class="cms-handle-btn dup" data-ha="dup" title="Duplicate this section">⧉ Duplicate</button>
       <button type="button" class="cms-handle-btn" data-ha="up" title="Move Up">↑</button>
       <button type="button" class="cms-handle-btn" data-ha="down" title="Move Down">↓</button>
-      <button type="button" class="cms-handle-btn" data-ha="dup" title="Duplicate Section">⧉ Duplicate</button>
+      <button type="button" class="cms-handle-btn" data-ha="hide" title="${sec.hidden ? "Show Section" : "Hide Section"}">${sec.hidden ? "Show" : "Hide"}</button>
       <button type="button" class="cms-handle-btn" data-ha="copy" title="Copy Style">Copy Style</button>
       <button type="button" class="cms-handle-btn" data-ha="paste" title="Paste Style">Paste</button>
-      <button type="button" class="cms-handle-btn danger" data-ha="del" title="Delete">✕</button>
+      <button type="button" class="cms-handle-btn danger" data-ha="del" title="Delete Section">✕</button>
     `;
     handle.addEventListener("click", (e) => {
       const act = e.target.closest("[data-ha]")?.dataset.ha;
       if (!act) return;
       e.stopPropagation();
+      if (act === "edit") {
+        store.selectSection(sec.id);
+        focusInspectorEditor();
+        toast(`Editing ${getSectionLabel(sec.type)}`);
+      }
       if (act === "up") store.moveSection(idx, idx - 1);
       if (act === "down") store.moveSection(idx, idx + 1);
+      if (act === "hide") {
+        store.toggleHidden(sec.id);
+        toast(sec.hidden ? "Section shown" : "Section hidden");
+      }
       if (act === "dup") {
         store.duplicateSection(sec.id);
-        toast("Duplicated section");
+        toast(`Duplicated ${getSectionLabel(sec.type)}`);
+        requestAnimationFrame(() => {
+          const selEl = canvasEl.querySelector(`.cms-canvas-wrap.is-selected`);
+          if (selEl) selEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
       }
       if (act === "copy") {
         if (store.copyStyle(sec.id)) toast("Style copied");
@@ -355,6 +405,7 @@ function renderCanvas() {
         toast("Deleted section");
       }
     });
+    rail.appendChild(handle);
 
     const content = document.createElement("div");
     content.innerHTML = renderSectionMarkup(sec, store.data.brand, { editable: true });
@@ -371,16 +422,40 @@ function renderCanvas() {
       });
     });
 
-    wrap.addEventListener("click", () => store.selectSection(sec.id));
-    wrap.appendChild(handle);
+    // Click any card/item directly inside a section to select & jump straight to its editor card
+    const cardSelector = "article.feature-card, .trust-card, .step-card, details.faq-item";
+    const cards = Array.from(content.querySelectorAll(cardSelector));
+    cards.forEach((cardNode, cardIdx) => {
+      cardNode.addEventListener("click", (ev) => {
+        if (ev.target.closest("[data-inline-field]")) return;
+        ev.stopPropagation();
+        store.selectSection(sec.id);
+        if (Array.isArray(sec.data?.items) && cardIdx < sec.data.items.length) {
+          focusInspectorEditor(cardIdx);
+        }
+      });
+    });
+
+    wrap.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-inline-field]")) return;
+      store.selectSection(sec.id);
+    });
+    wrap.appendChild(rail);
     wrap.appendChild(content);
     mainEl.appendChild(wrap);
   });
   canvasEl.appendChild(mainEl);
 
   const footerWrap = document.createElement("div");
+  footerWrap.className = "cms-brand-clickable";
+  footerWrap.title = "Click to edit Footer & Site Info";
   footerWrap.innerHTML = renderFooterHTML(store.data);
   footerWrap.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+  footerWrap.addEventListener("click", () => {
+    const brandBtn = document.querySelector('[data-left-tab="brand"]');
+    if (brandBtn) brandBtn.click();
+    toast("Editing Footer & Site Info");
+  });
   canvasEl.appendChild(footerWrap);
 }
 
@@ -449,24 +524,38 @@ function renderInspector() {
         if ("label" in item) rows.push(fieldInput("Label", item.label, (v, r) => { const n = [...d.items]; n[i] = { ...item, label: v }; setD({ items: n }, r); }));
         if ("title" in item) rows.push(fieldInput("Title", item.title, (v, r) => { const n = [...d.items]; n[i] = { ...item, title: v }; setD({ items: n }, r); }));
         if ("name" in item) rows.push(fieldInput("Finish Name", item.name, (v, r) => { const n = [...d.items]; n[i] = { ...item, name: v }; setD({ items: n }, r); }));
-        if ("price" in item) rows.push(fieldInput("Price (₹)", item.price, (v, r) => { const n = [...d.items]; n[i] = { ...item, price: v }; setD({ items: n }, r); }));
+        if ("price" in item) rows.push(fieldInput("Highlight / Quote Tag", item.price, (v, r) => { const n = [...d.items]; n[i] = { ...item, price: v }; setD({ items: n }, r); }));
         if ("description" in item) rows.push(fieldInput("Description", item.description, (v, r) => { const n = [...d.items]; n[i] = { ...item, description: v }; setD({ items: n }, r); }, { area: true, rows: 2 }));
-        if ("desc" in item) rows.push(fieldInput("Spec & Rate", item.desc, (v, r) => { const n = [...d.items]; n[i] = { ...item, desc: v }; setD({ items: n }, r); }));
+        if ("desc" in item) rows.push(fieldInput("Spec Details", item.desc, (v, r) => { const n = [...d.items]; n[i] = { ...item, desc: v }; setD({ items: n }, r); }));
         if ("quote" in item) rows.push(fieldInput("Review Quote", item.quote, (v, r) => { const n = [...d.items]; n[i] = { ...item, quote: v }; setD({ items: n }, r); }, { area: true, rows: 2 }));
         if ("author" in item) rows.push(fieldInput("Client Name", item.author, (v, r) => { const n = [...d.items]; n[i] = { ...item, author: v }; setD({ items: n }, r); }));
         if ("role" in item) rows.push(fieldInput("City / Business", item.role, (v, r) => { const n = [...d.items]; n[i] = { ...item, role: v }; setD({ items: n }, r); }));
         if ("question" in item) rows.push(fieldInput("Question", item.question, (v, r) => { const n = [...d.items]; n[i] = { ...item, question: v }; setD({ items: n }, r); }));
         if ("answer" in item) rows.push(fieldInput("Answer", item.answer, (v, r) => { const n = [...d.items]; n[i] = { ...item, answer: v }; setD({ items: n }, r); }, { area: true, rows: 2 }));
 
-        return el("div", { className: "cms-rep-card" }, [
+        return el("div", { className: "cms-rep-card", "data-rep-idx": i }, [
           el("div", { className: "cms-rep-top" }, [
             el("span", { text: `Item ${i + 1}` }),
-            el("button", {
-              type: "button",
-              className: "cms-link-btn danger",
-              text: "Remove",
-              onClick: () => setD({ items: d.items.filter((_, idx) => idx !== i) }, true, true)
-            })
+            el("div", { style: "display:flex;gap:8px;align-items:center;" }, [
+              el("button", {
+                type: "button",
+                className: "cms-link-btn",
+                text: "⧉ Duplicate",
+                onClick: () => {
+                  const clone = JSON.parse(JSON.stringify(item));
+                  const next = [...d.items];
+                  next.splice(i + 1, 0, clone);
+                  setD({ items: next }, true, true);
+                  toast(`Duplicated Item ${i + 1}`);
+                }
+              }),
+              el("button", {
+                type: "button",
+                className: "cms-link-btn danger",
+                text: "Remove",
+                onClick: () => setD({ items: d.items.filter((_, idx) => idx !== i) }, true, true)
+              })
+            ])
           ]),
           ...rows
         ]);

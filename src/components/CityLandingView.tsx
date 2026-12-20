@@ -158,7 +158,7 @@ export default function CityLandingView({
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp"
               >
-                WhatsApp for {city.name} Rate Card
+                WhatsApp for {city.name} Quote
               </a>
               <a
                 href={`tel:${city.nearestHub.phone.replace(/\s+/g, "")}`}
@@ -194,7 +194,7 @@ export default function CityLandingView({
                   <Sparkles size={12} /> Quick Answer · {city.name} Signage Guide
                 </span>
                 <span style={{ fontSize: 12, color: "var(--ink-muted)", fontWeight: 600 }}>
-                  Updated <DynamicYear /> · Verified Factory Rates
+                  Updated <DynamicYear /> · Direct Factory Manufacturing
                 </span>
               </div>
               <p>{city.quickAnswer}</p>
@@ -257,8 +257,8 @@ export default function CityLandingView({
               <h2>Complete Signage &amp; Branding Services in {city.name}</h2>
               <p>
                 From single shop boards to multi-story ACP building elevations,
-                Pixel LED screens, and citywide outdoor advertising campaigns in{" "}
-                {loc}.
+                Pixel LED screens, Flex &amp; UV printing, and citywide outdoor
+                advertising campaigns in {loc}.
               </p>
             </div>
 
@@ -279,7 +279,7 @@ export default function CityLandingView({
           </div>
         </section>
 
-        {/* WHITE SECTION: ALL 22 VERIFIED PRODUCTS AVAILABLE IN THIS CITY */}
+        {/* WHITE SECTION: ALL 28 VERIFIED PRODUCTS AVAILABLE IN THIS CITY */}
         <section className="section section-white">
           <div className="container">
             <div className="section-head">
@@ -288,12 +288,12 @@ export default function CityLandingView({
                 {city.name.toUpperCase()}
               </p>
               <h2>
-                LED, ACP, Acrylic, SS Gold, Neon &amp; Pixel LED Products in{" "}
+                LED, ACP, Acrylic, SS Gold, Neon, P10 LED &amp; Printing in{" "}
                 {city.name}
               </h2>
               <p>
                 Filter by category below to inspect photos, technical specs, and
-                factory rates for every signage product delivered to {loc}.
+                dispatch timelines for every signage product delivered to {loc}.
               </p>
             </div>
 
@@ -319,7 +319,7 @@ export default function CityLandingView({
 
             <div className="cards-3">
               {filteredProducts.map((item) => {
-                const itemWa = `Hi Namho Galaxy Signage, I need "${item.name}" (${item.priceText}) in ${loc}. Please share your best quote.`;
+                const itemWa = `Hi Namho Galaxy Signage, I need "${item.name}" in ${loc}. Please share your best custom quote.`;
                 return (
                   <article key={item.id} className="feature-card glass-light">
                     <div className="product-photo-wrap">
@@ -333,16 +333,6 @@ export default function CityLandingView({
                     </div>
 
                     <h3>{item.name}</h3>
-                    <div
-                      style={{
-                        fontFamily: "var(--font-display)",
-                        fontSize: "1.1rem",
-                        fontWeight: 800,
-                        color: "#9e6c08",
-                      }}
-                    >
-                      {item.priceText}
-                    </div>
                     <p>{item.description}</p>
 
                     <ul
@@ -390,7 +380,7 @@ export default function CityLandingView({
                         className="btn btn-whatsapp btn-sm"
                         style={{ flex: "1 1 auto" }}
                       >
-                        Get {city.name} Price
+                        Get {city.name} Quote
                       </a>
                       {item.studioPreset && (
                         <Link
@@ -408,18 +398,18 @@ export default function CityLandingView({
           </div>
         </section>
 
-        {/* SOFT GLASS SECTION: COMPLETE 22-PRODUCT STRUCTURED PRICING TABLE (AEO + AI OVERVIEWS) */}
+        {/* SOFT GLASS SECTION: COMPLETE 28-PRODUCT SPECIFICATIONS TABLE (AEO + AI OVERVIEWS) */}
         <section className="section section-soft">
           <div className="container">
             <div className="section-head">
-              <p className="eyebrow">TRANSPARENT MASTER RATE CARD</p>
+              <p className="eyebrow">COMPLETE SIGNAGE SPECIFICATIONS</p>
               <h2>
-                Complete Signboard Price List in {city.name} (<DynamicYear />)
+                All Signage &amp; Printing Services in {city.name} (<DynamicYear />)
               </h2>
               <p>
-                Direct factory pricing across all {FULL_PRODUCTS_CATALOG.length}{" "}
-                signage products and services available in {loc} with zero
-                middleman markup.
+                Direct factory fabrication across all {FULL_PRODUCTS_CATALOG.length}{" "}
+                signage, ACP elevation, and printing solutions delivered across{" "}
+                {loc} and {stateLabel}.
               </p>
             </div>
 
@@ -429,7 +419,7 @@ export default function CityLandingView({
                   <tr>
                     <th>Product / Service in {city.name}</th>
                     <th>Category</th>
-                    <th>Rate in {city.name}</th>
+                    <th>Quotation</th>
                     <th>Dispatch</th>
                     <th>Best Suited For</th>
                   </tr>
@@ -441,7 +431,7 @@ export default function CityLandingView({
                         <strong>{p.name}</strong>
                       </td>
                       <td>{p.category}</td>
-                      <td className="pricing-price-cell">{p.priceText}</td>
+                      <td className="pricing-price-cell">Custom Quote</td>
                       <td style={{ whiteSpace: "nowrap" }}>{p.delivery}</td>
                       <td>{p.bestFor}</td>
                     </tr>

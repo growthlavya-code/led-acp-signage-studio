@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     siteName: SITE_INFO.brandName,
     title: `${SITE_INFO.brandName} — 3D LED & ACP Sign Board Manufacturer (All India)`,
     description:
-      "Preview your shop name & logo live in 3D LED & ACP materials. Factory-direct pricing starting ₹550/sq.ft with delivery across 165+ Indian cities.",
+      "Preview your shop name & logo live in 3D LED & ACP materials. Factory-direct custom signboards, ACP elevations, 3D acrylic letters, Flex & UV printing across 176+ Indian cities.",
   },
   robots: {
     index: true,
@@ -54,6 +54,8 @@ export const metadata: Metadata = {
     ICBM: "26.2389, 73.0243",
   },
 };
+
+import { DynamicYearSync } from "@/components/DynamicYear";
 
 export default function RootLayout({
   children,
@@ -73,7 +75,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgGraph) }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <DynamicYearSync />
+        {children}
+      </body>
     </html>
   );
 }

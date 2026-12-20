@@ -13,7 +13,6 @@ export interface NamhoProduct {
   category: ProductCategory;
   badge: string;
   priceText: string;
-  priceNumeric: number;
   unit: string;
   delivery: string;
   description: string;
@@ -46,8 +45,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "ACP LED Sign Board",
     category: "LED & ACP Boards",
     badge: "BESTSELLER",
-    priceText: "₹550 – ₹600 / sq.ft",
-    priceNumeric: 550,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "3–5 Working Days",
     description:
@@ -68,8 +66,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Custom LED Sign Board Manufacturing",
     category: "LED & ACP Boards",
     badge: "CUSTOM BUILD",
-    priceText: "₹600 / sq.ft",
-    priceNumeric: 600,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "3–5 Working Days",
     description:
@@ -90,8 +87,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Acrylic LED Sign Board",
     category: "LED & ACP Boards",
     badge: "GLOSSY ACRYLIC",
-    priceText: "₹600 / sq.ft",
-    priceNumeric: 600,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "3–5 Working Days",
     description:
@@ -112,8 +108,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Outdoor LED Signage (IP67 Heavy Duty)",
     category: "LED & ACP Boards",
     badge: "IP67 WEATHERPROOF",
-    priceText: "₹600 / sq.ft",
-    priceNumeric: 600,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "3–5 Working Days",
     description:
@@ -134,8 +129,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Jewellery Shop & Hotel Luxury LED Board",
     category: "LED & ACP Boards",
     badge: "LUXURY SHOWROOM",
-    priceText: "₹600 / sq.ft",
-    priceNumeric: 600,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "4–6 Working Days",
     description:
@@ -156,8 +150,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Commercial Building ACP Elevation & ACP Cladding",
     category: "LED & ACP Boards",
     badge: "TURNKEY ELEVATION",
-    priceText: "From ₹550 / sq.ft",
-    priceNumeric: 550,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "5–10 Working Days",
     description:
@@ -180,8 +173,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "LED Acrylic Letter (Frontlit & Backlit)",
     category: "3D & SS Letters",
     badge: "MOST POPULAR",
-    priceText: "₹85 / sq.in",
-    priceNumeric: 85,
+    priceText: "Factory Direct Quote",
     unit: "sq.in",
     delivery: "2–4 Working Days",
     description:
@@ -202,8 +194,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Acrylic 3D Raised Channel Letter",
     category: "3D & SS Letters",
     badge: "3D EXTRUDED",
-    priceText: "₹90 / sq.in",
-    priceNumeric: 90,
+    priceText: "Factory Direct Quote",
     unit: "sq.in",
     delivery: "2–4 Working Days",
     description:
@@ -224,8 +215,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "LED Letter Sign (Complete Board Package)",
     category: "3D & SS Letters",
     badge: "ALL-IN-ONE",
-    priceText: "₹600 / sq.ft",
-    priceNumeric: 600,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "3–5 Working Days",
     description:
@@ -246,8 +236,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "SS 304 Channel Sign Letter (Gold / Rose Gold / Silver)",
     category: "3D & SS Letters",
     badge: "PREMIUM METAL",
-    priceText: "₹135 / sq.in",
-    priceNumeric: 135,
+    priceText: "Factory Direct Quote",
     unit: "sq.in",
     delivery: "3–5 Working Days",
     description:
@@ -268,8 +257,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "CNC Laser-Cut Acrylic Letter (Non-Lit / Reception)",
     category: "3D & SS Letters",
     badge: "INTERIOR BRANDING",
-    priceText: "₹310 / sq.ft",
-    priceNumeric: 310,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "1–3 Working Days",
     description:
@@ -292,8 +280,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Neon Light Sign Board (Silicone LED Neon)",
     category: "Neon & Hospitality",
     badge: "TRENDING",
-    priceText: "₹550 / sq.ft",
-    priceNumeric: 550,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "2–4 Working Days",
     description:
@@ -314,8 +301,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Restaurant & Bar Show Lighting LED Signage",
     category: "Neon & Hospitality",
     badge: "HOSPITALITY",
-    priceText: "From ₹550 / sq.ft",
-    priceNumeric: 550,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "4–6 Working Days",
     description:
@@ -338,8 +324,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "P10 Running LED Display Board (Scrolling Digital Display)",
     category: "Pixel & Running LED",
     badge: "PROGRAMMABLE",
-    priceText: "₹1,500 / sq.ft",
-    priceNumeric: 1500,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "3–5 Working Days",
     description:
@@ -359,8 +344,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Pixel LED Outdoor Advertising Panel (P08 / Outdoor Screen)",
     category: "Pixel & Running LED",
     badge: "OUTDOOR VIDEO WALL",
-    priceText: "₹3,670 – ₹6,200 / Panel",
-    priceNumeric: 3670,
+    priceText: "Factory Direct Quote",
     unit: "panel",
     delivery: "4–7 Working Days",
     description:
@@ -380,8 +364,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Pixel LED Indoor SMD Display Advertising Panel",
     category: "Pixel & Running LED",
     badge: "HD INDOOR SCREEN",
-    priceText: "₹5,080 – ₹5,900 / Panel",
-    priceNumeric: 5080,
+    priceText: "Factory Direct Quote",
     unit: "panel",
     delivery: "4–7 Working Days",
     description:
@@ -403,8 +386,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Glow Sign Board (Backlit Box Signage)",
     category: "Glow & Flange Signs",
     badge: "VALUE FAVORITE",
-    priceText: "₹190 / sq.ft",
-    priceNumeric: 190,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "2–3 Working Days",
     description:
@@ -424,8 +406,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Digital Sign Board (High-Res UV / Eco-Solvent)",
     category: "Glow & Flange Signs",
     badge: "FAST TURNAROUND",
-    priceText: "₹165 / sq.ft",
-    priceNumeric: 165,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "1–3 Working Days",
     description:
@@ -445,8 +426,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Double-Sided Flange / Lollipop Projection Sign",
     category: "Glow & Flange Signs",
     badge: "2-SIDE VISIBILITY",
-    priceText: "₹3,500 / Piece",
-    priceNumeric: 3500,
+    priceText: "Factory Direct Quote",
     unit: "piece",
     delivery: "2–4 Working Days",
     description:
@@ -468,8 +448,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Fire Extinguisher & Health/Safety Compliance Signs",
     category: "Safety & Outdoor Media",
     badge: "INDUSTRIAL SAFETY",
-    priceText: "₹150 / Piece",
-    priceNumeric: 150,
+    priceText: "Factory Direct Quote",
     unit: "piece",
     delivery: "1–2 Working Days",
     description:
@@ -489,8 +468,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Unipole & Outdoor Hoarding Advertising",
     category: "Safety & Outdoor Media",
     badge: "OUTDOOR MEDIA",
-    priceText: "₹20 / sq.ft",
-    priceNumeric: 20,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "2–4 Working Days",
     description:
@@ -510,8 +488,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "LED Mobile Advertising Display Van",
     category: "Safety & Outdoor Media",
     badge: "ROADSHOW CAMPAIGN",
-    priceText: "₹15,000 / Unit",
-    priceNumeric: 15000,
+    priceText: "Factory Direct Quote",
     unit: "unit",
     delivery: "Scheduled Booking",
     description:
@@ -533,8 +510,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Flex Printing (Star, Backlit & Frontlit Banners)",
     category: "Printing, Branding & Name Plates",
     badge: "FLEX PRINTING",
-    priceText: "₹18 – ₹45 / sq.ft",
-    priceNumeric: 18,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "Same Day – 2 Days",
     description:
@@ -554,8 +530,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "UV Printing (Acrylic, ACP, Glass & Sunboard)",
     category: "Printing, Branding & Name Plates",
     badge: "HD UV PRINT",
-    priceText: "₹95 – ₹180 / sq.ft",
-    priceNumeric: 95,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "1–3 Working Days",
     description:
@@ -575,8 +550,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Digital Printing, Shop Front Design & Commercial Branding",
     category: "Printing, Branding & Name Plates",
     badge: "BRANDING AGENCY",
-    priceText: "From ₹65 / sq.ft",
-    priceNumeric: 65,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     delivery: "1–3 Working Days",
     description:
@@ -596,8 +570,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Custom LED Name Plate (Home, Villa, Doctor & Office)",
     category: "Printing, Branding & Name Plates",
     badge: "LED NAME PLATE",
-    priceText: "₹1,800 – ₹4,500 / Piece",
-    priceNumeric: 1800,
+    priceText: "Factory Direct Quote",
     unit: "piece",
     delivery: "2–4 Working Days",
     description:
@@ -618,8 +591,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Golden Acrylic Letter for Showroom & Reception",
     category: "3D & SS Letters",
     badge: "MIRROR GOLD",
-    priceText: "₹95 / sq.in",
-    priceNumeric: 95,
+    priceText: "Factory Direct Quote",
     unit: "sq.in",
     delivery: "2–4 Working Days",
     description:
@@ -640,8 +612,7 @@ export const FULL_PRODUCTS_CATALOG: NamhoProduct[] = [
     name: "Custom Acrylic Logo Board for Office Reception",
     category: "Printing, Branding & Name Plates",
     badge: "RECEPTION LOGO",
-    priceText: "₹3,500 – ₹12,000 / Set",
-    priceNumeric: 3500,
+    priceText: "Factory Direct Quote",
     unit: "set",
     delivery: "2–4 Working Days",
     description:

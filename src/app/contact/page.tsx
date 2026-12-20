@@ -97,13 +97,13 @@ Notes: ${notes || "-"}`;
                   <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 700 }}>
                     Signboard / Service Type
                     <select className="city-finder-input" value={boardType} onChange={(e) => setBoardType(e.target.value)}>
-                      <option>ACP LED Sign Board (₹550–₹600/sq.ft)</option>
-                      <option>Commercial Building ACP Elevation &amp; Cladding (From ₹550/sq.ft)</option>
-                      <option>3D Acrylic LED / Golden Acrylic Letters (₹85–₹95/sq.in)</option>
-                      <option>Stainless Steel 304 Gold / Rose Gold Letters (₹135/sq.in)</option>
-                      <option>Custom Silicone Neon Sign Board (₹550/sq.ft)</option>
-                      <option>P10 Running / Pixel LED Display Board (₹1,500/sq.ft)</option>
-                      <option>Glow Sign Board / Digital Sign Board (₹165–₹190/sq.ft)</option>
+                      <option>ACP LED Sign Board</option>
+                      <option>Commercial Building ACP Elevation &amp; Cladding</option>
+                      <option>3D Acrylic LED / Golden Acrylic Letters</option>
+                      <option>Stainless Steel 304 Gold / Rose Gold Letters</option>
+                      <option>Custom Silicone Neon Sign Board</option>
+                      <option>P10 Running / Pixel LED Display Board</option>
+                      <option>Glow Sign Board / Digital Sign Board</option>
                       <option>Flex Printing / UV Printing / Shop Front Branding</option>
                       <option>Custom LED Name Plate / Office Reception Logo Board</option>
                     </select>

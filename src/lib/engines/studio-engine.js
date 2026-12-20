@@ -453,18 +453,18 @@ function render3DBoard() {
     logo3dWrap.style.height = "0px";
   }
 
-  // Update Live Spec Chips & INR Estimate
+  // Update Live Spec Chips & Board Specs
   document.getElementById("chip-acp").textContent = acp.name;
   document.getElementById("chip-letter").textContent = lt.name;
   document.getElementById("chip-size").textContent = `${state.widthFt} × ${state.heightFt} ft (${state.depthMm}mm 3D)`;
 
   const est = computeEstimate();
-  document.getElementById("topbar-price").textContent = formatINR(est.total);
+  document.getElementById("topbar-price").textContent = `${state.widthFt} × ${state.heightFt} ft`;
   document.getElementById("est-area").textContent = `${est.area} sq.ft`;
-  document.getElementById("est-acp").textContent = formatINR(est.acpCost);
-  document.getElementById("est-letters").textContent = formatINR(est.letterCost);
-  document.getElementById("est-install").textContent = formatINR(est.installCost);
-  document.getElementById("est-total").textContent = formatINR(est.total);
+  document.getElementById("est-acp").textContent = acp.name;
+  document.getElementById("est-letters").textContent = lt.name;
+  document.getElementById("est-install").textContent = "IP67 · 3–5 Yr Warranty";
+  document.getElementById("est-total").textContent = "Custom Factory Quote";
 }
 
 function escapeHTML(str) {
@@ -507,7 +507,7 @@ function buildControlPalettes() {
     btn.innerHTML = `
       <div class="acp-thumb" style="background:${m.bg}"></div>
       <span class="acp-name">${m.name}</span>
-      <span class="acp-rate">₹${m.rate} / sq.ft</span>
+      <span class="acp-rate">4mm PVDF ACP</span>
     `;
     btn.addEventListener("click", () => {
       state.acpId = m.id;
@@ -529,7 +529,7 @@ function buildControlPalettes() {
         <span class="letter-card-title">${lt.name}</span>
         <span class="letter-card-sub">${lt.sub}</span>
       </div>
-      <span class="letter-card-rate">₹${lt.ratePerChar}/ltr</span>
+      <span class="letter-card-rate">3D LED</span>
     `;
     btn.addEventListener("click", () => {
       state.letterTypeId = lt.id;
@@ -1035,7 +1035,7 @@ document.getElementById("btn-open-quote").addEventListener("click", () => {
     `3D Depth       : ${state.depthMm} mm`,
     `LED Glow Color : ${state.ledColor}`,
     `Board Size     : ${state.widthFt} ft × ${state.heightFt} ft (${est.area} sq.ft)`,
-    `Estimated Cost : ${formatINR(est.total)} (incl. IP67 SMPS & installation)`
+    `Quotation      : Please share best custom factory quote (incl. IP67 SMPS & installation)`
   ].join("\n");
 
   quoteSummaryText.textContent = specText;

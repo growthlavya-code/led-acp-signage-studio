@@ -5,7 +5,7 @@ const BP = process.env.NEXT_PUBLIC_BASE_PATH || "";
  * Pre-populated with authentic Namho Galaxy Signage business details (Est. 2009, Jodhpur / Pali / Mumbai).
  */
 
-export const CMS_STORAGE_KEY = "namho_galaxy_cms_v1";
+export const CMS_STORAGE_KEY = "namho_galaxy_cms_v2";
 
 let uidSeq = 1;
 export function genId(prefix = "sec") {
@@ -103,14 +103,14 @@ export const SECTION_TYPES = [
   },
   {
     type: "products-grid",
-    label: "Products & Rates Grid",
-    desc: "Namho Galaxy Signage products with transparent ₹ rates & 3D Studio links",
+    label: "Products & Services Grid",
+    desc: "Namho Galaxy Signage products with specs, custom quote tags & 3D Studio links",
     defaults: () => ({
       style: defaultSectionStyle("black", { paddingY: 84 }),
       data: {
         eyebrow: "PRODUCT CATALOGUE",
-        heading: "LED Signboards, 3D Letters & ACP Elevations",
-        subheading: "Manufactured in-house at our Jodhpur & Pali facilities with pan-India dispatch.",
+        heading: "LED Signboards, 3D Letters, ACP Elevations & Printing",
+        subheading: "Manufactured in-house at our Jodhpur, Pali & Mumbai facilities with pan-India dispatch.",
         items: [
           {
             badge: "ACP LED BOARD",
@@ -118,7 +118,7 @@ export const SECTION_TYPES = [
             swatchColor: "#ffffff",
             title: "ACP LED Sign Board & Elevations",
             description: "Indoor & outdoor waterproof IP67 ACP cladding trays with custom 3D acrylic LED letters.",
-            price: "₹550 – ₹600 / sq.ft",
+            price: "Custom Factory Quote",
             linkLabel: "Design in 3D →",
             linkHref: `${BP}/studio/?acp=matte-black&letter=acrylic-front`
           },
@@ -126,9 +126,9 @@ export const SECTION_TYPES = [
             badge: "3D ACRYLIC LED",
             swatchBg: "#111827",
             swatchColor: "#7dd3fc",
-            title: "LED Acrylic 3D Letters",
+            title: "LED Acrylic & Golden 3D Letters",
             description: "3mm glossy virgin cast acrylic front-lit & backlit SMD LED letters in Warm, Cool & RGB colors.",
-            price: "₹85 – ₹90 / sq.inch",
+            price: "Custom Factory Quote",
             linkLabel: "Try Acrylic 3D →",
             linkHref: `${BP}/studio/?letter=acrylic-front`
           },
@@ -138,7 +138,7 @@ export const SECTION_TYPES = [
             swatchColor: "#f5c556",
             title: "S.S. 304 Rose Gold & Gold Letters",
             description: "Matt & glossy SS 304 border letters with acrylic face & ACP tray, plus 15mm solid & liquid epoxy options.",
-            price: "₹135 / sq.inch",
+            price: "Custom Factory Quote",
             linkLabel: "Try Gold SS →",
             linkHref: `${BP}/studio/?letter=gold-mirror`
           },
@@ -146,29 +146,29 @@ export const SECTION_TYPES = [
             badge: "NEON FLEX",
             swatchBg: "#191118",
             swatchColor: "#f472b6",
-            title: "Neon Light Sign Boards",
+            title: "Neon & Glow Sign Boards",
             description: "Vibrant shatterproof 12V silicone neon boards for cafes, restaurants, bars & LED selfie points.",
-            price: "₹550 / sq.ft",
+            price: "Custom Factory Quote",
             linkLabel: "Try Neon 3D →",
             linkHref: `${BP}/studio/?letter=neon-flex`
           },
           {
-            badge: "JEWELLERY & HOTEL",
+            badge: "FLEX & UV PRINTING",
             swatchBg: "linear-gradient(135deg,#3d2618,#1d120b)",
             swatchColor: "#fde68a",
-            title: "Jewellery & Hotel Show Boards",
-            description: "Luxury halo-backlit showroom fascias, reception branding & illuminated wall displays.",
-            price: "₹600 / sq.ft",
-            linkLabel: "Preview Style →",
-            linkHref: `${BP}/studio/?shop=AURA%20JEWELS&letter=gold-mirror`
+            title: "Flex, UV & Digital Shop Branding",
+            description: "In-house star flex printing, 1440 DPI UV flatbed printing, LED name plates & office reception logo boards.",
+            price: "Custom Factory Quote",
+            linkLabel: "Get Quote →",
+            linkHref: `${BP}/contact/`
           },
           {
             badge: "P10 & PIXEL LED",
             swatchBg: "#0f172a",
             swatchColor: "#34d399",
-            title: "Running & Pixel LED Displays",
-            description: "Programmable P10 scrolling LED boards, full-color outdoor screens, glow sign & lollipop flanges.",
-            price: "₹1,500 / sq.ft",
+            title: "P10 Running & Pixel LED Displays",
+            description: "Programmable P10 scrolling LED boards, full-color outdoor digital LED screens & lollipop flanges.",
+            price: "Custom Factory Quote",
             linkLabel: "Get Quote →",
             linkHref: `${BP}/contact/`
           }
@@ -192,7 +192,7 @@ export const SECTION_TYPES = [
   {
     type: "acp-finishes",
     label: "8 ACP Finishes Grid",
-    desc: "Showcase all 8 PVDF ACP sheet finishes with ₹/sq.ft and 3D Studio links",
+    desc: "Showcase all 8 PVDF ACP sheet finishes with specs and 3D Studio links",
     defaults: () => ({
       style: defaultSectionStyle("black", { paddingY: 84 }),
       data: {
@@ -200,14 +200,14 @@ export const SECTION_TYPES = [
         heading: "8 Architectural ACP Backing Finishes",
         subheading: "Click any finish to load it straight into our 3D Live Signboard Studio.",
         items: [
-          { id: "matte-black", badge: "MATTE BLACK", bg: "linear-gradient(160deg,#1e2026,#121418)", color: "#fff", name: "Matte Charcoal Black", desc: "₹280/sq.ft · Ideal for luxury gold halo letters." },
-          { id: "brushed-gold", badge: "BRUSHED GOLD", bg: "linear-gradient(135deg,#c9a24b,#997123,#d9b662)", color: "#111", name: "Brushed Gold ACP", desc: "₹340/sq.ft · Hairline metallic gold showroom fascia." },
-          { id: "brushed-silver", badge: "SILVER METALLIC", bg: "linear-gradient(135deg,#cfd5dc,#98a1ac,#dde2e8)", color: "#111", name: "Brushed Silver ACP", desc: "₹310/sq.ft · Architectural corporate elevation." },
-          { id: "walnut-wood", badge: "WALNUT WOOD", bg: "linear-gradient(145deg,#5a3a26,#3a2316)", color: "#fff", name: "Walnut Wood-Grain", desc: "₹330/sq.ft · Weatherproof timber texture for cafes." },
-          { id: "royal-navy", badge: "ROYAL NAVY", bg: "linear-gradient(155deg,#1b2f52,#0f1d36)", color: "#fff", name: "Royal Navy Blue", desc: "₹290/sq.ft · Crisp dark blue for clinics & retail." },
-          { id: "crimson-red", badge: "CRIMSON RED", bg: "linear-gradient(150deg,#9f1d24,#6b0f15)", color: "#fff", name: "Glossy Crimson Red", desc: "₹295/sq.ft · High-impact sweets & food shops." },
-          { id: "pearl-white", badge: "PEARL WHITE", bg: "linear-gradient(155deg,#f8f7f3,#e7e4dc)", color: "#111", name: "Pure Pearl White", desc: "₹270/sq.ft · Clean daylight base for bold letters." },
-          { id: "dark-marble", badge: "DARK MARBLE", bg: "linear-gradient(135deg,#25262a,#121316)", color: "#f5b832", name: "Dark Granite Marble", desc: "₹350/sq.ft · Stone-textured luxury storefront." }
+          { id: "matte-black", badge: "MATTE BLACK", bg: "linear-gradient(160deg,#1e2026,#121418)", color: "#fff", name: "Matte Charcoal Black", desc: "4mm PVDF Exterior · Ideal for luxury gold halo letters." },
+          { id: "brushed-gold", badge: "BRUSHED GOLD", bg: "linear-gradient(135deg,#c9a24b,#997123,#d9b662)", color: "#111", name: "Brushed Gold ACP", desc: "4mm PVDF Exterior · Hairline metallic gold showroom fascia." },
+          { id: "brushed-silver", badge: "SILVER METALLIC", bg: "linear-gradient(135deg,#cfd5dc,#98a1ac,#dde2e8)", color: "#111", name: "Brushed Silver ACP", desc: "4mm PVDF Exterior · Architectural corporate elevation." },
+          { id: "walnut-wood", badge: "WALNUT WOOD", bg: "linear-gradient(145deg,#5a3a26,#3a2316)", color: "#fff", name: "Walnut Wood-Grain", desc: "4mm PVDF Exterior · Weatherproof timber texture for cafes." },
+          { id: "royal-navy", badge: "ROYAL NAVY", bg: "linear-gradient(155deg,#1b2f52,#0f1d36)", color: "#fff", name: "Royal Navy Blue", desc: "4mm PVDF Exterior · Crisp dark blue for clinics & retail." },
+          { id: "crimson-red", badge: "CRIMSON RED", bg: "linear-gradient(150deg,#9f1d24,#6b0f15)", color: "#fff", name: "Glossy Crimson Red", desc: "4mm PVDF Exterior · High-impact sweets & food shops." },
+          { id: "pearl-white", badge: "PEARL WHITE", bg: "linear-gradient(155deg,#f8f7f3,#e7e4dc)", color: "#111", name: "Pure Pearl White", desc: "4mm PVDF Exterior · Clean daylight base for bold letters." },
+          { id: "dark-marble", badge: "DARK MARBLE", bg: "linear-gradient(135deg,#25262a,#121316)", color: "#f5b832", name: "Dark Granite Marble", desc: "4mm PVDF Exterior · Stone-textured luxury storefront." }
         ]
       }
     })
@@ -289,8 +289,8 @@ export const SECTION_TYPES = [
         heading: "Frequently asked questions",
         items: [
           {
-            question: "What is the price of an ACP LED Sign Board at Namho Galaxy Signage?",
-            answer: "Complete ACP LED signboards typically start at ₹550–₹600 per sq.ft, 3D LED Acrylic letters at ₹85–₹90 per sq.inch, and SS 304 Gold/Rose Gold letters at ₹135 per sq.inch."
+            question: "How do I get a custom quote for an ACP LED Sign Board at Namho Galaxy Signage?",
+            answer: "Share your shop dimensions, preferred 4mm PVDF ACP finish, 3D Acrylic / Golden / SS 304 letter style, or Flex/UV printing requirements on WhatsApp (+91 76888 17000) for an instant custom factory quote."
           },
           {
             question: "Where are Namho Galaxy Signage workshops located?",
@@ -313,7 +313,7 @@ export const SECTION_TYPES = [
       data: {
         eyebrow: "DIRECT FACTORY CONTACT",
         heading: "Visit our workshop or request a quote",
-        subheading: "Call +91 76888 17000 or send your shop dimensions for same-day factory pricing."
+        subheading: "Call +91 76888 17000 or send your shop dimensions for a same-day custom factory quote."
       }
     })
   },
@@ -389,12 +389,12 @@ export function createDefaultSiteData() {
         slug: "materials",
         title: "Materials",
         navVisible: true,
-        seoTitle: "ACP Board & 3D LED Letter Materials & Rates — Namho Galaxy Signage",
-        seoDescription: "Compare 4mm PVDF ACP finishes, 3D Acrylic LED letters (₹85/sq.in), SS 304 Gold/Rose Gold letters (₹135/sq.in), Neon Flex, and complete ACP LED boards (₹550–₹600/sq.ft).",
+        seoTitle: "ACP Board & 3D LED Letter Materials & Specs — Namho Galaxy Signage",
+        seoDescription: "Compare 4mm PVDF ACP finishes, 3D Acrylic LED letters, Golden Acrylic letters, SS 304 Gold/Rose Gold letters, Neon Flex, P10 LED displays & complete ACP LED boards.",
         sections: [
           createSection("page-banner", {
             data: {
-              eyebrow: "MATERIALS & TRANSPARENT RATES",
+              eyebrow: "MATERIALS & TECHNICAL SPECS",
               headline: "Exterior ACP Finishes & 3D LED Systems",
               subtitle: "Engineered with 4mm PVDF ACP sheets, 3mm virgin cast acrylic, 304-grade stainless steel, and waterproof IP67 LED modules."
             }

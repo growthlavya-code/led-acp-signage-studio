@@ -17,14 +17,14 @@ import { DynamicYear } from "@/components/DynamicYear";
 export async function generateMetadata(): Promise<Metadata> {
   const year = getCurrentYear();
   return {
-    title: `Products & Price List (${year}) — LED Sign Boards, ACP, 3D Acrylic, SS Gold, Neon & Pixel LED`,
-    description: `Explore all ${FULL_PRODUCTS_CATALOG.length} verified signage products & ${year} factory rates from ${SITE_INFO.brandName} (Est. 2009): ACP LED Boards (₹550–₹600/sq.ft), 3D Acrylic Letters (₹85–₹90/sq.in), SS 304 Gold (₹135/sq.in), Neon Boards (₹550/sq.ft), Pixel LED Displays & Outdoor Signage.`,
+    title: `Products & Services (${year}) — LED Sign Boards, ACP Elevation, 3D Acrylic, SS Gold, Neon, P10 LED, Flex & UV Printing`,
+    description: `Explore all ${FULL_PRODUCTS_CATALOG.length} verified signage & printing solutions from ${SITE_INFO.brandName} (Est. 2009): ACP LED Boards, Commercial ACP Elevation & Cladding, 3D Acrylic & Golden Letters, Stainless Steel 304 Letters, Neon & Glow Boards, P10 Running LED Displays, Flex & UV Printing, LED Name Plates & Outdoor Signage.`,
     alternates: {
       canonical: `${SITE_URL}/products/`,
     },
     openGraph: {
-      title: `Namho Galaxy Signage — Complete Product Catalogue & Rates (${year})`,
-      description: `Compare ${FULL_PRODUCTS_CATALOG.length} LED, ACP, 3D Acrylic, SS 304, Neon & Pixel LED signage products direct from factory with pan-India delivery.`,
+      title: `Namho Galaxy Signage — Complete Product & Service Catalogue (${year})`,
+      description: `Compare ${FULL_PRODUCTS_CATALOG.length} LED, ACP, 3D Acrylic, SS 304, Neon, P10 LED & Flex/UV Printing solutions direct from factory with pan-India delivery.`,
       url: `${SITE_URL}/products/`,
       type: "website",
       locale: "en_IN",
@@ -41,8 +41,8 @@ export default function ProductsPage() {
         "@type": "CollectionPage",
         "@id": `${SITE_URL}/products/#webpage`,
         url: `${SITE_URL}/products/`,
-        name: `Namho Galaxy Signage Products & Rate Card (${year})`,
-        description: `Complete verified product catalogue of ${SITE_INFO.brandName} across LED sign boards, 4mm ACP elevations, 3D acrylic letters, SS 304 gold letters, neon signs, and pixel LED screens.`,
+        name: `Namho Galaxy Signage Products & Services (${year})`,
+        description: `Complete verified product & service catalogue of ${SITE_INFO.brandName} across LED sign boards, 4mm ACP elevations, 3D acrylic letters, SS 304 gold letters, neon signs, P10 pixel LED screens, and flex/UV printing.`,
       },
       {
         "@type": "ItemList",
@@ -62,8 +62,6 @@ export default function ProductsPage() {
             },
             offers: {
               "@type": "Offer",
-              price: p.priceNumeric,
-              priceCurrency: "INR",
               availability: "https://schema.org/InStock",
               seller: {
                 "@type": "Organization",
@@ -93,13 +91,14 @@ export default function ProductsPage() {
               PRODUCT CATALOGUE
             </p>
             <h1>
-              All Signage Products &amp; Factory Rates (<DynamicYear />)
+              All Signage Products &amp; Services (<DynamicYear />)
             </h1>
             <p style={{ maxWidth: "66ch" }}>
-              Browse all <strong>{FULL_PRODUCTS_CATALOG.length} verified signage products</strong>{" "}
+              Browse all <strong>{FULL_PRODUCTS_CATALOG.length} verified signage &amp; printing solutions</strong>{" "}
               manufactured by <strong>{SITE_INFO.brandName}</strong> — from 4mm
-              PVDF ACP LED boards and 3D Acrylic / SS 304 Gold letters to Neon
-              signs, Pixel LED display screens, and safety &amp; outdoor media.
+              PVDF ACP LED boards, building ACP elevations, and 3D Acrylic / SS
+              304 Gold letters to Neon signs, P10 Pixel LED display screens,
+              Flex &amp; UV printing, LED name plates, and outdoor media.
             </p>
 
             <div
@@ -111,13 +110,13 @@ export default function ProductsPage() {
               </Link>
               <a
                 href={buildWhatsAppUrl(
-                  `Hi Namho Galaxy Signage, please share your ${year} product brochure & best wholesale rates.`
+                  `Hi Namho Galaxy Signage, please share your product brochure & custom quote for my shop.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp"
               >
-                Request Brochure on WhatsApp
+                Request Custom Quote on WhatsApp
               </a>
             </div>
 
@@ -131,8 +130,8 @@ export default function ProductsPage() {
               </span>
               <span className="city-meta-pill">
                 <Sparkles size={14} color="#f5b832" />{" "}
-                {FULL_PRODUCTS_CATALOG.length} Verified Products · Direct Factory
-                Prices
+                {FULL_PRODUCTS_CATALOG.length} Verified Products · Custom Factory
+                Quotes
               </span>
             </div>
           </div>

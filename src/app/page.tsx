@@ -23,8 +23,8 @@ import { DynamicExperience, DynamicYear } from "@/components/DynamicYear";
 
 const HOME_FAQS = [
   {
-    q: "What is the starting rate of an LED & ACP signboard, ACP elevation, or 3D acrylic letter?",
-    a: "At Namho Galaxy Signage (Est. 2009 · 4.9★ Google Rated), 4mm PVDF ACP LED Sign Boards & Commercial Building ACP Elevations start at ₹550–₹600/sq.ft, 3D Acrylic LED Letters at ₹85–₹90/sq.in, Golden Acrylic Letters at ₹95/sq.in, Stainless Steel 304 Letters at ₹135/sq.in, Neon Sign Boards at ₹550/sq.ft, P10 Running LED Display Boards at ₹1,500/sq.ft, Glow Sign Boards at ₹190/sq.ft, Flex Printing at ₹18/sq.ft, and UV Printing at ₹95/sq.ft.",
+    q: "How do I get a custom quote for an LED & ACP signboard, ACP elevation, or 3D acrylic letter?",
+    a: "At Namho Galaxy Signage (Est. 2009 · 4.9★ Google Rated), every 4mm PVDF ACP LED Sign Board, Commercial Building ACP Elevation, 3D Acrylic & Golden Acrylic Letter, Stainless Steel 304 Letter, Neon Sign Board, P10 Running LED Display Board, Glow Sign Board, Flex Printing, and UV Printing project is custom-quoted based on dimensions, material grade, and site requirements. Share your size or 3D Studio mockup on WhatsApp (+91 76888 17000) for an instant factory-direct quote.",
   },
   {
     q: "Can I see my shop name and logo in 3D before ordering?",
@@ -191,14 +191,14 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* JET BLACK GLASS SECTION: REAL PRODUCT CATALOGUE & RATES */}
+        {/* JET BLACK GLASS SECTION: SIGNATURE PRODUCT CATALOGUE */}
         <section className="section section-black">
           <div className="container">
             <div className="section-head">
-              <p className="eyebrow"><DynamicYear /> FACTORY CATALOGUE &amp; RATES</p>
+              <p className="eyebrow"><DynamicYear /> FACTORY CATALOGUE</p>
               <h2>Signature LED, ACP Elevation, 3D Letter &amp; Printing Systems</h2>
               <p>
-                Direct factory pricing from our Jodhpur, Pali &amp; Mumbai fabrication units — covering 3D Acrylic &amp; Golden Letters, Stainless Steel Letters, Neon &amp; Glow Boards, P10 Running LED Displays, Flex &amp; UV Printing, LED Name Plates, and Commercial ACP Cladding.
+                Factory-direct custom manufacturing from our Jodhpur, Pali &amp; Mumbai fabrication units — covering 3D Acrylic &amp; Golden Letters, Stainless Steel Letters, Neon &amp; Glow Boards, P10 Running LED Displays, Flex &amp; UV Printing, LED Name Plates, and Commercial ACP Cladding.
               </p>
             </div>
 
@@ -216,7 +216,7 @@ export default function HomePage() {
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>
                   <div className="card-foot">
-                    <span>{item.priceText}</span>
+                    <span>{item.warranty}</span>
                     <Link href={`/studio/?preset=${item.studioPreset}`}>
                       Preview 3D →
                     </Link>
@@ -278,7 +278,7 @@ export default function HomePage() {
 
             <div className="hero-actions" style={{ marginTop: 32 }}>
               <Link href="/products/" className="btn btn-gold">
-                View All 28 Products &amp; <DynamicYear /> Rate Card <ArrowRight size={15} />
+                View All 28 Products &amp; Services (<DynamicYear />) <ArrowRight size={15} />
               </Link>
             </div>
           </div>
@@ -300,7 +300,7 @@ export default function HomePage() {
               <article className="step-card glass-light">
                 <span className="step-num">02</span>
                 <h3>Instant Quote</h3>
-                <p>Send specs directly on WhatsApp ({SITE_INFO.phonePrimary}) for transparent sq.ft pricing.</p>
+                <p>Send specs directly on WhatsApp ({SITE_INFO.phonePrimary}) for a custom factory-direct quote.</p>
               </article>
               <article className="step-card glass-light">
                 <span className="step-num">03</span>

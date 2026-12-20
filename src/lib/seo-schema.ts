@@ -17,7 +17,6 @@ export function buildOrganizationGraph() {
         email: SITE_INFO.email,
         foundingDate: String(SITE_INFO.established),
         taxID: SITE_INFO.gstNumber,
-        priceRange: "₹₹",
         areaServed: {
           "@type": "Country",
           name: "India",
@@ -166,7 +165,6 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
           name: SITE_INFO.brandName,
           telephone: SITE_INFO.phonePrimary,
           taxID: SITE_INFO.gstNumber,
-          priceRange: "₹₹",
         },
         areaServed: [
           {
@@ -189,7 +187,7 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
         ],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: `All ${FULL_PRODUCTS_CATALOG.length} Signage Products & Price List in ${city.name}, ${stateLabel}`,
+          name: `All ${FULL_PRODUCTS_CATALOG.length} Signage Products & Services in ${city.name}, ${stateLabel}`,
           itemListElement: FULL_PRODUCTS_CATALOG.map((p) => ({
             "@type": "Offer",
             itemOffered: {
@@ -201,12 +199,6 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
                 "@type": "Brand",
                 name: SITE_INFO.brandName,
               },
-            },
-            priceSpecification: {
-              "@type": "UnitPriceSpecification",
-              price: p.priceNumeric,
-              priceCurrency: "INR",
-              unitText: p.unit,
             },
             availability: "https://schema.org/InStock",
             areaServed: loc,
@@ -240,7 +232,7 @@ export function buildCityJsonLd(city: ResolvedCityProfile) {
             "@type": "HowToStep",
             position: 2,
             name: "Get Instant Quote & Site Sizing",
-            text: `Share your dimensions and 3D mockup on WhatsApp (${SITE_INFO.phonePrimary}) for transparent per sq.ft pricing.`,
+            text: `Share your dimensions and 3D mockup on WhatsApp (${SITE_INFO.phonePrimary}) for a custom factory quotation.`,
           },
           {
             "@type": "HowToStep",

@@ -302,17 +302,17 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
             <article class="feature-card ${glassCls}">
               <svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="24" width="14" height="82" rx="2" fill="#334155"/><rect x="38" y="34" width="52" height="62" rx="4" fill="#1e293b" stroke="#64748b"/><rect x="86" y="34" width="10" height="62" rx="2" fill="#fff"/><g class="svg-led-pulse"><line x1="104" y1="45" x2="245" y2="30" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/><line x1="104" y1="65" x2="255" y2="65" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="104" y1="85" x2="245" y2="100" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/></g><text x="145" y="118" fill="#cbd5e1" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">FORWARD BEAM · 160°</text></svg>
               <h3>Front-Lit Acrylic LED</h3>
-              <p>Direct bright glow through 3mm cast acrylic — ₹85–₹90/sq.inch.</p>
+              <p>Direct bright glow through 3mm virgin cast acrylic with IP67 Samsung/LG LEDs.</p>
             </article>
             <article class="feature-card ${glassCls}">
               <svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="18" width="14" height="94" rx="2" fill="#27272a"/><g class="svg-led-pulse"><ellipse cx="42" cy="65" rx="18" ry="44" fill="#f5b832" opacity="0.45"/></g><line x1="38" y1="48" x2="72" y2="48" stroke="#94a3b8" stroke-width="2"/><line x1="38" y1="82" x2="72" y2="82" stroke="#94a3b8" stroke-width="2"/><rect x="72" y="34" width="44" height="62" rx="4" fill="#d99b18" stroke="#fde68a"/><text x="135" y="69" fill="#fde68a" font-family="Plus Jakarta Sans,sans-serif" font-size="10.5" font-weight="700">304 SS GOLD FACE</text><text x="135" y="118" fill="#cbd5e1" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">REAR HALO BOUNCE</text></svg>
               <h3>SS 304 Halo / Back-Lit</h3>
-              <p>Raised Gold or Rose Gold steel casting warm 3000K wall glow — ₹135/sq.inch.</p>
+              <p>Raised Gold or Rose Gold 304 steel casting a luxury warm 3000K architectural halo.</p>
             </article>
             <article class="feature-card ${glassCls}">
               <svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="24" width="14" height="82" rx="2" fill="#334155"/><g class="svg-led-pulse"><circle cx="90" cy="65" r="34" fill="#ec4899" opacity="0.32"/><circle cx="90" cy="65" r="22" fill="#ec4899" opacity="0.5"/></g><circle cx="90" cy="65" r="11" fill="#fff5fa" stroke="#ec4899" stroke-width="3"/><text x="138" y="69" fill="#fbcfe8" font-family="Plus Jakarta Sans,sans-serif" font-size="10.5" font-weight="700">360° SILICONE TUBE</text></svg>
               <h3>Silicone Neon Flex</h3>
-              <p>Shatterproof 12V LED neon for cafes, bars &amp; selfie points — ₹550/sq.ft.</p>
+              <p>Shatterproof 12V LED neon flex CNC-grooved for cafes, bars &amp; selfie points.</p>
             </article>
           </div>
         </div>
@@ -462,7 +462,7 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
             <form class="form-box ${glassCls}" id="quote-form">
               <div class="form-field"><label>Your Name / Shop Name</label><input id="q-name" type="text" placeholder="e.g. Sharma Jewellers" required /></div>
               <div class="form-field"><label>Phone / WhatsApp</label><input id="q-phone" type="tel" placeholder="+91 98XXX XXXXX" required /></div>
-              <div class="form-field"><label>Board Type</label><select id="q-type"><option>ACP LED Sign Board (₹550–₹600/sq.ft)</option><option>3D Acrylic LED Letters (₹85–₹90/sq.in)</option><option>S.S. 304 Gold / Rose Gold Letters (₹135/sq.in)</option><option>Neon Light Sign Board (₹550/sq.ft)</option><option>Running / Pixel LED Display</option></select></div>
+              <div class="form-field"><label>Board Type</label><select id="q-type"><option>ACP LED Sign Board &amp; Elevation</option><option>3D Acrylic &amp; Golden LED Letters</option><option>S.S. 304 Gold / Rose Gold Letters</option><option>Custom Silicone Neon &amp; Glow Sign Board</option><option>P10 Running / Pixel LED Display</option><option>Flex Printing / UV Printing / LED Name Plate</option></select></div>
               <div class="form-field"><label>Size &amp; City</label><textarea id="q-notes" rows="3" placeholder="e.g. 12×4 ft signboard in Jodhpur"></textarea></div>
               <button type="submit" class="btn btn-black" id="q-submit-btn">Send Factory Quote Request</button>
               <a id="q-wa-direct" class="btn btn-gold" target="_blank" rel="noopener" hidden>Open in WhatsApp →</a>

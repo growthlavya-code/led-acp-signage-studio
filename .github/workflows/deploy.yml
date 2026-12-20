@@ -3,6 +3,9 @@ name: Deploy Next.js to GitHub Pages
 on:
   push:
     branches: ["main"]
+  schedule:
+    # Auto-rebuild every January 1st so static SEO/AEO/GEO HTML, sitemap & llms.txt update to the new year automatically
+    - cron: "5 0 1 1 *"
   workflow_dispatch:
 
 permissions:

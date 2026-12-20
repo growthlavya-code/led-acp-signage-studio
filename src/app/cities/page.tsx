@@ -41,7 +41,7 @@ export default function CitiesDirectoryPage() {
             <p className="eyebrow">PAN-INDIA COVERAGE · 28 STATES &amp; 8 UTs</p>
             <h1>All India City-Wise LED &amp; ACP Signboard Pages</h1>
             <p>
-              Browse our dedicated local rate cards, dispatch timelines, and weather-engineered signage specifications across India.
+              Browse our dedicated local service pages, dispatch timelines, and weather-engineered signage specifications across India.
             </p>
           </div>
         </section>

@@ -18,8 +18,8 @@ import { DynamicYear } from "@/components/DynamicYear";
 export async function generateMetadata(): Promise<Metadata> {
   const year = getCurrentYear();
   return {
-    title: `Materials, Specs & Rate Card (${year}) — ACP, 3D Acrylic, SS 304 Gold & Neon`,
-    description: `Compare 4mm PVDF ACP sheets, 3D cast acrylic letters, SS 304 Titanium Gold/Rose Gold backlit signage, and silicone LED neon ${year} rates from Namho Galaxy Signage (Est. 2009).`,
+    title: `Materials & LED Physics (${year}) — ACP, 3D Acrylic, SS 304 Gold & Neon Specs`,
+    description: `Compare 4mm PVDF ACP sheets, 3D cast acrylic letters, SS 304 Titanium Gold/Rose Gold backlit signage, and silicone LED neon technical specifications from Namho Galaxy Signage (Est. 2009).`,
   };
 }
 
@@ -29,7 +29,7 @@ const MATERIAL_SHOWCASE = [
     badge: "4MM PVDF ACP SHEET",
     category: "Backing & Elevation",
     title: "Exterior-Grade 4mm PVDF ACP Sheets",
-    rate: "₹550 – ₹600 / sq.ft (Complete Board)",
+    rate: "Custom Factory Quote",
     image: "/assets/products/acp-building-elevation.jpg",
     desc: "Aludecor, Viva & Eurobond grade 4mm Aluminium Composite Panels in Matte Black, Brushed Silver, Walnut Wood & Marble finishes with CNC V-grooved seamless corners.",
     specs: ["UV-Stabilized PVDF Exterior Coat", "Zero Peeling under 48°C Heat", "Anti-Rust MS Frame Backing"],
@@ -40,7 +40,7 @@ const MATERIAL_SHOWCASE = [
     badge: "CAST ACRYLIC 3D",
     category: "Channel Letters",
     title: "Virgin Cast Acrylic 3D LED Letters",
-    rate: "₹85 – ₹90 / sq.in",
+    rate: "Custom Factory Quote",
     image: "/assets/products/acrylic-3d-letters.jpg",
     desc: "High-transmittance 3mm–8mm virgin cast acrylic fronts with 20mm–55mm raised side returns delivering razor-sharp, hotspot-free frontlit illumination.",
     specs: ["Anti-Yellowing Cast Acrylic", "Laser-Cut Precision Edges", "Warm, Cool White or RGB LEDs"],
@@ -51,7 +51,7 @@ const MATERIAL_SHOWCASE = [
     badge: "SS 304 PVD METAL",
     category: "Luxury Backlit",
     title: "SS 304 Titanium Gold & Rose Gold Letters",
-    rate: "₹135 / sq.in",
+    rate: "Custom Factory Quote",
     image: "/assets/products/ss-gold-halo.jpg",
     desc: "Architectural 304-grade stainless steel with mirror or brushed PVD Titanium Gold, Rose Gold, and Silver coatings — completely rust-free even in coastal monsoon.",
     specs: ["Genuine 304 Marine-Grade Steel", "3000K Warm Backlit Halo", "5-Year Corrosion-Free Finish"],
@@ -62,7 +62,7 @@ const MATERIAL_SHOWCASE = [
     badge: "12V SILICONE NEON",
     category: "Cafe & Lounge",
     title: "Flexible Silicone LED Neon Flex",
-    rate: "₹550 / sq.ft",
+    rate: "Custom Factory Quote",
     image: "/assets/products/neon-sign-lounge.jpg",
     desc: "Shatterproof, cool-touch 12V silicone neon tubing CNC-inlaid into 6mm clear or matte black cast acrylic backing with RF dimmer and animation controller.",
     specs: ["IP67 Waterproof Silicone Sleeve", "10+ Vibrant Neon Colors", "Low-Power 12V Safe Operation"],
@@ -73,7 +73,7 @@ const MATERIAL_SHOWCASE = [
     badge: "IP67 LED + SMPS",
     category: "Illumination Core",
     title: "Samsung/LG IP67 LEDs & Mean Well SMPS",
-    rate: "Included in All Illuminated Boards",
+    rate: "Standard in Illuminated Boards",
     image: "/assets/products/acp-led-showroom.jpg",
     desc: "Wide-angle 160° optical-lens SMD LED modules sealed to IP67 waterproof standard, powered by rainproof surge-protected 12V Mean Well SMPS units.",
     specs: ["50,000+ Hour Rated Lifespan", "Zero Dark Spots / Uniform Glow", "3-Year LED & Power Warranty"],
@@ -84,7 +84,7 @@ const MATERIAL_SHOWCASE = [
     badge: "P08 / P10 PIXEL LED",
     category: "Digital Displays",
     title: "Outdoor Pixel & Scrolling LED Modules",
-    rate: "₹1,500 / sq.ft · ₹3,670+ / Panel",
+    rate: "Custom Factory Quote",
     image: "/assets/products/pixel-led-display.jpg",
     desc: "Ultra-bright sunlight-readable P08/P10 outdoor SMD LED cabinets and Wi-Fi programmable running text displays for dynamic offers and commercials.",
     specs: ["Daylight-Visible High Nits", "Mobile App & USB Control", "Weatherproof IP65 Cabinets"],
@@ -99,8 +99,8 @@ export default function MaterialsPage() {
       <main>
         <section className="page-banner">
           <div className="container">
-            <p className="eyebrow">MATERIALS &amp; TRANSPARENT PRICING</p>
-            <h1>Signboard Materials, LED Physics &amp; Factory Rates</h1>
+            <p className="eyebrow">MATERIALS &amp; TECHNICAL SPECIFICATIONS</p>
+            <h1>Signboard Materials, LED Physics &amp; Factory Quality</h1>
             <p>
               Inspect the real materials behind every Namho Galaxy board — 4mm exterior PVDF ACP, virgin cast acrylic, rust-free SS 304 steel, and IP67 Samsung/LG LED modules.
             </p>
@@ -208,7 +208,7 @@ export default function MaterialsPage() {
                 <DynamicYear /> FACTORY RATE CARD
               </p>
               <h2>
-                Direct Manufacturing Price List (<DynamicYear />)
+                Complete Signage System Comparison (<DynamicYear />)
               </h2>
               <p>
                 Want to see all 28 products including P10 Running LED, Glow Signs, Flex &amp; UV Printing, LED Name Plates &amp; Safety Signage?{" "}
@@ -223,7 +223,7 @@ export default function MaterialsPage() {
                 <thead>
                   <tr>
                     <th>Signboard System</th>
-                    <th>Rate (INR)</th>
+                    <th>Quotation</th>
                     <th>Ideal Businesses</th>
                     <th>Warranty</th>
                     <th>3D Test</th>
@@ -235,7 +235,7 @@ export default function MaterialsPage() {
                       <td>
                         <strong>{p.title}</strong>
                       </td>
-                      <td className="pricing-price-cell">{p.priceText}</td>
+                      <td className="pricing-price-cell">Custom Quote</td>
                       <td>{p.bestFor}</td>
                       <td>{p.warranty}</td>
                       <td>
@@ -291,19 +291,19 @@ export default function MaterialsPage() {
                 View All 28 Products <ArrowRight size={15} />
               </Link>
               <a
-                href={buildWhatsAppUrl("Hi Namho Galaxy Signage, please share your full ACP & 3D LED material rate card.")}
+                href={buildWhatsAppUrl("Hi Namho Galaxy Signage, please share your full ACP & 3D LED material specifications & custom quote.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp"
               >
-                Get Custom Rate Quote ({SITE_INFO.phonePrimary})
+                Request Custom Quote ({SITE_INFO.phonePrimary})
               </a>
             </div>
           </div>
         </section>
       </main>
       <SiteFooter />
-      <WhatsAppFab message="Hi Namho Galaxy Signage, please share your ACP & 3D LED material rate card!" />
+      <WhatsAppFab message="Hi Namho Galaxy Signage, please share your ACP & 3D LED material specs & custom quote!" />
     </>
   );
 }

@@ -87,7 +87,6 @@ export interface ProductCatalogItem {
   badge: string;
   title: string;
   priceText: string;
-  priceNumeric: number;
   unit: string;
   bestFor: string;
   warranty: string;
@@ -103,8 +102,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     id: "acp-led-board",
     badge: "ACP LED SIGN BOARD",
     title: "ACP LED Frontlit Sign Board",
-    priceText: "₹550 – ₹600 / sq.ft",
-    priceNumeric: 550,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     bestFor: "Retail Showrooms, Banks, Clinics & Shopping Complexes",
     warranty: "5 Years ACP · 3 Years LED",
@@ -119,8 +117,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     id: "3d-acrylic-letters",
     badge: "3D ACRYLIC LETTERS",
     title: "3D LED Acrylic Channel Letters",
-    priceText: "₹85 – ₹90 / sq.in",
-    priceNumeric: 85,
+    priceText: "Factory Direct Quote",
     unit: "sq.in",
     bestFor: "Cafes, Clinics, Pharmacies, Boutiques & Corporate Offices",
     warranty: "3 Years LED & Cast Acrylic",
@@ -135,8 +132,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     id: "ss-304-gold",
     badge: "SS 304 TITANIUM GOLD",
     title: "SS 304 Rose Gold & Gold Backlit Letters",
-    priceText: "₹135 / sq.in",
-    priceNumeric: 135,
+    priceText: "Factory Direct Quote",
     unit: "sq.in",
     bestFor: "Jewellery Showrooms, Luxury Hotels, Villas & Hospitals",
     warranty: "5 Years Rust-Free SS 304",
@@ -151,8 +147,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     id: "neon-led-board",
     badge: "LED NEON FLEX",
     title: "Custom Silicone LED Neon Sign Board",
-    priceText: "₹550 / sq.ft",
-    priceNumeric: 550,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     bestFor: "Cafes, Salons, Gyms, Restaurants & Instagram Photo Walls",
     warranty: "2 Years Silicone Neon",
@@ -167,8 +162,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     id: "jewellery-hotel-signage",
     badge: "SHOWROOM & HOTEL",
     title: "Jewellery & Hotel Facade LED Signage",
-    priceText: "₹600 / sq.ft",
-    priceNumeric: 600,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     bestFor: "Jewellers, Heritage Hotels, Banquets & Multi-Story Facades",
     warranty: "5 Years Structural Warranty",
@@ -183,8 +177,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     id: "running-pixel-led",
     badge: "DIGITAL PIXEL LED",
     title: "Running & Programmable Pixel LED Display",
-    priceText: "₹1,500 / sq.ft",
-    priceNumeric: 1500,
+    priceText: "Factory Direct Quote",
     unit: "sq.ft",
     bestFor: "Hospitals, Petrol Pumps, Coaching Institutes & Highway Retail",
     warranty: "2 Years Controller & Modules",

@@ -68,7 +68,7 @@ export default function ProductsCatalogClient() {
                 type="text"
                 className="city-finder-input"
                 style={{ width: "100%", paddingLeft: 40 }}
-                placeholder={`Search ${FULL_PRODUCTS_CATALOG.length} signage products, materials or rates...`}
+                placeholder={`Search ${FULL_PRODUCTS_CATALOG.length} signage products, materials or printing services...`}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Search Namho Galaxy Signage products"
@@ -98,7 +98,7 @@ export default function ProductsCatalogClient() {
 
           <div className="cards-3">
             {filtered.map((item) => {
-              const waMsg = `Hi Namho Galaxy Signage, I want the best price & samples for "${item.name}" (${item.priceText}).`;
+              const waMsg = `Hi Namho Galaxy Signage, I want a custom quote & samples for "${item.name}".`;
               return (
                 <article
                   key={item.id}
@@ -125,18 +125,6 @@ export default function ProductsCatalogClient() {
                     }}
                   >
                     <h3 style={{ margin: 0 }}>{item.name}</h3>
-                  </div>
-
-                  <div
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: "1.15rem",
-                      fontWeight: 800,
-                      color: "#9e6c08",
-                      marginBottom: 8,
-                    }}
-                  >
-                    {item.priceText}
                   </div>
 
                   <p style={{ margin: "0 0 12px", fontSize: 13.8, lineHeight: 1.55 }}>
@@ -195,7 +183,7 @@ export default function ProductsCatalogClient() {
                       className="btn btn-whatsapp btn-sm"
                       style={{ flex: "1 1 auto" }}
                     >
-                      Get Best Price
+                      Request Custom Quote
                     </a>
                     {item.studioPreset && (
                       <Link
@@ -231,19 +219,21 @@ export default function ProductsCatalogClient() {
         </div>
       </section>
 
-      {/* SOFT GLASS SECTION: MASTER AEO COMPARISON TABLE (DYNAMIC YEAR) */}
+      {/* SOFT GLASS SECTION: MASTER PRODUCT SPECIFICATIONS TABLE (DYNAMIC YEAR) */}
       <section className="section section-soft">
         <div className="container">
           <div className="section-head">
             <p className="eyebrow">
-              <Sparkles size={13} /> <DynamicYear /> COMPLETE PRICE LIST
+              <Sparkles size={13} /> <DynamicYear /> COMPLETE SIGNAGE MATRIX
             </p>
             <h2>
-              Namho Galaxy Signage Master Rate Card (<DynamicYear />)
+              Namho Galaxy Signage Product Specifications (<DynamicYear />)
             </h2>
             <p>
-              Transparent factory pricing across all {FULL_PRODUCTS_CATALOG.length}{" "}
-              LED, ACP, Acrylic, SS 304, Neon, Pixel LED, and outdoor signage categories.
+              Compare all {FULL_PRODUCTS_CATALOG.length} LED, ACP Elevation, 3D
+              Acrylic, Golden &amp; SS 304 Letters, Neon, P10 Pixel LED, Flex
+              &amp; UV Printing, and outdoor signage categories — direct from our
+              factory.
             </p>
           </div>
 
@@ -253,7 +243,7 @@ export default function ProductsCatalogClient() {
                 <tr>
                   <th>Product / Signage Type</th>
                   <th>Category</th>
-                  <th>Factory Rate (INR)</th>
+                  <th>Quotation</th>
                   <th>Dispatch Time</th>
                   <th>Best Suited For</th>
                 </tr>
@@ -265,7 +255,7 @@ export default function ProductsCatalogClient() {
                       <strong>{p.name}</strong>
                     </td>
                     <td>{p.category}</td>
-                    <td className="pricing-price-cell">{p.priceText}</td>
+                    <td className="pricing-price-cell">Custom Quote</td>
                     <td style={{ whiteSpace: "nowrap" }}>{p.delivery}</td>
                     <td>{p.bestFor}</td>
                   </tr>

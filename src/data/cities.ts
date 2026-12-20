@@ -463,7 +463,7 @@ export function resolveCityProfile(rawSlug: string): ResolvedCityProfile | null 
 
   const stateLabel = record.state === "India" ? "India" : record.state;
 
-  const quickAnswer = `Namho Galaxy Signage (Est. 2009 · 4.9★ Google Rated · GST: 08CPSPS4961P3ZJ) is a leading LED Sign Board Manufacturer, Signage Company, ACP Elevation & Cladding Contractor, and Commercial Branding Agency serving ${locLabel} and across ${stateLabel}. We manufacture and deliver all 28 signage & printing solutions: ACP LED Sign Boards & Commercial Building ACP Elevations (₹550–₹600/sq.ft), 3D Acrylic & Golden Acrylic Letters (₹85–₹95/sq.in), Stainless Steel 304 LED Letters (₹135/sq.in), Custom Neon Sign Boards (₹550/sq.ft), P10 Running & Pixel LED Display Boards (₹1,500/sq.ft & ₹3,670+/panel), Glow & Digital Sign Boards (₹165–₹190/sq.ft), Flex Printing (₹18/sq.ft), UV Printing (₹95/sq.ft), LED Name Plates, Office Reception Acrylic Logo Boards, Flange Lollipop Signs, Fire Safety Signs, and Outdoor Unipole Hoardings. ${nearestHub.dispatchDays}.`;
+  const quickAnswer = `Namho Galaxy Signage (Est. 2009 · 4.9★ Google Rated · GST: 08CPSPS4961P3ZJ) is a leading LED Sign Board Manufacturer, Signage Company, ACP Elevation & Cladding Contractor, and Commercial Branding Agency serving ${locLabel} and across ${stateLabel}. We manufacture and deliver all 28 signage & printing solutions: Waterproof Outdoor ACP LED Sign Boards, Commercial Building ACP Elevations & Cladding, 3D Acrylic & Golden Acrylic Letters, Stainless Steel 304 LED Letters, Custom Neon Sign Boards, P10 Running & Pixel LED Display Boards, Glow & Digital Sign Boards, Flex Printing, UV Printing, Digital Printing, LED Name Plates, Office Reception Acrylic Logo Boards, Flange Lollipop Signs, Fire Safety Signs, and Outdoor Unipole Hoardings — with direct factory quotes on request. ${nearestHub.dispatchDays}.`;
 
   const faqs = [
     {
@@ -475,8 +475,8 @@ export function resolveCityProfile(rawSlug: string): ResolvedCityProfile | null 
       a: `In ${locLabel} and across ${stateLabel}, we offer all 28 products & services: Waterproof Outdoor LED Sign Boards, Affordable Shop Front LED Boards, Commercial Building ACP Elevation & ACP Cladding, 3D Acrylic Letters with LED Light, Golden Acrylic Letters for Showrooms, Stainless Steel 304 LED Letter Boards, Custom Neon Sign Boards, Glow Sign Boards, P10 Running LED & Outdoor Digital Pixel LED Display Boards, Flex Printing, UV Printing, Digital Printing, Custom LED Name Plates, Acrylic Logo Boards for Office Receptions, Double-Sided Flange Lollipop Signs, Safety Compliance Signs, Unipole Hoardings, and Outdoor Advertising.`,
     },
     {
-      q: `What is the price of LED Boards, ACP Elevations, Neon, Flex & UV Printing in ${record.name}?`,
-      a: `In ${locLabel}, direct factory rates are: ACP & Acrylic LED Sign Boards ₹550–₹600/sq.ft, Commercial ACP Elevation & Cladding from ₹550/sq.ft, 3D Acrylic Letters ₹85–₹90/sq.in, Golden Acrylic Letters ₹95/sq.in, Stainless Steel 304 Letters ₹135/sq.in, Neon Sign Boards ₹550/sq.ft, P10 Running LED Display Boards ₹1,500/sq.ft, Pixel LED Panels ₹3,670–₹6,200/panel, Glow Sign Boards ₹190/sq.ft, Digital Sign Boards ₹165/sq.ft, Flex Printing ₹18–₹45/sq.ft, UV Printing ₹95–₹180/sq.ft, LED Name Plates ₹1,800–₹4,500/pc, and Reception Acrylic Logo Boards ₹3,500–₹12,000.`,
+      q: `How do I get a custom factory quote for LED Boards, ACP Elevations, Neon, Flex & UV Printing in ${record.name}?`,
+      a: `Every shop front and building project in ${locLabel} is custom-quoted based on board dimensions, 4mm PVDF ACP finish, 3D Acrylic / Golden Acrylic / Stainless Steel 304 letter size, P10 LED display specs, or Flex/UV printing media. Share your size or 3D Studio mockup on WhatsApp (+91 76888 17000) for an instant factory-direct quotation with GST invoice.`,
     },
     {
       q: `Do you offer complete shop front design, LED board installation, and commercial branding in ${record.name}?`,
