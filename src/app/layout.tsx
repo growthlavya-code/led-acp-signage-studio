@@ -1,30 +1,9 @@
 import type { Metadata } from "next";
-import { Outfit, Plus_Jakarta_Sans, Montserrat } from "next/font/google";
 import "@/styles/site.css";
 import { SITE_INFO, SITE_URL } from "@/data/site";
 import { buildOrganizationGraph } from "@/lib/seo-schema";
 import { GLOBAL_SEO_KEYWORDS } from "@/lib/seo-keywords";
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-display-loaded",
-  display: "swap",
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-sans-loaded",
-  display: "swap",
-});
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
-  variable: "--font-montserrat",
-  display: "swap",
-});
+import { DynamicYearSync } from "@/components/DynamicYear";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -41,7 +20,7 @@ export const metadata: Metadata = {
     siteName: SITE_INFO.brandName,
     title: `${SITE_INFO.brandName} — 3D LED & ACP Sign Board Manufacturer (All India)`,
     description:
-      "Factory-direct custom LED signboards, commercial ACP elevations, 3D acrylic & SS 304 letters, P10 LED displays, Flex & UV printing across 176+ Indian cities.",
+      "Factory-direct custom LED signboards, commercial ACP elevations, 3D acrylic & SS 304 letters, P10 LED displays, Flex & UV printing across 220+ Indian cities & states.",
   },
   robots: {
     index: true,
@@ -55,8 +34,6 @@ export const metadata: Metadata = {
   },
 };
 
-import { DynamicYearSync } from "@/components/DynamicYear";
-
 export default function RootLayout({
   children,
 }: {
@@ -65,11 +42,19 @@ export default function RootLayout({
   const orgGraph = buildOrganizationGraph();
 
   return (
-    <html
-      lang="en-IN"
-      className={`${outfit.variable} ${plusJakarta.variable} ${montserrat.variable}`}
-    >
+    <html lang="en-IN">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgGraph) }}
