@@ -189,7 +189,7 @@ const params = new URLSearchParams(window.location.search);
 const state = {
   shopName: params.get("shop") || "SHARMA JEWELLERS",
   tagline: "HALLMARK GOLD & DIAMOND SHOWROOM",
-  font: "'Playfair Display', Georgia, serif",
+  font: "'Montserrat', sans-serif",
   fontSize: 54,
   letterSpacing: 4,
   logoDataUrl: null,

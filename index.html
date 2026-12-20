@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nanoh Galaxy Signage — Custom LED &amp; ACP Signboard Makers | Live 3D Board Studio</title>
+  <title>Nanoh Galaxy Signage — Custom LED &amp; ACP Signboard Makers | Live 3D Studio</title>
   <meta name="description" content="Design and order custom 3D Acrylic LED, Backlit Stainless Steel, Neon Flex, and ACP Shop Signboards from Nanoh Galaxy Signage. Preview your shop name and logo live in 3D." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316171a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='15' fill='%23f6c453'%3ENG%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/site.css" />
 </head>
 <body>
   <header class="site-header">
-    <div class="container header-inner">
+    <div class="header-inner">
       <a href="./index.html" class="brand-logo" aria-label="Nanoh Galaxy Signage Home">
         <span class="brand-emblem" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -29,24 +29,40 @@
         <a href="#projects">Recent Boards</a>
         <a href="#process">How It Works</a>
         <a href="#quote">Get Quote</a>
-        <a href="./studio.html" style="color: var(--gold);">3D Live Board Studio</a>
+        <a href="./studio.html" class="nav-studio-link">3D Live Board Studio</a>
       </nav>
 
       <div class="nav-cta-group">
-        <a href="./studio.html" class="btn btn-gold" id="nav-open-studio">Design Your Board in 3D →</a>
+        <a href="./studio.html" class="btn btn-gold" id="nav-open-studio">Design in 3D →</a>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Hero -->
+    <!-- Hero Section with Background Video + Glassmorphism -->
     <section class="hero">
+      <div class="hero-video-wrap" aria-hidden="true">
+        <video
+          id="hero-bg-video"
+          class="hero-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          poster="./assets/jewellery-board.jpg"
+        >
+          <source src="./assets/hero-bg.mp4" type="video/mp4" />
+        </video>
+        <div class="hero-video-scrim"></div>
+      </div>
+
       <div class="container hero-grid">
         <div>
           <p class="eyebrow">CUSTOM 3D LED LETTERS · 4MM PVDF ACP BOARDS</p>
           <h1>See your shop signboard in live 3D before we fabricate it.</h1>
           <p class="hero-lead">
-            Precision CNC-routed Aluminum Composite Panel (ACP) fascias paired with waterproof IP67 Samsung LED 3D Acrylic, Brushed Gold SS Backlit, and Neon Flex lettering—crafted for showrooms, cafes, clinics, and retail stores.
+            Precision CNC-routed Aluminum Composite Panel (ACP) fascias paired with waterproof IP67 LED 3D Acrylic, Brushed Gold SS Backlit, and Neon Flex lettering—crafted by Nanoh Galaxy Signage.
           </p>
 
           <form class="quick-try-box" id="quick-studio-form">
@@ -60,7 +76,7 @@
                 value="SHARMA JEWELLERS"
                 required
               />
-              <button type="submit" class="btn btn-primary">Preview in 3D Studio →</button>
+              <button type="submit" class="btn btn-gold">Preview in 3D Studio →</button>
             </div>
           </form>
 
@@ -70,32 +86,58 @@
           </div>
         </div>
 
-        <div class="hero-photo-card">
-          <img src="./assets/jewellery-board.jpg" alt="Matte charcoal black ACP signboard with warm 3000K gold backlit 3D stainless steel LED letters" />
-          <div class="hero-photo-caption">
-            <span>Matte Charcoal ACP · 304 Brushed Gold SS Halo-Backlit</span>
-            <strong>Warm 3000K LED</strong>
+        <!-- Floating Glassmorphism Spec Showcase Card -->
+        <div class="hero-glass-card">
+          <div class="hero-card-top">
+            <h2 class="hero-card-title">Live 3D Signage Configurator</h2>
+            <span class="hero-card-tag">Interactive 3D</span>
+          </div>
+          <div class="hero-card-preview">
+            <img src="./assets/jewellery-board.jpg" alt="Nanoh Galaxy Signage matte black ACP board with warm 3000K backlit gold 3D letters" />
+          </div>
+          <div class="hero-spec-list">
+            <div class="hero-spec-item">
+              <strong>8 ACP Finishes</strong>
+              <span>Matte Black, Gold, Wood, Silver</span>
+            </div>
+            <div class="hero-spec-item">
+              <strong>6 3D Letter Systems</strong>
+              <span>Acrylic LED, SS Halo, Neon Flex</span>
+            </div>
+            <div class="hero-spec-item">
+              <strong>Live Logo Upload</strong>
+              <span>PNG / SVG + Hindi &amp; English</span>
+            </div>
+            <div class="hero-spec-item">
+              <strong>Instant ₹ Estimate</strong>
+              <span>Download HD PNG Mockup</span>
+            </div>
           </div>
         </div>
       </div>
+
+      <button id="btn-video-toggle" class="video-toggle-btn" type="button" aria-label="Pause background video">
+        <span id="video-toggle-icon">❚❚</span>
+        <span id="video-toggle-text">Pause Video</span>
+      </button>
     </section>
 
-    <!-- Trust Metrics -->
+    <!-- Trust Metrics (Glass Cards) -->
     <section class="trust-strip" aria-label="Key specifications">
       <div class="container trust-grid">
-        <div>
+        <div class="trust-item glass-panel">
           <div class="trust-num">3,800+</div>
           <div class="trust-label">Shop &amp; Showroom Boards Delivered</div>
         </div>
-        <div>
+        <div class="trust-item glass-panel">
           <div class="trust-num">3 Years</div>
           <div class="trust-label">IP67 Waterproof LED &amp; Power Warranty</div>
         </div>
-        <div>
+        <div class="trust-item glass-panel">
           <div class="trust-num">4mm PVDF</div>
           <div class="trust-label">Exterior Weatherproof ACP Sheets</div>
         </div>
-        <div>
+        <div class="trust-item glass-panel">
           <div class="trust-num">5–7 Days</div>
           <div class="trust-label">CNC Fabrication &amp; Site Installation</div>
         </div>
@@ -112,7 +154,7 @@
         </div>
 
         <div class="cards-3">
-          <article class="material-card">
+          <article class="material-card glass-panel">
             <div class="swatch-preview" style="background:#141619;color:#ffffff;text-shadow:0 0 14px rgba(255,255,255,0.85);">
               3D ACRYLIC LED
             </div>
@@ -124,7 +166,7 @@
             </div>
           </article>
 
-          <article class="material-card">
+          <article class="material-card glass-panel">
             <div class="swatch-preview" style="background:#17181c;color:#e7c167;text-shadow:0 0 18px rgba(246,196,83,0.9);">
               GOLD SS BACKLIT
             </div>
@@ -136,7 +178,7 @@
             </div>
           </article>
 
-          <article class="material-card">
+          <article class="material-card glass-panel">
             <div class="swatch-preview" style="background:linear-gradient(125deg,#4f3322,#2d1c12,#5c3a25);color:#fff8ee;">
               WOOD &amp; METALLIC ACP
             </div>
@@ -152,7 +194,7 @@
     </section>
 
     <!-- Portfolio Gallery -->
-    <section id="projects" class="section section-warm">
+    <section id="projects" class="section">
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">RECENT INSTALLATIONS</p>
@@ -161,7 +203,7 @@
         </div>
 
         <div class="cards-3">
-          <article class="project-card">
+          <article class="project-card glass-panel">
             <img src="./assets/jewellery-board.jpg" alt="Aura Jewels matte black ACP with gold backlit 3D letters" />
             <div class="project-body">
               <span class="project-spec">18 × 5 ft · Matte Black ACP + Gold SS Halo</span>
@@ -170,7 +212,7 @@
             </div>
           </article>
 
-          <article class="project-card">
+          <article class="project-card glass-panel">
             <img src="./assets/cafe-board.jpg" alt="Roast & Co walnut wood ACP with 3D front-lit acrylic letters" />
             <div class="project-body">
               <span class="project-spec">14 × 4 ft · Walnut Wood ACP + 3D Acrylic</span>
@@ -179,7 +221,7 @@
             </div>
           </article>
 
-          <article class="project-card">
+          <article class="project-card glass-panel">
             <img src="./assets/optics-board.jpg" alt="Verve Optics brushed silver ACP with emerald and white 3D LED letters" />
             <div class="project-body">
               <span class="project-spec">22 × 4.5 ft · Brushed Silver ACP + Dual-Tone LED</span>
@@ -191,8 +233,8 @@
       </div>
     </section>
 
-    <!-- Process -->
-    <section id="process" class="section section-dark">
+    <!-- Fabrication Process -->
+    <section id="process" class="section">
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">FROM PREVIEW TO INSTALLATION</p>
@@ -201,22 +243,22 @@
         </div>
 
         <div class="steps-4">
-          <div class="step-card">
+          <div class="step-card glass-panel">
             <div class="step-num">01</div>
             <h3>Live 3D Preview</h3>
             <p>Enter your shop name, upload your logo, test ACP sheets, 3D letter depth, and night LED glow in our interactive studio.</p>
           </div>
-          <div class="step-card">
+          <div class="step-card glass-panel">
             <div class="step-num">02</div>
             <h3>Site Measurement</h3>
             <p>Confirm exact facade dimensions, MS frame fabrication specs, and power supply load with instant transparent sq.ft pricing.</p>
           </div>
-          <div class="step-card">
+          <div class="step-card glass-panel">
             <div class="step-num">03</div>
             <h3>CNC &amp; Laser Craft</h3>
             <p>Computer-routed ACP panels, laser-cut virgin acrylic/304 SS letters, and sealed waterproof IP67 LED modules.</p>
           </div>
-          <div class="step-card">
+          <div class="step-card glass-panel">
             <div class="step-num">04</div>
             <h3>Clean Installation</h3>
             <p>Weather-sealed silicone grouting, concealed MeanWell SMPS drivers, and final night-glow quality inspection.</p>
@@ -230,13 +272,13 @@
       <div class="container contact-grid">
         <div>
           <p class="eyebrow">REQUEST FACTORY QUOTE</p>
-          <h2 style="font-family:var(--font-display);font-size:2.3rem;line-height:1.15;margin:0 0 14px;">
+          <h2 style="font-family:var(--font-display);font-size:clamp(2rem,3.4vw,2.7rem);line-height:1.12;letter-spacing:-0.03em;margin:0 0 14px;color:#ffffff;">
             Ready to upgrade your storefront?
           </h2>
-          <p style="color:var(--ink-secondary);margin:0 0 22px;">
+          <p style="color:var(--ink-secondary);margin:0 0 24px;">
             Share your board size or launch the <strong>3D Live Signboard Studio</strong> first to download a visual mockup and get an instant INR price estimate.
           </p>
-          <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px;color:var(--ink-secondary);margin-bottom:24px;">
+          <div class="contact-meta">
             <div><strong>Workshop:</strong> Sector 18 Industrial Area · Pan-India Shipping &amp; Installation</div>
             <div><strong>Hours:</strong> Mon – Sat, 9:30 AM – 7:30 PM IST</div>
             <div><strong>Support:</strong> +91 98100 00000 · quotes@nanohgalaxysignage.in</div>
@@ -244,7 +286,7 @@
           <a href="./studio.html" class="btn btn-gold">Open 3D Live Signboard Studio →</a>
         </div>
 
-        <form class="contact-form" id="quote-form">
+        <form class="contact-form glass-panel" id="quote-form">
           <div class="form-field">
             <label for="q-name">Your Name / Shop Name</label>
             <input id="q-name" type="text" placeholder="e.g. Rajesh Verma — Verma Electronics" required />
@@ -267,7 +309,7 @@
             <label for="q-notes">Approx. Size &amp; City</label>
             <textarea id="q-notes" rows="3" placeholder="e.g. 12ft × 4ft signboard in Delhi NCR"></textarea>
           </div>
-          <button type="submit" class="btn btn-primary" id="q-submit-btn">Request Free Quote</button>
+          <button type="submit" class="btn btn-gold" id="q-submit-btn">Request Free Quote</button>
         </form>
       </div>
     </section>
@@ -291,7 +333,26 @@
       e.preventDefault();
       const btn = document.getElementById("q-submit-btn");
       btn.textContent = "Quote Request Received ✓";
-      btn.style.background = "#0f6e56";
+      btn.style.background = "#10b981";
+      btn.style.color = "#ffffff";
+    });
+
+    const video = document.getElementById("hero-bg-video");
+    const toggleBtn = document.getElementById("btn-video-toggle");
+    const toggleIcon = document.getElementById("video-toggle-icon");
+    const toggleText = document.getElementById("video-toggle-text");
+    toggleBtn.addEventListener("click", () => {
+      if (video.paused) {
+        video.play();
+        toggleIcon.textContent = "❚❚";
+        toggleText.textContent = "Pause Video";
+        toggleBtn.setAttribute("aria-label", "Pause background video");
+      } else {
+        video.pause();
+        toggleIcon.textContent = "▶";
+        toggleText.textContent = "Play Video";
+        toggleBtn.setAttribute("aria-label", "Play background video");
+      }
     });
   </script>
 </body>
