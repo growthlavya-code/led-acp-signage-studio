@@ -15,36 +15,58 @@ import {
   FileText,
 } from "lucide-react";
 import { SITE_INFO, withBasePath } from "@/data/site";
+import { CMS_UPDATED_EVENT, fetchPublishedCmsData } from "@/lib/cms-live";
+import { safeMediaUrl } from "@/lib/security";
 
 interface CustomNavPage {
   slug: string;
   navLabel: string;
 }
 
+const BUILTIN_SLUGS = new Set(["home", "products", "materials", "projects", "contact"]);
+
 export default function SiteHeader() {
   const pathname = usePathname() || "/";
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [brandName, setBrandName] = useState(SITE_INFO.brandName);
+  const [brandLogo, setBrandLogo] = useState(withBasePath(SITE_INFO.logo));
   const [customPages, setCustomPages] = useState<CustomNavPage[]>([]);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("namho_galaxy_cms_v3");
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (parsed?.brand?.name) setBrandName(parsed.brand.name);
-      if (Array.isArray(parsed?.pages)) {
-        const extras = parsed.pages
-          .filter((p: { isCustom?: boolean; showInNav?: boolean }) => p.isCustom && p.showInNav)
-          .map((p: { slug: string; navLabel?: string; title?: string }) => ({
+    let active = true;
+    const sync = async (force = false) => {
+      const data = await fetchPublishedCmsData(force);
+      if (!active) return;
+      if (!data) {
+        setBrandName(SITE_INFO.brandName);
+        setBrandLogo(withBasePath(SITE_INFO.logo));
+        setCustomPages([]);
+        return;
+      }
+      if (data.brand?.name) setBrandName(data.brand.name);
+      if (data.brand?.logo) {
+        const cleanLogo = safeMediaUrl(data.brand.logo, withBasePath(SITE_INFO.logo));
+        setBrandLogo(cleanLogo);
+      }
+      if (Array.isArray(data.pages)) {
+        const extras = data.pages
+          .filter((p) => p.navVisible && !BUILTIN_SLUGS.has(p.slug))
+          .map((p) => ({
             slug: p.slug,
-            navLabel: p.navLabel || p.title || p.slug,
+            navLabel: p.title || p.slug,
           }));
         setCustomPages(extras);
       }
-    } catch {
-      // ignore localStorage read errors
-    }
+    };
+    sync(false);
+    const onUpdated = () => sync(true);
+    window.addEventListener(CMS_UPDATED_EVENT, onUpdated);
+    window.addEventListener("storage", onUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener(CMS_UPDATED_EVENT, onUpdated);
+      window.removeEventListener("storage", onUpdated);
+    };
   }, [pathname]);
 
   const isActive = (href: string) => {
@@ -59,7 +81,7 @@ export default function SiteHeader() {
         <Link href="/" className="brand-logo" aria-label={`${brandName} Home`}>
           <span className="brand-logo-pill">
             <img
-              src={withBasePath(SITE_INFO.logo)}
+              src={brandLogo}
               alt={`${brandName} — Est. ${SITE_INFO.established}`}
               className="brand-logo-img"
             />

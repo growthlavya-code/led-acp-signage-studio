@@ -19,6 +19,7 @@ import AnatomyDiagram from "@/components/AnatomyDiagram";
 import GoogleReviewsSection from "@/components/GoogleReviewsSection";
 import ClientLogosMarquee from "@/components/ClientLogosMarquee";
 import { DynamicExperience, DynamicYear } from "@/components/DynamicYear";
+import CmsPublishedPageWrapper from "@/components/CmsPublishedPageWrapper";
 
 const HOME_FAQS = [
   {
@@ -56,7 +57,7 @@ export default function HomePage() {
   };
 
   return (
-    <>
+    <CmsPublishedPageWrapper slug="home">
       <SiteHeader />
 
       <main>
@@ -347,6 +348,6 @@ export default function HomePage() {
 
       <SiteFooter />
       <WhatsAppFab />
-    </>
+    </CmsPublishedPageWrapper>
   );
 }

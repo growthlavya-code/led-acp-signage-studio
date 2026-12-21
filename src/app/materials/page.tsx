@@ -14,6 +14,7 @@ import WhatsAppFab from "@/components/WhatsAppFab";
 import LightingDiagram from "@/components/LightingDiagram";
 import AnatomyDiagram from "@/components/AnatomyDiagram";
 import { DynamicYear } from "@/components/DynamicYear";
+import CmsPublishedPageWrapper from "@/components/CmsPublishedPageWrapper";
 
 export async function generateMetadata(): Promise<Metadata> {
   const year = getCurrentYear();
@@ -94,7 +95,7 @@ const MATERIAL_SHOWCASE = [
 
 export default function MaterialsPage() {
   return (
-    <>
+    <CmsPublishedPageWrapper slug="materials">
       <SiteHeader />
       <main>
         <section className="page-banner">
@@ -306,6 +307,6 @@ export default function MaterialsPage() {
       </main>
       <SiteFooter />
       <WhatsAppFab message="Hi Namho Galaxy Signage, please share your ACP & 3D LED material specs & custom quote!" />
-    </>
+    </CmsPublishedPageWrapper>
   );
 }

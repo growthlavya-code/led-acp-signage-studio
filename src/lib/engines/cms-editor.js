@@ -13,6 +13,8 @@ import {
   renderSectionMarkup
 } from "./cms-renderer";
 import { safeMediaUrl } from "@/lib/security";
+import { withBasePath } from "@/data/site";
+import { invalidateCmsLiveCache } from "@/lib/cms-live";
 
 export function initCmsEditorEngine() {
   const shell = document.querySelector(".cms-shell");
@@ -1009,14 +1011,63 @@ btnInspDel.addEventListener("click", () => {
   toast("Section deleted");
 });
 
-// Save & Publish to Live Website (localStorage live sync)
-btnPublish.addEventListener("click", () => {
+// Real Live Publish helper: persists to server /api/cms (for ALL visitors) + localStorage (instant preview)
+async function publishLive(customMsg = null) {
+  const prevText = btnPublish.textContent;
+  btnPublish.disabled = true;
+  btnPublish.textContent = "Publishing…";
   try {
-    store.publishToStorage();
-    toast("Published live! Open Live Site to view your updated pages.");
-  } catch {
-    toast("Storage limit reached — try smaller photo sizes or use image URLs.");
+    store.data.publishedAt = Date.now();
+    try {
+      store.publishToStorage();
+    } catch {
+      // localStorage quota hit — server publish can still succeed up to 4.5MB
+    }
+    invalidateCmsLiveCache();
+
+    let serverMode = "static";
+    let serverErr = "";
+    try {
+      const res = await fetch(withBasePath("/api/cms/"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ action: "publish", data: store.data })
+      });
+      if (res.ok) {
+        serverMode = "live";
+      } else if (res.status === 401) {
+        serverMode = "auth-expired";
+      } else if (res.status === 413) {
+        serverMode = "too-large";
+        const j = await res.json().catch(() => ({}));
+        serverErr = j.error || "Photos too large (max 4.5MB total).";
+      } else if (res.status >= 500) {
+        serverMode = "error";
+        const j = await res.json().catch(() => ({}));
+        serverErr = j.error || "Server publish failed.";
+      }
+    } catch {
+      serverMode = "static";
+    }
+
+    if (serverMode === "live") {
+      toast(customMsg || "✓ Published LIVE on website! Sabhi visitors ko ab updated site dikhegi.");
+    } else if (serverMode === "auth-expired") {
+      toast("Session expired — please Logout & Sign In again to publish live to all visitors.");
+    } else if (serverMode === "too-large" || serverMode === "error") {
+      toast(serverErr || "Saved locally, but live server publish failed.");
+    } else {
+      toast(customMsg || "✓ Published in this browser! Global live deploy ke liye namhogalaxysignage.com/admin-cms/ par Publish karein.");
+    }
+  } finally {
+    btnPublish.disabled = false;
+    btnPublish.textContent = prevText;
   }
+}
+
+btnPublish.addEventListener("click", () => {
+  publishLive();
 });
 
 // Add New Page Modal
@@ -1036,9 +1087,8 @@ formNewPage.addEventListener("submit", (e) => {
   const template = document.getElementById("np-tpl").value;
   if (!title) return;
   const created = store.addPage({ title, slug, template });
-  store.publishToStorage();
   modalNewPage.hidden = true;
-  toast(`Created new page "${created.title}" & added to navbar`);
+  publishLive(`✓ Created & published "${created.title}" live!`);
 });
 
 // Export Page HTML Modal
@@ -1090,8 +1140,7 @@ inpImportJson.addEventListener("change", () => {
   rd.onload = () => {
     try {
       store.importJSON(JSON.parse(String(rd.result)));
-      store.publishToStorage();
-      toast("Restored CMS backup & published live");
+      publishLive("✓ Restored CMS backup & published live!");
     } catch (err) {
       toast(err.message || "Invalid JSON");
     }
@@ -1099,9 +1148,20 @@ inpImportJson.addEventListener("change", () => {
   rd.readAsText(file);
   inpImportJson.value = "";
 });
-document.getElementById("btn-reset-cms").addEventListener("click", () => {
+document.getElementById("btn-reset-cms").addEventListener("click", async () => {
   store.resetToFactoryDefault();
-  toast("Reset to default Namho Galaxy Signage data");
+  invalidateCmsLiveCache();
+  try {
+    await fetch(withBasePath("/api/cms/"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ action: "reset" })
+    });
+  } catch {
+    // ignore on static host
+  }
+  toast("✓ Reset to default Namho Galaxy Signage website (live restored)");
 });
 
 // Keyboard shortcuts
@@ -1119,16 +1179,38 @@ document.addEventListener("keydown", (e) => {
     else store.undo();
   } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
     e.preventDefault();
-    store.publishToStorage();
-    toast("Published live!");
+    publishLive();
   }
 });
 
-// Bootstrap
+// Bootstrap + Hydrate latest live server CMS data if newer than localStorage
 buildSectionCatalog();
 renderBrandForm();
 renderPagesPanel();
 store.notify({ source: "init" });
+
+(async () => {
+  try {
+    const res = await fetch(withBasePath("/api/cms/"), {
+      method: "GET",
+      cache: "no-store",
+      credentials: "same-origin"
+    });
+    if (!res.ok) return;
+    const json = await res.json();
+    if (json?.published && json.data) {
+      const serverTs = Number(json.data.publishedAt || 0);
+      const localTs = Number(store.data?.publishedAt || 0);
+      if (serverTs > localTs) {
+        store.importJSON(json.data);
+        renderBrandForm();
+        toast("Loaded latest live published website into CMS");
+      }
+    }
+  } catch {
+    // static host fallback
+  }
+})();
 
   return () => {};
 }

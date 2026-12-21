@@ -10,6 +10,7 @@ import GoogleReviewsSection from "@/components/GoogleReviewsSection";
 import SocialLinksBar from "@/components/SocialLinksBar";
 
 import { sanitizeTextInput } from "@/lib/security";
+import CmsPublishedPageWrapper from "@/components/CmsPublishedPageWrapper";
 
 export default function ContactPage() {
   const [name, setName] = useState("");
@@ -58,7 +59,7 @@ Notes: ${cleanNotes || "-"}`;
   };
 
   return (
-    <>
+    <CmsPublishedPageWrapper slug="contact">
       <SiteHeader />
       <main>
         <section className="page-banner">
@@ -185,6 +186,6 @@ Notes: ${cleanNotes || "-"}`;
       </main>
       <SiteFooter />
       <WhatsAppFab message="Hi Namho Galaxy Signage, I want to book a site measurement and quote!" />
-    </>
+    </CmsPublishedPageWrapper>
   );
 }

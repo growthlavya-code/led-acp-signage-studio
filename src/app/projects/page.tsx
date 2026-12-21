@@ -7,6 +7,7 @@ import { withBasePath, buildWhatsAppUrl } from "@/data/site";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
+import CmsPublishedPageWrapper from "@/components/CmsPublishedPageWrapper";
 
 const PROJECTS = [
   {
@@ -43,7 +44,7 @@ export default function ProjectsPage() {
   const visible = filter === "all" ? PROJECTS : PROJECTS.filter((p) => p.cat === filter);
 
   return (
-    <>
+    <CmsPublishedPageWrapper slug="projects">
       <SiteHeader />
       <main>
         <section className="page-banner">
@@ -131,6 +132,6 @@ export default function ProjectsPage() {
       </main>
       <SiteFooter />
       <WhatsAppFab message="Hi Namho Galaxy Signage, I saw your installed boards and want a similar signboard!" />
-    </>
+    </CmsPublishedPageWrapper>
   );
 }

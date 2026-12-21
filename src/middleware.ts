@@ -110,7 +110,9 @@ export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const fullTarget = `${pathname}${search}`;
   const isPrivateAdmin =
-    pathname.startsWith("/admin-cms") || pathname.startsWith("/cms");
+    pathname.startsWith("/admin-cms") ||
+    pathname.startsWith("/cms") ||
+    (pathname.startsWith("/api/cms") && req.method !== "GET");
 
   // 2. Reject abusive URL lengths (Buffer/ReDoS/Log flood prevention)
   if (fullTarget.length > 2048) {

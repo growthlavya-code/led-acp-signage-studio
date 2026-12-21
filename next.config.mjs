@@ -40,6 +40,9 @@ const SECURITY_HEADERS = [
 
 const nextConfig = {
   ...(isStaticExport ? { output: "export" } : {}),
+  pageExtensions: isStaticExport
+    ? ["tsx", "ts", "jsx", "js"]
+    : ["tsx", "ts", "jsx", "js", "node.ts"],
   trailingSlash: true,
   basePath,
   assetPrefix: basePath || undefined,

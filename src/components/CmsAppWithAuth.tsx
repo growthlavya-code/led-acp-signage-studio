@@ -306,7 +306,31 @@ export default function CmsAppWithAuth() {
 
     setSubmitting(true);
     try {
-      const ok = await verifyLogin(adminId, password);
+      let ok = false;
+      // Try real server-side authentication first (sets HttpOnly signed session cookie for global live publish)
+      try {
+        const res = await fetch(withBasePath("/api/cms/"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            action: "login",
+            adminId: adminId.trim().toLowerCase(),
+            password,
+          }),
+        });
+        if (res.ok) {
+          ok = true;
+        } else if (res.status === 401) {
+          ok = false;
+        } else {
+          // Static host (404/405): fall back to client PBKDF2 check
+          ok = await verifyLogin(adminId, password);
+        }
+      } catch {
+        ok = await verifyLogin(adminId, password);
+      }
+
       if (ok) {
         writeLockout({ fails: 0, lockedUntil: 0 });
         sessionStorage.setItem(
@@ -342,6 +366,12 @@ export default function CmsAppWithAuth() {
 
   const handleLogout = () => {
     sessionStorage.removeItem(AUTH_SESSION_KEY);
+    fetch(withBasePath("/api/cms/"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ action: "logout" }),
+    }).catch(() => {});
     setAuthed(false);
     setAdminId("");
     setPassword("");
@@ -360,12 +390,6 @@ export default function CmsAppWithAuth() {
       }
     })();
 
-    const currentValid = await verifyLogin(activeId, currentPass);
-    if (!currentValid) {
-      setPwMsg("Current password is incorrect.");
-      return;
-    }
-
     if (!newId.trim() || newId.trim().length < 4) {
       setPwMsg("Admin ID must be at least 4 characters.");
       return;
@@ -381,6 +405,40 @@ export default function CmsAppWithAuth() {
     }
 
     const cleanId = newId.trim().toLowerCase();
+
+    // Sync password change to server API if available
+    try {
+      const res = await fetch(withBasePath("/api/cms/"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          action: "change-password",
+          currentPassword: currentPass,
+          newAdminId: cleanId,
+          newPassword: newPass,
+        }),
+      });
+      if (res.status === 401 || res.status === 400) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        setPwMsg(errJson.error || "Current password is incorrect.");
+        return;
+      }
+      if (!res.ok) {
+        const currentValid = await verifyLogin(activeId, currentPass);
+        if (!currentValid) {
+          setPwMsg("Current password is incorrect.");
+          return;
+        }
+      }
+    } catch {
+      const currentValid = await verifyLogin(activeId, currentPass);
+      if (!currentValid) {
+        setPwMsg("Current password is incorrect.");
+        return;
+      }
+    }
+
     const salt = generateSaltHex();
     const payload = `${cleanId}::${newPass}`;
     const pbkdf2 = await derivePbkdf2Hex(payload, salt, PBKDF2_ITERATIONS);
