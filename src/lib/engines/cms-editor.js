@@ -1407,19 +1407,29 @@ inpImportJson.addEventListener("change", () => {
   inpImportJson.value = "";
 });
 document.getElementById("btn-reset-cms").addEventListener("click", async () => {
+  const ok = window.confirm(
+    "Reset entire live website back to factory default? This will erase your published CMS changes."
+  );
+  if (!ok) return;
   store.resetToFactoryDefault();
+  userHasEdited = false;
   invalidateCmsLiveCache();
   try {
-    await fetch(withBasePath("/api/cms/"), {
+    const res = await fetch(withBasePath("/api/cms/"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "same-origin",
       body: JSON.stringify({ action: "reset" })
     });
+    if (res.status === 401) {
+      toast("Session expired — please sign in again to reset live server.", 5000);
+      window.dispatchEvent(new Event("namho-cms-reauth"));
+      return;
+    }
   } catch {
     // ignore on static host
   }
-  toast("✓ Reset to default Namho Galaxy Signage website (live restored)");
+  toast("✓ Reset to default Namho Galaxy Signage website (live restored)", 4000);
 });
 
 // Keyboard shortcuts

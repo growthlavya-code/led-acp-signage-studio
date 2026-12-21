@@ -2,41 +2,50 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { SITE_INFO, buildWhatsAppUrl, withBasePath } from "@/data/site";
+import { SITE_INFO, withBasePath } from "@/data/site";
 import { DynamicYear } from "./DynamicYear";
 import SocialLinksBar from "./SocialLinksBar";
 import { CMS_UPDATED_EVENT, fetchPublishedCmsData } from "@/lib/cms-live";
 import { safeMediaUrl } from "@/lib/security";
 
+const DEFAULT_FOOTER_BRAND = {
+  name: SITE_INFO.brandName,
+  logo: withBasePath(SITE_INFO.logo),
+  gst: SITE_INFO.gstNumber,
+  phonePrimary: SITE_INFO.phonePrimary,
+  phoneSecondary: SITE_INFO.phoneSecondary,
+  whatsappDigits: SITE_INFO.whatsappNumber,
+  addressJodhpur: "E-408, Rameshwar Nagar, Basni 1st Phase, Jodhpur 342005",
+  addressPali: "Naju Plaza, Opp. New Bus Stand, Pali 306401",
+  addressMumbai: "Samhita Complex, A K Road, Kurla, Mumbai 400072",
+};
+
 export default function SiteFooter() {
-  const [brand, setBrand] = useState({
-    name: SITE_INFO.brandName,
-    logo: withBasePath(SITE_INFO.logo),
-    gst: SITE_INFO.gstNumber,
-    phonePrimary: SITE_INFO.phonePrimary,
-    phoneSecondary: SITE_INFO.phoneSecondary,
-    addressJodhpur:
-      "E-408, Rameshwar Nagar, Basni 1st Phase, Jodhpur 342005",
-    addressPali: "Naju Plaza, Opp. New Bus Stand, Pali 306401",
-    addressMumbai: "Samhita Complex, A K Road, Kurla, Mumbai 400072",
-  });
+  const [brand, setBrand] = useState(DEFAULT_FOOTER_BRAND);
 
   useEffect(() => {
     let active = true;
     const sync = async (force = false) => {
       const data = await fetchPublishedCmsData(force);
-      if (!active || !data?.brand) return;
+      if (!active) return;
+      if (!data?.brand) {
+        setBrand(DEFAULT_FOOTER_BRAND);
+        return;
+      }
       const b = data.brand;
-      setBrand((prev) => ({
-        name: b.name || prev.name,
-        logo: b.logo ? safeMediaUrl(b.logo, prev.logo) : prev.logo,
-        gst: b.gst || prev.gst,
-        phonePrimary: b.phonePrimary || prev.phonePrimary,
-        phoneSecondary: b.phoneOffice || prev.phoneSecondary,
-        addressJodhpur: b.addressJodhpur || prev.addressJodhpur,
-        addressPali: b.addressPali || prev.addressPali,
-        addressMumbai: b.addressMumbai || prev.addressMumbai,
-      }));
+      setBrand({
+        name: b.name || DEFAULT_FOOTER_BRAND.name,
+        logo: b.logo ? safeMediaUrl(b.logo, DEFAULT_FOOTER_BRAND.logo) : DEFAULT_FOOTER_BRAND.logo,
+        gst: b.gst || DEFAULT_FOOTER_BRAND.gst,
+        phonePrimary: b.phonePrimary || DEFAULT_FOOTER_BRAND.phonePrimary,
+        phoneSecondary: b.phoneOffice || DEFAULT_FOOTER_BRAND.phoneSecondary,
+        whatsappDigits:
+          String(b.whatsappDigits || b.phonePrimary || DEFAULT_FOOTER_BRAND.whatsappDigits).replace(/\D/g, "") ||
+          DEFAULT_FOOTER_BRAND.whatsappDigits,
+        addressJodhpur: b.addressJodhpur || DEFAULT_FOOTER_BRAND.addressJodhpur,
+        addressPali: b.addressPali || DEFAULT_FOOTER_BRAND.addressPali,
+        addressMumbai: b.addressMumbai || DEFAULT_FOOTER_BRAND.addressMumbai,
+      });
     };
     sync(false);
     const onUpdated = () => sync(true);
@@ -121,7 +130,7 @@ export default function SiteFooter() {
               </li>
               <li>
                 <a
-                  href={buildWhatsAppUrl("Hi Namho Galaxy Signage, I want a quote for a custom LED & ACP signboard.")}
+                  href={`https://wa.me/${brand.whatsappDigits}?text=${encodeURIComponent(`Hi ${brand.name}, I want a quote for a custom LED & ACP signboard.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ color: "#25d366", fontWeight: 700 }}
