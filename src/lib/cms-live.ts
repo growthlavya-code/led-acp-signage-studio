@@ -126,3 +126,77 @@ export async function fetchPublishedCmsData(force = false): Promise<PublishedCms
 
   return inFlight;
 }
+
+/**
+ * Wires interactive controls inside dangerouslySetInnerHTML-rendered CMS sections
+ * (Anatomy layer switcher, Projects category filters, and Contact WhatsApp quote form).
+ */
+export function attachCmsLiveInteractions(
+  root: HTMLElement | null,
+  brand?: PublishedCmsBrand
+): () => void {
+  if (!root) return () => {};
+
+  const onClick = (ev: MouseEvent) => {
+    const target = ev.target as HTMLElement | null;
+    if (!target) return;
+
+    // 1. Anatomy 5-layer diagram buttons
+    const layerBtn = target.closest<HTMLElement>("[data-layer-btn]");
+    if (layerBtn) {
+      const section = layerBtn.closest("section");
+      const layerId = layerBtn.dataset.layerBtn;
+      if (section && layerId) {
+        section.querySelectorAll<HTMLElement>("[data-layer-btn]").forEach((b) => {
+          b.classList.toggle("is-active", b === layerBtn);
+        });
+        section.querySelectorAll<SVGElement>("[data-svg-layer]").forEach((g) => {
+          g.classList.toggle("is-active", g.getAttribute("data-svg-layer") === layerId);
+        });
+      }
+      return;
+    }
+
+    // 2. Projects Gallery filter buttons
+    const filterBtn = target.closest<HTMLElement>("[data-filter]");
+    if (filterBtn) {
+      const section = filterBtn.closest("section");
+      const filter = filterBtn.dataset.filter || "all";
+      if (section) {
+        section.querySelectorAll<HTMLElement>("[data-filter]").forEach((b) => {
+          b.classList.toggle("is-active", b === filterBtn);
+        });
+        section.querySelectorAll<HTMLElement>("[data-category]").forEach((card) => {
+          const cat = card.dataset.category || "";
+          card.style.display = filter === "all" || cat === filter ? "" : "none";
+        });
+      }
+    }
+  };
+
+  const onSubmit = (ev: Event) => {
+    const form = (ev.target as HTMLElement | null)?.closest<HTMLFormElement>("#quote-form");
+    if (!form) return;
+    ev.preventDefault();
+    const name = (form.querySelector<HTMLInputElement>("#q-name")?.value || "").trim();
+    const phone = (form.querySelector<HTMLInputElement>("#q-phone")?.value || "").trim();
+    const type = (form.querySelector<HTMLSelectElement>("#q-type")?.value || "LED & ACP Sign Board").trim();
+    const notes = (form.querySelector<HTMLTextAreaElement>("#q-notes")?.value || "").trim();
+    const waDigits = String(brand?.whatsappDigits || "917688817000").replace(/\D/g, "") || "917688817000";
+    const msg = `Hi ${brand?.name || "Namho Galaxy Signage"}, Quote Request:%0AName/Shop: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0ABoard Type: ${encodeURIComponent(type)}%0ADetails: ${encodeURIComponent(notes)}`;
+    const waUrl = `https://wa.me/${waDigits}?text=${msg}`;
+    const directLink = form.querySelector<HTMLAnchorElement>("#q-wa-direct");
+    if (directLink) {
+      directLink.href = waUrl;
+      directLink.hidden = false;
+    }
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  };
+
+  root.addEventListener("click", onClick);
+  root.addEventListener("submit", onSubmit);
+  return () => {
+    root.removeEventListener("click", onClick);
+    root.removeEventListener("submit", onSubmit);
+  };
+}

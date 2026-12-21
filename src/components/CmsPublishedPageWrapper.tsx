@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
+  attachCmsLiveInteractions,
   CMS_UPDATED_EVENT,
   fetchPublishedCmsData,
   type PublishedCmsData,
@@ -30,6 +31,7 @@ export default function CmsPublishedPageWrapper({
   children,
 }: CmsPublishedPageWrapperProps) {
   const [cmsData, setCmsData] = useState<PublishedCmsData | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -57,6 +59,11 @@ export default function CmsPublishedPageWrapper({
     }
   }, [page?.seoTitle]);
 
+  useEffect(() => {
+    if (!cmsData || !page) return;
+    return attachCmsLiveInteractions(mainRef.current, cmsData.brand);
+  }, [cmsData, page]);
+
   if (!cmsData || !page) {
     return <>{children}</>;
   }
@@ -77,7 +84,7 @@ export default function CmsPublishedPageWrapper({
   return (
     <>
       <SiteHeader />
-      <main>
+      <main ref={mainRef}>
         <div
           dangerouslySetInnerHTML={{ __html: renderHtml(heroOrTopSections) }}
         />

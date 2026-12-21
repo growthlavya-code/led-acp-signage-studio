@@ -144,19 +144,30 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    // Basic same-origin CSRF check on POST mutations
+    // Same-origin CSRF check on POST mutations (reverse-proxy aware for Hostinger/Cloudflare)
     const origin = req.headers.get("origin");
-    const host = req.headers.get("host");
-    if (origin && host) {
+    const forwardedHost = (req.headers.get("x-forwarded-host") || "").split(",")[0].trim();
+    const directHost = (req.headers.get("host") || "").split(",")[0].trim();
+    const allowedHosts = new Set(
+      [forwardedHost, directHost]
+        .filter(Boolean)
+        .flatMap((h) => [h.toLowerCase(), h.toLowerCase().replace(/^www\./, "")])
+    );
+    if (origin && allowedHosts.size > 0) {
       try {
-        const originHost = new URL(origin).host;
-        if (originHost !== host) {
+        const originHost = new URL(origin).host.toLowerCase();
+        const originApex = originHost.replace(/^www\./, "");
+        if (!allowedHosts.has(originHost) && !allowedHosts.has(originApex)) {
           return NextResponse.json({ ok: false, error: "Invalid origin" }, { status: 403 });
         }
       } catch {
         return NextResponse.json({ ok: false, error: "Invalid origin" }, { status: 403 });
       }
     }
+
+    const isHttps =
+      req.nextUrl.protocol === "https:" ||
+      (req.headers.get("x-forwarded-proto") || "").split(",")[0].trim().toLowerCase() === "https";
 
     const rawBody = await req.text();
     if (rawBody.length > MAX_PAYLOAD_BYTES) {
@@ -191,7 +202,7 @@ export async function POST(req: NextRequest) {
       res.cookies.set(SESSION_COOKIE, token, {
         httpOnly: true,
         sameSite: "strict",
-        secure: req.nextUrl.protocol === "https:",
+        secure: isHttps,
         path: "/",
         maxAge: Math.floor(SESSION_TTL_MS / 1000),
       });
@@ -204,7 +215,7 @@ export async function POST(req: NextRequest) {
       res.cookies.set(SESSION_COOKIE, "", {
         httpOnly: true,
         sameSite: "strict",
-        secure: req.nextUrl.protocol === "https:",
+        secure: isHttps,
         path: "/",
         maxAge: 0,
       });
@@ -302,7 +313,7 @@ export async function POST(req: NextRequest) {
       res.cookies.set(SESSION_COOKIE, signSessionToken(nextId), {
         httpOnly: true,
         sameSite: "strict",
-        secure: req.nextUrl.protocol === "https:",
+        secure: isHttps,
         path: "/",
         maxAge: Math.floor(SESSION_TTL_MS / 1000),
       });

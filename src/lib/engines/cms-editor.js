@@ -82,10 +82,11 @@ function el(tag, attrs = {}, children = []) {
   return n;
 }
 
-function fieldInput(label, val, onChange, { area = false, rows = 3, type = "text", placeholder = "" } = {}) {
+function fieldInput(label, val, onChange, { area = false, rows = 3, type = "text", placeholder = "", inspKey = "" } = {}) {
   const inp = el(area ? "textarea" : "input", {
     className: area ? "cms-textarea" : "cms-input",
     ...(area ? { rows } : { type }),
+    ...(inspKey ? { "data-insp-key": inspKey } : {}),
     placeholder
   });
   inp.value = val ?? "";
@@ -275,6 +276,15 @@ function fieldGroup(title, children, actionNode = null) {
 // =========================================================================
 // RENDER LEFT PANEL: SECTIONS CATALOG, OUTLINE, PAGES & SITE INFO
 // =========================================================================
+function revealAndFocusSection(secId, toastMsg = null) {
+  if (toastMsg) toast(toastMsg);
+  requestAnimationFrame(() => {
+    const selEl = canvasEl.querySelector(`[data-cms-sec="${secId}"]`);
+    if (selEl) selEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    focusInspectorEditor();
+  });
+}
+
 function buildSectionCatalog() {
   catalogBox.innerHTML = "";
   SECTION_TYPES.forEach((st) => {
@@ -282,9 +292,9 @@ function buildSectionCatalog() {
       type: "button",
       className: "cms-catalog-btn",
       onClick: () => {
-        store.addSection(st.type);
+        const added = store.addSection(st.type);
         catalogBox.hidden = true;
-        toast(`Added ${st.label}`);
+        if (added) revealAndFocusSection(added.id, `Added ${st.label} — edit text directly or in right panel`);
       }
     }, [el("strong", { text: `+ ${st.label}` }), el("span", { text: st.desc })]);
     catalogBox.appendChild(btn);
@@ -335,8 +345,8 @@ function renderSectionsOutline() {
       if (act) {
         e.stopPropagation();
         if (act === "dup") {
-          store.duplicateSection(sec.id);
-          toast("Section duplicated");
+          const copy = store.duplicateSection(sec.id);
+          if (copy) revealAndFocusSection(copy.id, "Section duplicated — edit text now");
         }
         if (act === "vis") store.toggleSectionVisibility(sec.id);
         if (act === "del") {
@@ -494,13 +504,13 @@ function focusInspectorEditor(itemIdx = null, { focusPhotoKey = null, openFileDi
         repCard.scrollIntoView({ behavior: "smooth", block: "center" });
         repCard.classList.add("is-flash");
         setTimeout(() => repCard.classList.remove("is-flash"), 1100);
-        const inp = repCard.querySelector("input, textarea");
+        const inp = repCard.querySelector("[data-insp-key], input:not([type='file']), textarea");
         if (inp) inp.focus();
         return;
       }
     }
     inspBody.scrollTop = 0;
-    const firstInput = inspBody.querySelector("input:not([type='file']), textarea");
+    const firstInput = inspBody.querySelector("[data-insp-key], input:not([type='file']), textarea");
     if (firstInput) {
       firstInput.focus();
       firstInput.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -564,12 +574,8 @@ function renderCanvas() {
         toast(sec.hidden ? "Section shown" : "Section hidden");
       }
       if (act === "dup") {
-        store.duplicateSection(sec.id);
-        toast(`Duplicated ${getSectionLabel(sec.type)}`);
-        requestAnimationFrame(() => {
-          const selEl = canvasEl.querySelector(`.cms-canvas-wrap.is-selected`);
-          if (selEl) selEl.scrollIntoView({ behavior: "smooth", block: "center" });
-        });
+        const copy = store.duplicateSection(sec.id);
+        if (copy) revealAndFocusSection(copy.id, `Duplicated ${getSectionLabel(sec.type)} — edit text now`);
       }
       if (act === "copy") {
         if (store.copyStyle(sec.id)) toast("Style copied");
@@ -586,58 +592,9 @@ function renderCanvas() {
     rail.appendChild(handle);
 
     const content = document.createElement("div");
+    content.className = "cms-sec-content";
     content.innerHTML = renderSectionMarkup(sec, store.data.brand, { editable: true });
-    content.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
-    content.querySelectorAll("form").forEach((f) => f.addEventListener("submit", (e) => e.preventDefault()));
-    content.querySelectorAll("[data-inline-field]").forEach((node) => {
-      const f = node.dataset.inlineField;
-      node.addEventListener("focus", () => store.selectSection(sec.id));
-      node.addEventListener("blur", () => {
-        const val = node.innerText.trim();
-        if (val !== (sec.data[f] ?? "")) {
-          store.mutateSelected((s) => (s.data[f] = val), { recordHistory: true, rebuildInspector: true });
-        }
-      });
-    });
-
-    // Direct canvas photo replace buttons (Hero Poster & Card Photos)
-    content.querySelectorAll("[data-replace-photo]").forEach((btn) => {
-      btn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const key = btn.dataset.replacePhoto;
-        store.selectSection(sec.id);
-        focusInspectorEditor(null, { focusPhotoKey: key, openFileDialog: false });
-        toast("Upload or choose photo in right panel (Recommended: 1920×1080 px)");
-      });
-    });
-
-    content.querySelectorAll("[data-replace-item-photo]").forEach((btn) => {
-      btn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const itemIdx = Number(btn.dataset.replaceItemPhoto);
-        store.selectSection(sec.id);
-        focusInspectorEditor(itemIdx, { focusPhotoKey: `item-photo-${itemIdx}`, openFileDialog: false });
-        toast(`Replace photo for Item ${itemIdx + 1} in right panel`);
-      });
-    });
-
-    // Click any card/item directly inside a section to select & jump straight to its editor card
-    const cardSelector = "article.feature-card, article.project-card, .trust-card, .step-card, details.faq-item";
-    const cards = Array.from(content.querySelectorAll(cardSelector));
-    cards.forEach((cardNode, cardIdx) => {
-      cardNode.addEventListener("click", (ev) => {
-        if (ev.target.closest("[data-inline-field]") || ev.target.closest("[data-replace-item-photo]")) return;
-        ev.stopPropagation();
-        store.selectSection(sec.id);
-        const explicitIdx = cardNode.dataset.cmsItemIdx !== undefined ? Number(cardNode.dataset.cmsItemIdx) : cardIdx;
-        if (Array.isArray(sec.data?.items) && explicitIdx < sec.data.items.length) {
-          focusInspectorEditor(explicitIdx);
-          toast(`Editing Item ${explicitIdx + 1} in ${getSectionLabel(sec.type)}`);
-        } else {
-          focusInspectorEditor();
-        }
-      });
-    });
+    bindSectionContent(content, sec);
 
     wrap.addEventListener("click", (ev) => {
       if (ev.target.closest("[data-inline-field]") || ev.target.closest("[data-replace-photo]") || ev.target.closest("[data-replace-item-photo]")) return;
@@ -667,6 +624,159 @@ function renderCanvas() {
   canvasEl.appendChild(footerWrap);
 }
 
+const DEFAULT_LIGHTING_FALLBACK = [
+  { diagram: "front", title: "Front-Lit Acrylic LED", description: "Direct bright glow through 3mm virgin cast acrylic with IP67 Samsung/LG LEDs." },
+  { diagram: "halo", title: "SS 304 Halo / Back-Lit", description: "Raised Gold or Rose Gold 304 steel casting a luxury warm 3000K architectural halo." },
+  { diagram: "neon", title: "Silicone Neon Flex", description: "Shatterproof 12V LED neon flex CNC-grooved for cafes, bars & selfie points." }
+];
+
+const MULTILINE_INLINE_FIELDS = new Set(["body", "description", "answer", "quote", "subtitle", "subheading"]);
+
+function bindSectionContent(content, sec) {
+  const secId = sec.id;
+  content.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+  content.querySelectorAll("form").forEach((f) => f.addEventListener("submit", (e) => e.preventDefault()));
+
+  // Live two-way inline text editing for EVERY section field & card item field
+  content.querySelectorAll("[data-inline-field]").forEach((node) => {
+    const f = node.dataset.inlineField;
+    const listKey = node.dataset.inlineList || "";
+    const itemIdx = node.dataset.inlineIdx !== undefined ? Number(node.dataset.inlineIdx) : -1;
+    let recordedThisFocus = false;
+
+    node.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (store.selectedSectionId !== secId) {
+        store.selectSection(secId);
+      }
+    });
+
+    node.addEventListener("focus", () => {
+      recordedThisFocus = false;
+      if (store.selectedSectionId !== secId) {
+        store.selectSection(secId);
+      }
+    });
+
+    node.addEventListener("paste", (ev) => {
+      ev.preventDefault();
+      const plain = (ev.clipboardData || window.clipboardData)?.getData("text/plain") || "";
+      const cleaned = MULTILINE_INLINE_FIELDS.has(f) ? plain : plain.replace(/\r?\n/g, " ");
+      if (document.queryCommandSupported && document.queryCommandSupported("insertText")) {
+        document.execCommand("insertText", false, cleaned);
+      } else {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0) {
+          sel.deleteFromDocument();
+          sel.getRangeAt(0).insertNode(document.createTextNode(cleaned));
+          sel.collapseToEnd();
+        }
+      }
+    });
+
+    node.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && !MULTILINE_INLINE_FIELDS.has(f)) {
+        ev.preventDefault();
+        node.blur();
+      }
+    });
+
+    node.addEventListener("input", () => {
+      const raw = node.innerText || "";
+      const val = MULTILINE_INLINE_FIELDS.has(f)
+        ? raw.replace(/\r\n/g, "\n").trim()
+        : raw.replace(/\r?\n/g, " ").trim();
+
+      store.mutateSectionById(
+        secId,
+        (s) => {
+          if (listKey && itemIdx >= 0) {
+            if (s.type === "lighting-diagram" && listKey === "items" && !Array.isArray(s.data.items)) {
+              s.data.items = JSON.parse(JSON.stringify(DEFAULT_LIGHTING_FALLBACK));
+            }
+            const arr = Array.isArray(s.data[listKey]) ? s.data[listKey] : [];
+            if (!arr[itemIdx]) return;
+            const next = [...arr];
+            next[itemIdx] = { ...arr[itemIdx], [f]: val };
+            s.data[listKey] = next;
+          } else {
+            s.data[f] = val;
+          }
+        },
+        { recordHistory: !recordedThisFocus, skipCanvas: true }
+      );
+      recordedThisFocus = true;
+
+      // Sync matching Right Inspector field in place without rebuilding DOM
+      const inspKey = listKey && itemIdx >= 0 ? `${listKey}:${itemIdx}:${f}` : `field:${f}`;
+      const matchInp = inspBody.querySelector(`[data-insp-key="${inspKey}"]`);
+      if (matchInp && document.activeElement !== matchInp) {
+        matchInp.value = val;
+      }
+    });
+
+    node.addEventListener("blur", () => {
+      recordedThisFocus = false;
+    });
+  });
+
+  // Direct canvas photo replace buttons (Hero Poster & Card Photos)
+  content.querySelectorAll("[data-replace-photo]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const key = btn.dataset.replacePhoto;
+      store.selectSection(secId);
+      focusInspectorEditor(null, { focusPhotoKey: key, openFileDialog: false });
+      toast("Upload or choose photo in right panel (Recommended: 1920×1080 px)");
+    });
+  });
+
+  content.querySelectorAll("[data-replace-item-photo]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const itemIdx = Number(btn.dataset.replaceItemPhoto);
+      store.selectSection(secId);
+      focusInspectorEditor(itemIdx, { focusPhotoKey: `item-photo-${itemIdx}`, openFileDialog: false });
+      toast(`Replace photo for Item ${itemIdx + 1} in right panel`);
+    });
+  });
+
+  // Click any card/item directly inside a section to select & jump straight to its editor card
+  const cardSelector = "article.feature-card, article.project-card, .trust-card, .step-card, .faq-item, .layer-btn";
+  const cards = Array.from(content.querySelectorAll(cardSelector));
+  cards.forEach((cardNode, cardIdx) => {
+    cardNode.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-inline-field]") || ev.target.closest("[data-replace-item-photo]")) return;
+      ev.stopPropagation();
+      store.selectSection(secId);
+      const explicitIdx = cardNode.dataset.cmsItemIdx !== undefined ? Number(cardNode.dataset.cmsItemIdx) : cardIdx;
+      const liveSec = store.getActivePage()?.sections.find((s) => s.id === secId);
+      const list = Array.isArray(liveSec?.data?.items)
+        ? liveSec.data.items
+        : Array.isArray(liveSec?.data?.layers)
+          ? liveSec.data.layers
+          : null;
+      if (list && explicitIdx < list.length) {
+        focusInspectorEditor(explicitIdx);
+        toast(`Editing Item ${explicitIdx + 1} in ${getSectionLabel(sec.type)}`);
+      } else {
+        focusInspectorEditor();
+      }
+    });
+  });
+}
+
+function renderSingleSection(secId) {
+  const page = store.getActivePage();
+  const sec = page?.sections.find((s) => s.id === secId);
+  const wrap = canvasEl.querySelector(`.cms-canvas-wrap[data-cms-sec="${secId}"]`);
+  const content = wrap?.querySelector(".cms-sec-content");
+  if (!sec || !wrap || !content) return false;
+  content.innerHTML = renderSectionMarkup(sec, store.data.brand, { editable: true });
+  bindSectionContent(content, sec);
+  return true;
+}
+
 // =========================================================================
 // RENDER RIGHT ELEMENTOR-STYLE INSPECTOR (CONTENT | STYLE | ADVANCED)
 // =========================================================================
@@ -678,36 +788,70 @@ function renderInspector() {
     inspBody.appendChild(el("p", { style: "color:#78808e;font-size:12px;", text: "Click any section on the scrollable preview or left outline to customize it." }));
     return;
   }
+  const secId = sec.id;
   inspHeading.textContent = `Edit ${getSectionLabel(sec.type)}`;
 
   const setD = (patch, rec = false, rb = false) =>
-    store.mutateSelected((s) => Object.assign(s.data, patch), { recordHistory: rec, rebuildInspector: rb });
+    store.mutateSectionById(secId, (s) => Object.assign(s.data, patch), { recordHistory: rec, rebuildInspector: rb });
   const setS = (patch, rec = false, rb = false) =>
-    store.mutateSelected((s) => Object.assign(s.style, patch), { recordHistory: rec, rebuildInspector: rb });
+    store.mutateSectionById(secId, (s) => Object.assign(s.style, patch), { recordHistory: rec, rebuildInspector: rb });
+
+  // Live-read list item mutator (eliminates stale closure bugs when editing multiple fields on the same card!)
+  const setListItem = (listKey, index, patch, rec = false, rb = false) => {
+    store.mutateSectionById(
+      secId,
+      (s) => {
+        if (s.type === "lighting-diagram" && listKey === "items" && !Array.isArray(s.data.items)) {
+          s.data.items = JSON.parse(JSON.stringify(DEFAULT_LIGHTING_FALLBACK));
+        }
+        const cur = Array.isArray(s.data[listKey]) ? s.data[listKey] : [];
+        if (!cur[index]) return;
+        const next = [...cur];
+        next[index] = { ...cur[index], ...patch };
+        s.data[listKey] = next;
+      },
+      { recordHistory: rec, rebuildInspector: rb }
+    );
+  };
 
   // TAB 1: CONTENT
   if (activeInspTab === "content") {
     const d = sec.data;
     const textFields = [];
-    if ("kicker" in d) textFields.push(fieldInput("Kicker", d.kicker, (v, r) => setD({ kicker: v }, r)));
-    if ("eyebrow" in d) textFields.push(fieldInput("Eyebrow Label", d.eyebrow, (v, r) => setD({ eyebrow: v }, r)));
-    if ("headline" in d) textFields.push(fieldInput("Headline", d.headline, (v, r) => setD({ headline: v }, r), { area: true, rows: 2 }));
-    if ("heading" in d) textFields.push(fieldInput("Section Heading", d.heading, (v, r) => setD({ heading: v }, r), { area: true, rows: 2 }));
-    if ("subtitle" in d) textFields.push(fieldInput("Subtitle", d.subtitle, (v, r) => setD({ subtitle: v }, r), { area: true, rows: 2 }));
-    if ("subheading" in d) textFields.push(fieldInput("Subheading", d.subheading, (v, r) => setD({ subheading: v }, r), { area: true, rows: 2 }));
-    if ("body" in d) textFields.push(fieldInput("Body Text", d.body, (v, r) => setD({ body: v }, r), { area: true, rows: 3 }));
-    if ("ctaLabel" in d) textFields.push(fieldInput("Button Text", d.ctaLabel, (v, r) => setD({ ctaLabel: v }, r)));
-    if ("primaryLabel" in d) {
+    if ("kicker" in d) textFields.push(fieldInput("Kicker", d.kicker, (v, r) => setD({ kicker: v }, r), { inspKey: "field:kicker" }));
+    if ("eyebrow" in d) textFields.push(fieldInput("Eyebrow Label", d.eyebrow, (v, r) => setD({ eyebrow: v }, r), { inspKey: "field:eyebrow" }));
+    if ("headline" in d) textFields.push(fieldInput("Headline", d.headline, (v, r) => setD({ headline: v }, r), { area: true, rows: 2, inspKey: "field:headline" }));
+    if ("heading" in d) textFields.push(fieldInput("Section Heading", d.heading, (v, r) => setD({ heading: v }, r), { area: true, rows: 2, inspKey: "field:heading" }));
+    if ("subtitle" in d) textFields.push(fieldInput("Subtitle", d.subtitle, (v, r) => setD({ subtitle: v }, r), { area: true, rows: 2, inspKey: "field:subtitle" }));
+    if ("subheading" in d) textFields.push(fieldInput("Subheading", d.subheading, (v, r) => setD({ subheading: v }, r), { area: true, rows: 2, inspKey: "field:subheading" }));
+    if ("body" in d) textFields.push(fieldInput("Body Text", d.body, (v, r) => setD({ body: v }, r), { area: true, rows: 3, inspKey: "field:body" }));
+
+    if (sec.type === "hero-video") {
+      const pLabel = d.primaryLabel ?? d.ctaLabel ?? "Explore 28 Products →";
+      const pField = "primaryLabel" in d ? "primaryLabel" : "ctaLabel";
+      const pHref = d.primaryHref ?? d.secondaryHref ?? withBasePath("/products/");
+      const sLabel = d.secondaryLabel ?? "WhatsApp Quote";
+      const sHref = "primaryLabel" in d ? (d.secondaryHref ?? withBasePath("/contact/")) : withBasePath("/contact/");
       textFields.push(
-        fieldInput("Primary Button", d.primaryLabel, (v, r) => setD({ primaryLabel: v }, r)),
-        fieldInput("Primary URL", d.primaryHref, (v, r) => setD({ primaryHref: v }, r))
+        fieldInput("Primary Button", pLabel, (v, r) => setD({ primaryLabel: v, ctaLabel: v }, r), { inspKey: `field:${pField}` }),
+        fieldInput("Primary URL", pHref, (v, r) => setD({ primaryHref: v }, r), { inspKey: "field:primaryHref" }),
+        fieldInput("Secondary Button", sLabel, (v, r) => setD({ secondaryLabel: v }, r), { inspKey: "field:secondaryLabel" }),
+        fieldInput("Secondary URL", sHref, (v, r) => setD({ secondaryHref: v }, r), { inspKey: "field:secondaryHref" })
       );
-    }
-    if ("secondaryLabel" in d) {
-      textFields.push(
-        fieldInput("Secondary Button", d.secondaryLabel, (v, r) => setD({ secondaryLabel: v }, r)),
-        fieldInput("Secondary URL", d.secondaryHref, (v, r) => setD({ secondaryHref: v }, r))
-      );
+    } else {
+      if ("ctaLabel" in d) textFields.push(fieldInput("Button Text", d.ctaLabel, (v, r) => setD({ ctaLabel: v }, r), { inspKey: "field:ctaLabel" }));
+      if ("primaryLabel" in d) {
+        textFields.push(
+          fieldInput("Primary Button", d.primaryLabel, (v, r) => setD({ primaryLabel: v }, r), { inspKey: "field:primaryLabel" }),
+          fieldInput("Primary URL", d.primaryHref, (v, r) => setD({ primaryHref: v }, r), { inspKey: "field:primaryHref" })
+        );
+      }
+      if ("secondaryLabel" in d) {
+        textFields.push(
+          fieldInput("Secondary Button", d.secondaryLabel, (v, r) => setD({ secondaryLabel: v }, r), { inspKey: "field:secondaryLabel" }),
+          fieldInput("Secondary URL", d.secondaryHref, (v, r) => setD({ secondaryHref: v }, r), { inspKey: "field:secondaryHref" })
+        );
+      }
     }
     if (textFields.length) inspBody.appendChild(fieldGroup("Copy & Links", textFields));
 
@@ -727,8 +871,20 @@ function renderInspector() {
       );
     }
 
-    // Repeatable Items Editor (Products, Projects, ACP Finishes, Testimonials, FAQs, Trust Stats)
-    if (Array.isArray(d.items)) {
+    // Repeatable Items or Layers Editor (Products, Projects, ACP Finishes, Lighting, Anatomy Layers, Testimonials, FAQs, Trust Stats)
+    const listKey =
+      Array.isArray(d.items) || sec.type === "lighting-diagram"
+        ? "items"
+        : Array.isArray(d.layers)
+          ? "layers"
+          : null;
+
+    if (listKey) {
+      const liveList =
+        listKey === "items" && sec.type === "lighting-diagram" && !Array.isArray(d.items)
+          ? DEFAULT_LIGHTING_FALLBACK
+          : d[listKey] || [];
+
       const itemPhotoSpec =
         sec.type === "projects-gallery"
           ? CMS_PHOTO_SPECS.project
@@ -736,24 +892,40 @@ function renderInspector() {
             ? CMS_PHOTO_SPECS.material
             : CMS_PHOTO_SPECS.product;
       const supportsPhoto =
-        sec.type === "products-grid" ||
-        sec.type === "projects-gallery" ||
-        sec.type === "acp-finishes";
+        listKey === "items" &&
+        (sec.type === "products-grid" ||
+          sec.type === "projects-gallery" ||
+          sec.type === "acp-finishes");
 
       const addBtn = el("button", {
         type: "button",
         className: "cms-link-btn",
-        text: "+ Add Item",
+        text: listKey === "layers" ? "+ Add Layer" : "+ Add Item",
         onClick: () => {
-          const sample = d.items[0] ? JSON.parse(JSON.stringify(d.items[0])) : { title: "New Item" };
-          if (sample.title) sample.title = `${sample.title} (New)`;
-          if (sample.question) sample.question = "New Question?";
-          setD({ items: [...d.items, sample] }, true, true);
-          toast("Added item");
+          store.mutateSectionById(
+            secId,
+            (s) => {
+              if (s.type === "lighting-diagram" && !Array.isArray(s.data.items)) {
+                s.data.items = JSON.parse(JSON.stringify(DEFAULT_LIGHTING_FALLBACK));
+              }
+              const cur = Array.isArray(s.data[listKey]) ? s.data[listKey] : [];
+              const sample = cur[0] ? JSON.parse(JSON.stringify(cur[0])) : { title: "New Item" };
+              if (sample.title) sample.title = `${sample.title} (New)`;
+              if (sample.name) sample.name = `${sample.name} (New)`;
+              if (sample.question) sample.question = "New Question?";
+              if (listKey === "layers") {
+                sample.id = `layer-${cur.length + 1}`;
+                sample.num = String(cur.length + 1).padStart(2, "0");
+              }
+              s.data[listKey] = [...cur, sample];
+            },
+            { recordHistory: true, rebuildInspector: true }
+          );
+          toast(listKey === "layers" ? "Added layer" : "Added item");
         }
       });
 
-      const cards = d.items.map((item, i) => {
+      const cards = liveList.map((item, i) => {
         const rows = [];
         if (supportsPhoto) {
           rows.push(
@@ -761,51 +933,71 @@ function renderInspector() {
               itemPhotoSpec.label,
               item.image || "",
               itemPhotoSpec,
-              (v, r) => {
-                const n = [...d.items];
-                n[i] = { ...item, image: v };
-                setD({ items: n }, r, true);
-              },
+              (v, r) => setListItem(listKey, i, { image: v }, r, true),
               { photoKey: `item-photo-${i}` }
             )
           );
         }
-        if ("value" in item) rows.push(fieldInput("Value", item.value, (v, r) => { const n = [...d.items]; n[i] = { ...item, value: v }; setD({ items: n }, r); }));
-        if ("label" in item) rows.push(fieldInput("Label", item.label, (v, r) => { const n = [...d.items]; n[i] = { ...item, label: v }; setD({ items: n }, r); }));
-        if ("title" in item) rows.push(fieldInput("Title", item.title, (v, r) => { const n = [...d.items]; n[i] = { ...item, title: v }; setD({ items: n }, r); }));
-        if ("name" in item) rows.push(fieldInput("Finish Name", item.name, (v, r) => { const n = [...d.items]; n[i] = { ...item, name: v }; setD({ items: n }, r); }));
-        if ("spec" in item) rows.push(fieldInput("Dimensions & Spec", item.spec, (v, r) => { const n = [...d.items]; n[i] = { ...item, spec: v }; setD({ items: n }, r); }));
-        if ("city" in item) rows.push(fieldInput("City / Location", item.city, (v, r) => { const n = [...d.items]; n[i] = { ...item, city: v }; setD({ items: n }, r); }));
-        if ("price" in item) rows.push(fieldInput("Highlight / Quote Tag", item.price, (v, r) => { const n = [...d.items]; n[i] = { ...item, price: v }; setD({ items: n }, r); }));
-        if ("description" in item) rows.push(fieldInput("Description", item.description, (v, r) => { const n = [...d.items]; n[i] = { ...item, description: v }; setD({ items: n }, r); }, { area: true, rows: 2 }));
-        if ("desc" in item) rows.push(fieldInput("Spec Details", item.desc, (v, r) => { const n = [...d.items]; n[i] = { ...item, desc: v }; setD({ items: n }, r); }));
-        if ("quote" in item) rows.push(fieldInput("Review Quote", item.quote, (v, r) => { const n = [...d.items]; n[i] = { ...item, quote: v }; setD({ items: n }, r); }, { area: true, rows: 2 }));
-        if ("author" in item) rows.push(fieldInput("Client Name", item.author, (v, r) => { const n = [...d.items]; n[i] = { ...item, author: v }; setD({ items: n }, r); }));
-        if ("role" in item) rows.push(fieldInput("City / Business", item.role, (v, r) => { const n = [...d.items]; n[i] = { ...item, role: v }; setD({ items: n }, r); }));
-        if ("question" in item) rows.push(fieldInput("Question", item.question, (v, r) => { const n = [...d.items]; n[i] = { ...item, question: v }; setD({ items: n }, r); }));
-        if ("answer" in item) rows.push(fieldInput("Answer", item.answer, (v, r) => { const n = [...d.items]; n[i] = { ...item, answer: v }; setD({ items: n }, r); }, { area: true, rows: 2 }));
+        if ("value" in item) rows.push(fieldInput("Value", item.value, (v, r) => setListItem(listKey, i, { value: v }, r), { inspKey: `${listKey}:${i}:value` }));
+        if ("label" in item) rows.push(fieldInput("Label", item.label, (v, r) => setListItem(listKey, i, { label: v }, r), { inspKey: `${listKey}:${i}:label` }));
+        if ("title" in item) rows.push(fieldInput("Title", item.title, (v, r) => setListItem(listKey, i, { title: v }, r), { inspKey: `${listKey}:${i}:title` }));
+        if ("name" in item) rows.push(fieldInput("Finish Name", item.name, (v, r) => setListItem(listKey, i, { name: v }, r), { inspKey: `${listKey}:${i}:name` }));
+        if ("spec" in item) rows.push(fieldInput("Dimensions & Spec", item.spec, (v, r) => setListItem(listKey, i, { spec: v }, r), { inspKey: `${listKey}:${i}:spec` }));
+        if ("city" in item) rows.push(fieldInput("City / Location", item.city, (v, r) => setListItem(listKey, i, { city: v }, r), { inspKey: `${listKey}:${i}:city` }));
+        if ("price" in item) rows.push(fieldInput("Highlight / Quote Tag", item.price, (v, r) => setListItem(listKey, i, { price: v }, r), { inspKey: `${listKey}:${i}:price` }));
+        if ("linkLabel" in item) rows.push(fieldInput("Link Text", item.linkLabel, (v, r) => setListItem(listKey, i, { linkLabel: v }, r), { inspKey: `${listKey}:${i}:linkLabel` }));
+        if ("description" in item) rows.push(fieldInput("Description", item.description, (v, r) => setListItem(listKey, i, { description: v }, r), { area: true, rows: 2, inspKey: `${listKey}:${i}:description` }));
+        if ("desc" in item) rows.push(fieldInput("Spec Details", item.desc, (v, r) => setListItem(listKey, i, { desc: v }, r), { area: true, rows: 2, inspKey: `${listKey}:${i}:desc` }));
+        if ("quote" in item) rows.push(fieldInput("Review Quote", item.quote, (v, r) => setListItem(listKey, i, { quote: v }, r), { area: true, rows: 2, inspKey: `${listKey}:${i}:quote` }));
+        if ("author" in item) rows.push(fieldInput("Client Name", item.author, (v, r) => setListItem(listKey, i, { author: v }, r), { inspKey: `${listKey}:${i}:author` }));
+        if ("role" in item) rows.push(fieldInput("City / Business", item.role, (v, r) => setListItem(listKey, i, { role: v }, r), { inspKey: `${listKey}:${i}:role` }));
+        if ("question" in item) rows.push(fieldInput("Question", item.question, (v, r) => setListItem(listKey, i, { question: v }, r), { inspKey: `${listKey}:${i}:question` }));
+        if ("answer" in item) rows.push(fieldInput("Answer", item.answer, (v, r) => setListItem(listKey, i, { answer: v }, r), { area: true, rows: 2, inspKey: `${listKey}:${i}:answer` }));
 
         return el("div", { className: "cms-rep-card", "data-rep-idx": i }, [
           el("div", { className: "cms-rep-top" }, [
-            el("span", { text: `Item ${i + 1}` }),
+            el("span", { text: `${listKey === "layers" ? "Layer" : "Item"} ${i + 1}` }),
             el("div", { style: "display:flex;gap:8px;align-items:center;" }, [
               el("button", {
                 type: "button",
                 className: "cms-link-btn",
                 text: "⧉ Duplicate",
                 onClick: () => {
-                  const clone = JSON.parse(JSON.stringify(item));
-                  const next = [...d.items];
-                  next.splice(i + 1, 0, clone);
-                  setD({ items: next }, true, true);
-                  toast(`Duplicated Item ${i + 1}`);
+                  store.mutateSectionById(
+                    secId,
+                    (s) => {
+                      if (s.type === "lighting-diagram" && !Array.isArray(s.data.items)) {
+                        s.data.items = JSON.parse(JSON.stringify(DEFAULT_LIGHTING_FALLBACK));
+                      }
+                      const cur = Array.isArray(s.data[listKey]) ? s.data[listKey] : [];
+                      if (!cur[i]) return;
+                      const clone = JSON.parse(JSON.stringify(cur[i]));
+                      const next = [...cur];
+                      next.splice(i + 1, 0, clone);
+                      s.data[listKey] = next;
+                    },
+                    { recordHistory: true, rebuildInspector: true }
+                  );
+                  toast(`Duplicated ${listKey === "layers" ? "Layer" : "Item"} ${i + 1}`);
                 }
               }),
               el("button", {
                 type: "button",
                 className: "cms-link-btn danger",
                 text: "Remove",
-                onClick: () => setD({ items: d.items.filter((_, idx) => idx !== i) }, true, true)
+                onClick: () => {
+                  store.mutateSectionById(
+                    secId,
+                    (s) => {
+                      if (s.type === "lighting-diagram" && !Array.isArray(s.data.items)) {
+                        s.data.items = JSON.parse(JSON.stringify(DEFAULT_LIGHTING_FALLBACK));
+                      }
+                      const cur = Array.isArray(s.data[listKey]) ? s.data[listKey] : [];
+                      s.data[listKey] = cur.filter((_, idx) => idx !== i);
+                    },
+                    { recordHistory: true, rebuildInspector: true }
+                  );
+                }
               })
             ])
           ]),
@@ -813,7 +1005,9 @@ function renderInspector() {
         ]);
       });
 
-      inspBody.appendChild(fieldGroup(`Items (${d.items.length})`, cards, addBtn));
+      inspBody.appendChild(
+        fieldGroup(`${listKey === "layers" ? "Anatomy Layers" : "Items"} (${liveList.length})`, cards, addBtn)
+      );
     }
     return;
   }
@@ -905,10 +1099,18 @@ function renderInspector() {
     inspBody.appendChild(
       fieldGroup("Quick Elementor Actions", [
         el("div", { style: "display:grid;grid-template-columns:1fr 1fr;gap:6px;" }, [
-          el("button", { type: "button", className: "cms-btn", text: "⧉ Duplicate", onClick: () => { store.duplicateSection(sec.id); toast("Section duplicated"); } }),
-          el("button", { type: "button", className: "cms-btn", text: "Copy Style", onClick: () => { store.copyStyle(sec.id); toast("Style copied"); } }),
-          el("button", { type: "button", className: "cms-btn", text: "Paste Style", onClick: () => { if (store.pasteStyle(sec.id)) toast("Style pasted"); else toast("Copy a style first"); } }),
-          el("button", { type: "button", className: "cms-btn", style: "color:#d63638;", text: "Delete", onClick: () => { store.deleteSection(sec.id); toast("Section deleted"); } })
+          el("button", {
+            type: "button",
+            className: "cms-btn",
+            text: "⧉ Duplicate",
+            onClick: () => {
+              const copy = store.duplicateSection(secId);
+              if (copy) revealAndFocusSection(copy.id, "Section duplicated — edit text now");
+            }
+          }),
+          el("button", { type: "button", className: "cms-btn", text: "Copy Style", onClick: () => { store.copyStyle(secId); toast("Style copied"); } }),
+          el("button", { type: "button", className: "cms-btn", text: "Paste Style", onClick: () => { if (store.pasteStyle(secId)) toast("Style pasted"); else toast("Copy a style first"); } }),
+          el("button", { type: "button", className: "cms-btn", style: "color:#d63638;", text: "Delete", onClick: () => { store.deleteSection(secId); toast("Section deleted"); } })
         ])
       ])
     );
@@ -929,11 +1131,15 @@ store.subscribe((data, activePageId, selectedSectionId, meta) => {
   renderPageSelector();
   renderSectionsOutline();
 
-  if (meta.source === "selection" && activePageId === prevPageId && canvasEl.children.length > 0) {
+  if (meta.source === "inline-live") {
+    // User is actively typing directly inside contenteditable on canvas — keep caret untouched!
+  } else if (meta.source === "selection" && activePageId === prevPageId && canvasEl.children.length > 0) {
     // Fast in-place selection update: zero scroll jump, zero flicker!
     canvasEl.querySelectorAll(".cms-canvas-wrap").forEach((w) => {
       w.classList.toggle("is-selected", w.dataset.cmsSec === selectedSectionId);
     });
+  } else if (meta.source === "live" && meta.sectionId && activePageId === prevPageId && renderSingleSection(meta.sectionId)) {
+    // Single-section partial update when editing in Right Inspector: zero video reload & zero scroll jump!
   } else {
     const savedScroll = stageEl ? stageEl.scrollTop : 0;
     renderCanvas();
@@ -948,7 +1154,7 @@ store.subscribe((data, activePageId, selectedSectionId, meta) => {
   prevSelId = selectedSectionId;
   prevPageId = activePageId;
 
-  if (selChanged || ["structure", "history", "reset", "page-change"].includes(meta.source)) {
+  if (meta.source !== "inline-live" && (selChanged || ["structure", "history", "reset", "page-change"].includes(meta.source))) {
     renderInspector();
     renderPagesPanel();
   }
@@ -1002,8 +1208,8 @@ btnRedo.addEventListener("click", () => { if (store.redo()) toast("Redid change"
 
 btnInspDup.addEventListener("click", () => {
   if (!store.selectedSectionId) return;
-  store.duplicateSection(store.selectedSectionId);
-  toast("Section duplicated");
+  const copy = store.duplicateSection(store.selectedSectionId);
+  if (copy) revealAndFocusSection(copy.id, "Section duplicated — edit text now");
 });
 btnInspDel.addEventListener("click", () => {
   if (!store.selectedSectionId) return;
@@ -1165,23 +1371,26 @@ document.getElementById("btn-reset-cms").addEventListener("click", async () => {
 });
 
 // Keyboard shortcuts
-document.addEventListener("keydown", (e) => {
-  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+const onKeyDown = (e) => {
   if (e.key === "Escape") {
     modalNewPage.hidden = true;
     modalExport.hidden = true;
     return;
   }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    publishLive();
+    return;
+  }
+  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
   if (typing) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
     e.preventDefault();
     if (e.shiftKey) store.redo();
     else store.undo();
-  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-    e.preventDefault();
-    publishLive();
   }
-});
+};
+document.addEventListener("keydown", onKeyDown);
 
 // Bootstrap + Hydrate latest live server CMS data if newer than localStorage
 buildSectionCatalog();
@@ -1212,5 +1421,8 @@ store.notify({ source: "init" });
   }
 })();
 
-  return () => {};
+  return () => {
+    document.removeEventListener("keydown", onKeyDown);
+    if (shell) shell.dataset.cmsReady = "";
+  };
 }

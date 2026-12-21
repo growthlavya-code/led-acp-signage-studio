@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { renderSectionMarkup } from "@/lib/engines/cms-renderer";
-import { fetchPublishedCmsData } from "@/lib/cms-live";
+import { attachCmsLiveInteractions, fetchPublishedCmsData, type PublishedCmsBrand } from "@/lib/cms-live";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
@@ -11,7 +11,9 @@ import { sanitizeCmsHtml, sanitizeTextInput } from "@/lib/security";
 
 export default function DynamicCmsPage() {
   const [html, setHtml] = useState<string | null>(null);
+  const [brand, setBrand] = useState<PublishedCmsBrand | undefined>(undefined);
   const [notFoundSlug, setNotFoundSlug] = useState<string | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -30,13 +32,14 @@ export default function DynamicCmsPage() {
         return;
       }
 
-      const brand = data?.brand || {};
+      const b = data?.brand || {};
+      setBrand(b);
       document.title =
-        page.seoTitle || `${page.title} — ${brand.name || "Namho Galaxy Signage"}`;
+        page.seoTitle || `${page.title} — ${b.name || "Namho Galaxy Signage"}`;
 
       const bodySections = (page.sections || [])
         .filter((s) => !s.hidden)
-        .map((s) => renderSectionMarkup(s, brand, { editable: false }))
+        .map((s) => renderSectionMarkup(s, b, { editable: false }))
         .join("\n");
 
       setHtml(sanitizeCmsHtml(bodySections));
@@ -46,6 +49,11 @@ export default function DynamicCmsPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (html === null) return;
+    return attachCmsLiveInteractions(mainRef.current, brand);
+  }, [html, brand]);
 
   if (notFoundSlug) {
     return (
@@ -68,7 +76,7 @@ export default function DynamicCmsPage() {
     );
   }
 
-  if (!html) {
+  if (html === null) {
     return (
       <>
         <SiteHeader />
@@ -83,7 +91,7 @@ export default function DynamicCmsPage() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <main ref={mainRef}>
         <div dangerouslySetInnerHTML={{ __html: html }} />
       </main>
       <SiteFooter />

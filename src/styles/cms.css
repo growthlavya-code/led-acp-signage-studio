@@ -866,10 +866,24 @@ body {
   display: none;
 }
 
+.cms-viewport [contenteditable="true"] {
+  cursor: text;
+  min-width: 1ch;
+  min-height: 1em;
+  transition: outline-color 0.12s ease, background-color 0.12s ease;
+}
+
+.cms-viewport [contenteditable="true"]:hover {
+  outline: 1.5px dashed rgba(0, 160, 210, 0.72);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 [contenteditable="true"]:focus {
   outline: 2px solid var(--cms-blue);
   outline-offset: 2px;
   border-radius: 3px;
+  background: rgba(0, 160, 210, 0.08);
 }
 
 /* Canvas Photo Replace Hover Overlay & Size Badge */

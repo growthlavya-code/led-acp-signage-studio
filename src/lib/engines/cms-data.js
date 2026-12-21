@@ -104,10 +104,10 @@ export const SECTION_TYPES = [
         kicker: "NAMHO GALAXY SIGNAGE · EST. 2009",
         headline: "3D LED & ACP Signboards.",
         subtitle: "Custom LED Sign Boards, Commercial ACP Elevations, 3D Acrylic & SS 304 Letters, Flex & UV Printing across India.",
-        placeholder: "Apni dukan ka naam likhein (e.g. SHARMA JEWELLERS)",
-        ctaLabel: "Explore 28 Products →",
-        secondaryLabel: "Installed Projects",
-        secondaryHref: `${BP}/products/`,
+        primaryLabel: "Explore 28 Products →",
+        primaryHref: `${BP}/products/`,
+        secondaryLabel: "WhatsApp Quote",
+        secondaryHref: `${BP}/contact/`,
         videoSrc: `${BP}/assets/hero-bg.mp4`,
         posterSrc: `${BP}/assets/jewellery-board.jpg`
       }
@@ -252,7 +252,24 @@ export const SECTION_TYPES = [
       data: {
         eyebrow: "LIGHTING PHYSICS",
         heading: "How each 3D LED letter projects light",
-        subheading: "Pick high-visibility forward acrylic glow, luxury rear halo bounce, or 360° neon diffusion."
+        subheading: "Pick high-visibility forward acrylic glow, luxury rear halo bounce, or 360° neon diffusion.",
+        items: [
+          {
+            diagram: "front",
+            title: "Front-Lit Acrylic LED",
+            description: "Direct bright glow through 3mm virgin cast acrylic with IP67 Samsung/LG LEDs."
+          },
+          {
+            diagram: "halo",
+            title: "SS 304 Halo / Back-Lit",
+            description: "Raised Gold or Rose Gold 304 steel casting a luxury warm 3000K architectural halo."
+          },
+          {
+            diagram: "neon",
+            title: "Silicone Neon Flex",
+            description: "Shatterproof 12V LED neon flex CNC-grooved for cafes, bars & selfie points."
+          }
+        ]
       }
     })
   },
@@ -519,7 +536,7 @@ import { stripDangerousKeys } from "@/lib/security";
 export function loadSavedSiteData() {
   try {
     const raw = localStorage.getItem(CMS_STORAGE_KEY);
-    if (!raw || raw.length > 2_000_000) return null;
+    if (!raw || raw.length > 4_500_000) return null;
     const parsed = stripDangerousKeys(JSON.parse(raw));
     if (parsed && parsed.brand && Array.isArray(parsed.pages) && parsed.pages.length) {
       if (!parsed.brand.logo) {
@@ -797,12 +814,21 @@ export class CMSStore {
     return true;
   }
 
-  mutateSelected(mutator, { recordHistory = false, rebuildInspector = false } = {}) {
-    const sec = this.getSelectedSection();
+  mutateSectionById(sectionId, mutator, { recordHistory = false, rebuildInspector = false, skipCanvas = false } = {}) {
+    const page = this.getActivePage();
+    const sec = page?.sections.find((s) => s.id === sectionId);
     if (!sec) return;
     if (recordHistory) this.pushHistory();
     mutator(sec);
-    this.notify({ source: rebuildInspector ? "structure" : "live" });
+    this.notify({
+      source: skipCanvas ? "inline-live" : rebuildInspector ? "structure" : "live",
+      sectionId: sec.id
+    });
+  }
+
+  mutateSelected(mutator, { recordHistory = false, rebuildInspector = false, skipCanvas = false } = {}) {
+    if (!this.selectedSectionId) return;
+    this.mutateSectionById(this.selectedSectionId, mutator, { recordHistory, rebuildInspector, skipCanvas });
   }
 
   updateBrand(patch, recordHistory = false, rebuildBrand = false) {
@@ -816,8 +842,8 @@ export class CMSStore {
     if (!clean || !clean.brand || !Array.isArray(clean.pages) || clean.pages.length === 0 || clean.pages.length > 100) {
       throw new Error("Invalid Namho Galaxy CMS JSON file.");
     }
-    if (JSON.stringify(clean).length > 2_000_000) {
-      throw new Error("CMS JSON backup exceeds safe 2MB size limit.");
+    if (JSON.stringify(clean).length > 4_500_000) {
+      throw new Error("CMS JSON backup exceeds safe 4.5MB size limit.");
     }
     this.pushHistory();
     this.data = clean;

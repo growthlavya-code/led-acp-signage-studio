@@ -132,6 +132,24 @@ function ed(editable, field) {
   return editable ? ` contenteditable="true" spellcheck="false" data-inline-field="${field}"` : "";
 }
 
+function edItem(editable, listKey, idx, field) {
+  return editable
+    ? ` contenteditable="true" spellcheck="false" data-inline-list="${listKey}" data-inline-idx="${idx}" data-inline-field="${field}"`
+    : "";
+}
+
+const LIGHTING_SVGS = {
+  front: `<svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="24" width="14" height="82" rx="2" fill="#334155"/><rect x="38" y="34" width="52" height="62" rx="4" fill="#1e293b" stroke="#64748b"/><rect x="86" y="34" width="10" height="62" rx="2" fill="#fff"/><g class="svg-led-pulse"><line x1="104" y1="45" x2="245" y2="30" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/><line x1="104" y1="65" x2="255" y2="65" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="104" y1="85" x2="245" y2="100" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/></g><text x="145" y="118" fill="#cbd5e1" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">FORWARD BEAM · 160°</text></svg>`,
+  halo: `<svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="18" width="14" height="94" rx="2" fill="#27272a"/><g class="svg-led-pulse"><ellipse cx="42" cy="65" rx="18" ry="44" fill="#f5b832" opacity="0.45"/></g><line x1="38" y1="48" x2="72" y2="48" stroke="#94a3b8" stroke-width="2"/><line x1="38" y1="82" x2="72" y2="82" stroke="#94a3b8" stroke-width="2"/><rect x="72" y="34" width="44" height="62" rx="4" fill="#d99b18" stroke="#fde68a"/><text x="135" y="69" fill="#fde68a" font-family="Plus Jakarta Sans,sans-serif" font-size="10.5" font-weight="700">304 SS GOLD FACE</text><text x="135" y="118" fill="#cbd5e1" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">REAR HALO BOUNCE</text></svg>`,
+  neon: `<svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="24" width="14" height="82" rx="2" fill="#334155"/><g class="svg-led-pulse"><circle cx="90" cy="65" r="34" fill="#ec4899" opacity="0.32"/><circle cx="90" cy="65" r="22" fill="#ec4899" opacity="0.5"/></g><circle cx="90" cy="65" r="11" fill="#fff5fa" stroke="#ec4899" stroke-width="3"/><text x="138" y="69" fill="#fbcfe8" font-family="Plus Jakarta Sans,sans-serif" font-size="10.5" font-weight="700">360° SILICONE TUBE</text></svg>`
+};
+
+const DEFAULT_LIGHTING_ITEMS = [
+  { diagram: "front", title: "Front-Lit Acrylic LED", description: "Direct bright glow through 3mm virgin cast acrylic with IP67 Samsung/LG LEDs." },
+  { diagram: "halo", title: "SS 304 Halo / Back-Lit", description: "Raised Gold or Rose Gold 304 steel casting a luxury warm 3000K architectural halo." },
+  { diagram: "neon", title: "Silicone Neon Flex", description: "Shatterproof 12V LED neon flex CNC-grooved for cafes, bars & selfie points." }
+];
+
 export function renderSectionMarkup(section, brand, { editable = false } = {}) {
   const { type, data = {}, style = {} } = section;
   const surface = ["white", "soft", "black"].includes(style.surface) ? style.surface : "white";
@@ -146,7 +164,12 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
   const headAlign = style.align === "center" ? "text-align:center;margin-left:auto;margin-right:auto;" : "";
 
   switch (type) {
-    case "hero-video":
+    case "hero-video": {
+      const pLabel = data.primaryLabel ?? data.ctaLabel ?? "Explore 28 Products →";
+      const pField = "primaryLabel" in data ? "primaryLabel" : "ctaLabel";
+      const pHref = data.primaryHref ?? data.secondaryHref ?? `${BP}/products/`;
+      const sLabel = data.secondaryLabel ?? "WhatsApp Quote";
+      const sHref = "primaryLabel" in data ? (data.secondaryHref ?? `${BP}/contact/`) : `${BP}/contact/`;
       return `
       <section class="hero"${anchorAttr}>
         <div class="hero-video-wrap" aria-hidden="true">
@@ -170,19 +193,25 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           <h1${ed(editable, "headline")}>${esc(data.headline)}</h1>
           <p class="hero-sub"${ed(editable, "subtitle")}>${esc(data.subtitle)}</p>
           <div class="hero-actions">
-            <a href="${esc(safeUrl(data.secondaryHref, `${BP}/products/`))}" class="btn btn-gold">${esc(data.ctaLabel || "Explore 28 Products →")}</a>
-            <a href="${BP}/contact/" class="btn btn-whatsapp">WhatsApp Quote</a>
+            ${
+              editable
+                ? `<span class="btn btn-gold"${ed(editable, pField)}>${esc(pLabel)}</span>
+                   <span class="btn btn-whatsapp"${ed(editable, "secondaryLabel")}>${esc(sLabel)}</span>`
+                : `<a href="${esc(safeUrl(pHref, `${BP}/products/`))}" class="btn btn-gold">${esc(pLabel)}</a>
+                   <a href="${esc(safeUrl(sHref, `${BP}/contact/`))}" class="btn btn-whatsapp">${esc(sLabel)}</a>`
+            }
           </div>
         </div>
       </section>`;
+    }
 
     case "page-banner":
       return `
       <section class="page-banner${style.hideMobile ? " cms-hide-mobile" : ""}"${anchorAttr} style="${cleanBg ? `background:${cleanBg};` : ""}">
         <div class="container" style="${headAlign}">
-          ${data.eyebrow ? `<p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>` : ""}
+          ${editable || data.eyebrow ? `<p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>` : ""}
           <h1${ed(editable, "headline")}>${esc(data.headline)}</h1>
-          ${data.subtitle ? `<p${ed(editable, "subtitle")}>${esc(data.subtitle)}</p>` : ""}
+          ${editable || data.subtitle ? `<p${ed(editable, "subtitle")}>${esc(data.subtitle)}</p>` : ""}
         </div>
       </section>`;
 
@@ -192,12 +221,12 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
         <div class="container trust-grid">
           ${(data.items || [])
             .map(
-              (it) => `
-            <div class="trust-card ${glassCls}" style="border-radius:${Number(style.radius ?? 16)}px">
+              (it, itemIdx) => `
+            <div class="trust-card ${glassCls}" data-cms-item-idx="${itemIdx}" style="border-radius:${Number(style.radius ?? 16)}px">
               <span class="icon-box-badge" aria-hidden="true">${getTrustIcon(it.icon)}</span>
               <div>
-                <div class="trust-num">${esc(it.value)}</div>
-                <div class="trust-label">${esc(it.label)}</div>
+                <div class="trust-num"${edItem(editable, "items", itemIdx, "value")}>${esc(it.value)}</div>
+                <div class="trust-label"${edItem(editable, "items", itemIdx, "label")}>${esc(it.label)}</div>
               </div>
             </div>`
             )
@@ -261,11 +290,16 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
             <div class="layer-list">
               ${(data.layers || [])
                 .map(
-                  (l, idx) => `
-                <button type="button" class="layer-btn${idx === 2 ? " is-active" : ""}" data-layer-btn="${esc(l.id)}">
-                  <span class="layer-num">${esc(l.num)}</span>
-                  <div><strong>${esc(l.title)}</strong><span>${esc(l.desc)}</span></div>
-                </button>`
+                  (l, idx) =>
+                    editable
+                      ? `<div class="layer-btn${idx === 2 ? " is-active" : ""}" data-layer-btn="${esc(l.id)}" data-cms-item-idx="${idx}">
+                           <span class="layer-num">${esc(l.num)}</span>
+                           <div><strong${edItem(editable, "layers", idx, "title")}>${esc(l.title)}</strong><span${edItem(editable, "layers", idx, "desc")}>${esc(l.desc)}</span></div>
+                         </div>`
+                      : `<button type="button" class="layer-btn${idx === 2 ? " is-active" : ""}" data-layer-btn="${esc(l.id)}">
+                           <span class="layer-num">${esc(l.num)}</span>
+                           <div><strong>${esc(l.title)}</strong><span>${esc(l.desc)}</span></div>
+                         </button>`
                 )
                 .join("")}
             </div>
@@ -280,7 +314,7 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           <div class="section-head" style="${headAlign}">
             <p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>
             <h2${ed(editable, "heading")}>${esc(data.heading)}</h2>
-            ${data.subheading ? `<p${ed(editable, "subheading")}>${esc(data.subheading)}</p>` : ""}
+            ${editable || data.subheading ? `<p${ed(editable, "subheading")}>${esc(data.subheading)}</p>` : ""}
           </div>
           <div class="cards-3">
             ${(data.items || [])
@@ -302,11 +336,15 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
                        </div>`
                     : `<div class="swatch-bar" style="background:${esc(safeCssColor(it.swatchBg, "#141619"))};color:${esc(safeCssColor(it.swatchColor, "#fff"))};">${esc(it.badge)}</div>`
                 }
-                <h3>${esc(it.title)}</h3>
-                <p>${esc(it.description)}</p>
+                <h3${edItem(editable, "items", itemIdx, "title")}>${esc(it.title)}</h3>
+                <p${edItem(editable, "items", itemIdx, "description")}>${esc(it.description)}</p>
                 <div class="card-foot">
-                  <span>${esc(it.price)}</span>
-                  <a href="${esc(safeUrl(it.linkHref, `${BP}/contact/`))}" style="color:var(--gold);">${esc(it.linkLabel || "Get Quote →")}</a>
+                  <span${edItem(editable, "items", itemIdx, "price")}>${esc(it.price)}</span>
+                  ${
+                    editable
+                      ? `<span style="color:var(--gold);font-weight:700;"${edItem(editable, "items", itemIdx, "linkLabel")}>${esc(it.linkLabel || "Get Quote →")}</span>`
+                      : `<a href="${esc(safeUrl(it.linkHref, `${BP}/contact/`))}" style="color:var(--gold);">${esc(it.linkLabel || "Get Quote →")}</a>`
+                  }
                 </div>
               </article>`
               )
@@ -315,7 +353,9 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
         </div>
       </section>`;
 
-    case "lighting-diagram":
+    case "lighting-diagram": {
+      const lightItems = Array.isArray(data.items) && data.items.length ? data.items : DEFAULT_LIGHTING_ITEMS;
+      const svgKeys = ["front", "halo", "neon"];
       return `
       <section class="${secCls}"${anchorAttr} style="${inlineCss}">
         <div class="container">
@@ -325,24 +365,20 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
             <p${ed(editable, "subheading")}>${esc(data.subheading)}</p>
           </div>
           <div class="cards-3">
-            <article class="feature-card ${glassCls}">
-              <svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="24" width="14" height="82" rx="2" fill="#334155"/><rect x="38" y="34" width="52" height="62" rx="4" fill="#1e293b" stroke="#64748b"/><rect x="86" y="34" width="10" height="62" rx="2" fill="#fff"/><g class="svg-led-pulse"><line x1="104" y1="45" x2="245" y2="30" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/><line x1="104" y1="65" x2="255" y2="65" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="104" y1="85" x2="245" y2="100" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/></g><text x="145" y="118" fill="#cbd5e1" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">FORWARD BEAM · 160°</text></svg>
-              <h3>Front-Lit Acrylic LED</h3>
-              <p>Direct bright glow through 3mm virgin cast acrylic with IP67 Samsung/LG LEDs.</p>
-            </article>
-            <article class="feature-card ${glassCls}">
-              <svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="18" width="14" height="94" rx="2" fill="#27272a"/><g class="svg-led-pulse"><ellipse cx="42" cy="65" rx="18" ry="44" fill="#f5b832" opacity="0.45"/></g><line x1="38" y1="48" x2="72" y2="48" stroke="#94a3b8" stroke-width="2"/><line x1="38" y1="82" x2="72" y2="82" stroke="#94a3b8" stroke-width="2"/><rect x="72" y="34" width="44" height="62" rx="4" fill="#d99b18" stroke="#fde68a"/><text x="135" y="69" fill="#fde68a" font-family="Plus Jakarta Sans,sans-serif" font-size="10.5" font-weight="700">304 SS GOLD FACE</text><text x="135" y="118" fill="#cbd5e1" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="700">REAR HALO BOUNCE</text></svg>
-              <h3>SS 304 Halo / Back-Lit</h3>
-              <p>Raised Gold or Rose Gold 304 steel casting a luxury warm 3000K architectural halo.</p>
-            </article>
-            <article class="feature-card ${glassCls}">
-              <svg viewBox="0 0 280 130" style="width:100%;height:auto;border-radius:10px;background:#0a0c10;"><rect x="24" y="24" width="14" height="82" rx="2" fill="#334155"/><g class="svg-led-pulse"><circle cx="90" cy="65" r="34" fill="#ec4899" opacity="0.32"/><circle cx="90" cy="65" r="22" fill="#ec4899" opacity="0.5"/></g><circle cx="90" cy="65" r="11" fill="#fff5fa" stroke="#ec4899" stroke-width="3"/><text x="138" y="69" fill="#fbcfe8" font-family="Plus Jakarta Sans,sans-serif" font-size="10.5" font-weight="700">360° SILICONE TUBE</text></svg>
-              <h3>Silicone Neon Flex</h3>
-              <p>Shatterproof 12V LED neon flex CNC-grooved for cafes, bars &amp; selfie points.</p>
-            </article>
+            ${lightItems
+              .map(
+                (it, itemIdx) => `
+              <article class="feature-card ${glassCls}" data-cms-item-idx="${itemIdx}" style="border-radius:${Math.max(0, Math.min(48, Number(style.radius ?? 16) || 16))}px">
+                ${LIGHTING_SVGS[it.diagram] || LIGHTING_SVGS[svgKeys[itemIdx % svgKeys.length]]}
+                <h3${edItem(editable, "items", itemIdx, "title")}>${esc(it.title)}</h3>
+                <p${edItem(editable, "items", itemIdx, "description")}>${esc(it.description)}</p>
+              </article>`
+              )
+              .join("")}
           </div>
         </div>
       </section>`;
+    }
 
     case "acp-finishes":
       return `
@@ -373,8 +409,8 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
                        </div>`
                     : `<div class="swatch-bar" style="background:${esc(safeCssColor(it.bg, "#141619"))};color:${esc(safeCssColor(it.color, "#fff"))};">${esc(it.badge)}</div>`
                 }
-                <h3>${esc(it.name)}</h3>
-                <p>${esc(it.desc)}</p>
+                <h3${edItem(editable, "items", itemIdx, "name")}>${esc(it.name)}</h3>
+                <p${edItem(editable, "items", itemIdx, "desc")}>${esc(it.desc)}</p>
                 <div class="card-foot"><a href="${BP}/contact/" style="color:var(--gold);">Get Quote →</a></div>
               </article>`
               )
@@ -418,11 +454,11 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
                   }
                 </div>
                 <div class="project-body">
-                  <span class="project-spec">${esc(it.spec)}</span>
-                  <h3>${esc(it.title)}</h3>
-                  <p>${esc(it.description)}</p>
+                  <span class="project-spec"${edItem(editable, "items", itemIdx, "spec")}>${esc(it.spec)}</span>
+                  <h3${edItem(editable, "items", itemIdx, "title")}>${esc(it.title)}</h3>
+                  <p${edItem(editable, "items", itemIdx, "description")}>${esc(it.description)}</p>
                   <div class="card-foot" style="margin-top:10px;">
-                    <span>${esc(it.city || "India")}</span>
+                    <span${edItem(editable, "items", itemIdx, "city")}>${esc(it.city || "India")}</span>
                     <a href="${esc(safeUrl(it.studioUrl, `${BP}/contact/`))}" style="color:var(--gold);">Request Similar Quote →</a>
                   </div>
                 </div>
@@ -444,13 +480,13 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           <div class="cards-2">
             ${(data.items || [])
               .map(
-                (t) => `
-              <article class="feature-card ${glassCls}">
+                (t, itemIdx) => `
+              <article class="feature-card ${glassCls}" data-cms-item-idx="${itemIdx}">
                 <div style="color:var(--gold-bright);letter-spacing:2px;">★★★★★</div>
-                <p>“${esc(t.quote)}”</p>
+                <p${edItem(editable, "items", itemIdx, "quote")}>${esc(t.quote)}</p>
                 <div class="card-foot">
-                  <strong>${esc(t.author)}</strong>
-                  <span>${esc(t.role)}</span>
+                  <strong${edItem(editable, "items", itemIdx, "author")}>${esc(t.author)}</strong>
+                  <span${edItem(editable, "items", itemIdx, "role")}>${esc(t.role)}</span>
                 </div>
               </article>`
               )
@@ -470,11 +506,16 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           <div class="faq-stack">
             ${(data.items || [])
               .map(
-                (it, i) => `
-              <details class="faq-item ${glassCls}"${i === 0 ? " open" : ""}>
-                <summary>${esc(it.question)}</summary>
-                <p>${esc(it.answer)}</p>
-              </details>`
+                (it, i) =>
+                  editable
+                    ? `<div class="faq-item ${glassCls}" data-cms-item-idx="${i}" style="padding:16px 20px;">
+                         <div style="font-weight:700;font-size:1.02rem;margin-bottom:8px;"${edItem(editable, "items", i, "question")}>${esc(it.question)}</div>
+                         <p style="margin:0;opacity:0.9;"${edItem(editable, "items", i, "answer")}>${esc(it.answer)}</p>
+                       </div>`
+                    : `<details class="faq-item ${glassCls}"${i === 0 ? " open" : ""}>
+                         <summary>${esc(it.question)}</summary>
+                         <p>${esc(it.answer)}</p>
+                       </details>`
               )
               .join("")}
           </div>
@@ -526,12 +567,17 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
       <section class="${secCls}"${anchorAttr} style="${inlineCss}">
         <div class="container">
           <div class="${glassCls}" style="padding:44px 30px;text-align:center;max-width:860px;margin:0 auto;">
-            ${data.eyebrow ? `<p class="eyebrow" style="justify-content:center;"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>` : ""}
+            ${editable || data.eyebrow ? `<p class="eyebrow" style="justify-content:center;"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>` : ""}
             <h2 style="font-family:var(--font-display);font-size:clamp(1.75rem,3.3vw,2.5rem);letter-spacing:-0.03em;margin:0 0 12px;"${ed(editable, "heading")}>${esc(data.heading)}</h2>
             <p style="max-width:56ch;margin:0 auto 24px;"${ed(editable, "body")}>${esc(data.body)}</p>
             <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;">
-              ${data.primaryLabel ? `<a href="${esc(safeUrl(data.primaryHref, `${BP}/contact/`))}" class="btn ${isDark ? "btn-gold" : "btn-black"}">${esc(data.primaryLabel)}</a>` : ""}
-              ${data.secondaryLabel ? `<a href="${esc(safeUrl(data.secondaryHref, `${BP}/contact/`))}" class="btn ${isDark ? "btn-outline-light" : "btn-outline-dark"}">${esc(data.secondaryLabel)}</a>` : ""}
+              ${
+                editable
+                  ? `<span class="btn ${isDark ? "btn-gold" : "btn-black"}"${ed(editable, "primaryLabel")}>${esc(data.primaryLabel || "Primary Button")}</span>
+                     <span class="btn ${isDark ? "btn-outline-light" : "btn-outline-dark"}"${ed(editable, "secondaryLabel")}>${esc(data.secondaryLabel || "Secondary Button")}</span>`
+                  : `${data.primaryLabel ? `<a href="${esc(safeUrl(data.primaryHref, `${BP}/contact/`))}" class="btn ${isDark ? "btn-gold" : "btn-black"}">${esc(data.primaryLabel)}</a>` : ""}
+                     ${data.secondaryLabel ? `<a href="${esc(safeUrl(data.secondaryHref, `${BP}/contact/`))}" class="btn ${isDark ? "btn-outline-light" : "btn-outline-dark"}">${esc(data.secondaryLabel)}</a>` : ""}`
+              }
             </div>
           </div>
         </div>

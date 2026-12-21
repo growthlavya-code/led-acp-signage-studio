@@ -137,7 +137,7 @@ export function sanitizeTextInput(raw: unknown, maxLength = 240): string {
 export function sanitizeCmsHtml(html: string): string {
   if (!html) return "";
   return html
-    .replace(/<\s*(script|iframe|object|embed|applet|base|meta|link|form)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|iframe|object|embed|applet|base|meta|link)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
     .replace(/<\s*(script|iframe|object|embed|applet|base|meta|link)\b[^>]*\/?>/gi, "")
     .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/\b(href|src|xlink:href|action|formaction)\s*=\s*(["'])\s*(?:javascript|vbscript):[\s\S]*?\2/gi, '$1="#"')
