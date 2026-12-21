@@ -32,6 +32,67 @@ export function defaultSectionStyle(surface = "white", overrides = {}) {
   };
 }
 
+export const CMS_PHOTO_SPECS = {
+  logo: {
+    label: "Company Logo",
+    recommended: "480 × 140 px · Transparent PNG · Max 150 KB",
+    shortSize: "480×140 px PNG",
+    maxW: 640,
+    maxH: 220,
+    preservePng: true,
+  },
+  heroPoster: {
+    label: "Hero Background Poster",
+    recommended: "1920 × 1080 px (16:9) · JPG / WEBP · Max 500 KB",
+    shortSize: "1920×1080 px (16:9)",
+    maxW: 1600,
+    maxH: 900,
+    preservePng: false,
+  },
+  product: {
+    label: "Product Photo",
+    recommended: "1200 × 800 px (3:2) · JPG / WEBP · Max 300 KB",
+    shortSize: "1200×800 px (3:2)",
+    maxW: 1200,
+    maxH: 800,
+    preservePng: false,
+  },
+  project: {
+    label: "Project Photo",
+    recommended: "1200 × 800 px (3:2) · JPG / WEBP · Max 300 KB",
+    shortSize: "1200×800 px (3:2)",
+    maxW: 1200,
+    maxH: 800,
+    preservePng: false,
+  },
+  material: {
+    label: "Material / Finish Photo",
+    recommended: "800 × 500 px (16:10) · JPG / WEBP · Max 200 KB",
+    shortSize: "800×500 px (16:10)",
+    maxW: 900,
+    maxH: 560,
+    preservePng: false,
+  },
+};
+
+export const CMS_GALLERY_ASSETS = [
+  { label: "ACP LED Showroom", src: `${BP}/assets/products/acp-led-showroom.jpg` },
+  { label: "ACP Elevation", src: `${BP}/assets/products/acp-building-elevation.jpg` },
+  { label: "3D Acrylic Letters", src: `${BP}/assets/products/acrylic-3d-letters.jpg` },
+  { label: "SS 304 Gold Halo", src: `${BP}/assets/products/ss-gold-halo.jpg` },
+  { label: "Neon Sign Lounge", src: `${BP}/assets/products/neon-sign-lounge.jpg` },
+  { label: "Pixel LED Display", src: `${BP}/assets/products/pixel-led-display.jpg` },
+  { label: "Flex & UV Printing", src: `${BP}/assets/products/uv-flex-printing.jpg` },
+  { label: "LED Name Plate", src: `${BP}/assets/products/led-nameplate-reception.jpg` },
+  { label: "Lollipop Flange", src: `${BP}/assets/products/flange-lollipop-sign.jpg` },
+  { label: "Outdoor Unipole", src: `${BP}/assets/products/outdoor-unipole-glow.jpg` },
+  { label: "Jewellery Board", src: `${BP}/assets/jewellery-board.jpg` },
+  { label: "Cafe Wood Board", src: `${BP}/assets/cafe-board.jpg` },
+  { label: "Optics Showroom", src: `${BP}/assets/optics-board.jpg` },
+  { label: "Namho Gold Logo", src: `${BP}/assets/brand/namho-logo.png` },
+  { label: "Namho Dark Logo", src: `${BP}/assets/brand/namho-logo-black.png` },
+];
+
 export const SECTION_TYPES = [
   {
     type: "hero-video",
@@ -104,7 +165,7 @@ export const SECTION_TYPES = [
   {
     type: "products-grid",
     label: "Products & Services Grid",
-    desc: "Namho Galaxy Signage products with specs, custom quote tags & inquiry links",
+    desc: "Namho Galaxy Signage products with photos, specs, custom quote tags & inquiry links",
     defaults: () => ({
       style: defaultSectionStyle("black", { paddingY: 84 }),
       data: {
@@ -114,6 +175,7 @@ export const SECTION_TYPES = [
         items: [
           {
             badge: "ACP LED BOARD",
+            image: `${BP}/assets/products/acp-led-showroom.jpg`,
             swatchBg: "#141619",
             swatchColor: "#ffffff",
             title: "ACP LED Sign Board & Elevations",
@@ -124,6 +186,7 @@ export const SECTION_TYPES = [
           },
           {
             badge: "3D ACRYLIC LED",
+            image: `${BP}/assets/products/acrylic-3d-letters.jpg`,
             swatchBg: "#111827",
             swatchColor: "#7dd3fc",
             title: "LED Acrylic & Golden 3D Letters",
@@ -134,6 +197,7 @@ export const SECTION_TYPES = [
           },
           {
             badge: "SS 304 GOLD",
+            image: `${BP}/assets/products/ss-gold-halo.jpg`,
             swatchBg: "#18181b",
             swatchColor: "#f5c556",
             title: "S.S. 304 Rose Gold & Gold Letters",
@@ -144,6 +208,7 @@ export const SECTION_TYPES = [
           },
           {
             badge: "NEON FLEX",
+            image: `${BP}/assets/products/neon-sign-lounge.jpg`,
             swatchBg: "#191118",
             swatchColor: "#f472b6",
             title: "Neon & Glow Sign Boards",
@@ -154,6 +219,7 @@ export const SECTION_TYPES = [
           },
           {
             badge: "FLEX & UV PRINTING",
+            image: `${BP}/assets/products/uv-flex-printing.jpg`,
             swatchBg: "linear-gradient(135deg,#3d2618,#1d120b)",
             swatchColor: "#fde68a",
             title: "Flex, UV & Digital Shop Branding",
@@ -164,6 +230,7 @@ export const SECTION_TYPES = [
           },
           {
             badge: "P10 & PIXEL LED",
+            image: `${BP}/assets/products/pixel-led-display.jpg`,
             swatchBg: "#0f172a",
             swatchColor: "#34d399",
             title: "P10 Running & Pixel LED Displays",
@@ -353,6 +420,7 @@ export function createDefaultSiteData() {
     brand: {
       name: "Namho Galaxy Signage",
       monogram: "NG",
+      logo: `${BP}/assets/brand/namho-logo.png`,
       tagline: "LED & ACP Boards · Est. 2009",
       ceo: "Shrawan",
       phonePrimary: "+91 76888 17000",
@@ -454,6 +522,29 @@ export function loadSavedSiteData() {
     if (!raw || raw.length > 2_000_000) return null;
     const parsed = stripDangerousKeys(JSON.parse(raw));
     if (parsed && parsed.brand && Array.isArray(parsed.pages) && parsed.pages.length) {
+      if (!parsed.brand.logo) {
+        parsed.brand.logo = `${BP}/assets/brand/namho-logo.png`;
+      }
+      const defaultProductImgs = [
+        `${BP}/assets/products/acp-led-showroom.jpg`,
+        `${BP}/assets/products/acrylic-3d-letters.jpg`,
+        `${BP}/assets/products/ss-gold-halo.jpg`,
+        `${BP}/assets/products/neon-sign-lounge.jpg`,
+        `${BP}/assets/products/uv-flex-printing.jpg`,
+        `${BP}/assets/products/pixel-led-display.jpg`
+      ];
+      for (const page of parsed.pages) {
+        if (!Array.isArray(page.sections)) continue;
+        for (const sec of page.sections) {
+          if (sec.type === "products-grid" && Array.isArray(sec.data?.items)) {
+            sec.data.items.forEach((it, idx) => {
+              if (!it.image) {
+                it.image = defaultProductImgs[idx % defaultProductImgs.length];
+              }
+            });
+          }
+        }
+      }
       return parsed;
     }
   } catch {
@@ -714,10 +805,10 @@ export class CMSStore {
     this.notify({ source: rebuildInspector ? "structure" : "live" });
   }
 
-  updateBrand(patch, recordHistory = false) {
+  updateBrand(patch, recordHistory = false, rebuildBrand = false) {
     if (recordHistory) this.pushHistory();
     Object.assign(this.data.brand, patch);
-    this.notify({ source: "brand" });
+    this.notify({ source: "brand", rebuildBrand });
   }
 
   importJSON(parsed) {

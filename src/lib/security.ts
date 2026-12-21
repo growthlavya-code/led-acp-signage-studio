@@ -56,13 +56,21 @@ export function safeUrl(raw: unknown, fallback = "/"): string {
   return fallback;
 }
 
+const SAFE_RASTER_DATA_URI =
+  /^data:image\/(png|jpe?g|webp);base64,[a-z0-9+/=\s]+$/i;
+
 /**
  * Validate media URLs (img src, video src).
- * Only allows safe relative paths or https:// URLs.
+ * Only allows safe relative paths, https:// URLs, or strictly safe raster base64 images (PNG/JPG/WEBP).
+ * Strictly blocks SVG, HTML, javascript:, vbscript:, and file: URIs.
  */
 export function safeMediaUrl(raw: unknown, fallback = ""): string {
   const value = String(raw ?? "").trim();
   if (!value) return fallback;
+
+  if (SAFE_RASTER_DATA_URI.test(value) && value.length <= 1_200_000) {
+    return value;
+  }
 
   const normalized = value.replace(/[\u0000-\u001F\u007F\s]+/g, "").toLowerCase();
   if (
@@ -124,7 +132,7 @@ export function sanitizeTextInput(raw: unknown, maxLength = 240): string {
 /**
  * Defense-in-depth HTML sanitizer for dynamically rendered CMS pages.
  * Strips dangerous tags (<script>, <iframe>, <object>, <embed>, <style>, <link>, <meta>, <base>),
- * inline on* event handlers, and javascript:/vbscript:/data: URI attributes.
+ * inline on* event handlers, and javascript:/vbscript:/unsafe data: URI attributes.
  */
 export function sanitizeCmsHtml(html: string): string {
   if (!html) return "";
@@ -132,7 +140,8 @@ export function sanitizeCmsHtml(html: string): string {
     .replace(/<\s*(script|iframe|object|embed|applet|base|meta|link|form)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
     .replace(/<\s*(script|iframe|object|embed|applet|base|meta|link)\b[^>]*\/?>/gi, "")
     .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/\b(href|src|xlink:href|action|formaction)\s*=\s*(["'])\s*(?:javascript|vbscript|data):[\s\S]*?\2/gi, '$1="#"')
+    .replace(/\b(href|src|xlink:href|action|formaction)\s*=\s*(["'])\s*(?:javascript|vbscript):[\s\S]*?\2/gi, '$1="#"')
+    .replace(/\b(href|src|xlink:href|action|formaction)\s*=\s*(["'])\s*data:(?!image\/(?:png|jpe?g|webp);base64,)[\s\S]*?\2/gi, '$1="#"')
     .replace(/\bsrcdoc\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
 }
 

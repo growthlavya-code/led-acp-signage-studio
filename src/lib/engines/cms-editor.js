@@ -3,7 +3,7 @@
  * Namho Galaxy Signage — Shopify Theme Editor + Elementor Visual CMS Controller
  */
 
-import { CMSStore, SECTION_TYPES } from "./cms-data";
+import { CMSStore, SECTION_TYPES, CMS_GALLERY_ASSETS, CMS_PHOTO_SPECS } from "./cms-data";
 import {
   exportPageToStandaloneHTML,
   getSectionLabel,
@@ -12,6 +12,7 @@ import {
   renderHeaderHTML,
   renderSectionMarkup
 } from "./cms-renderer";
+import { safeMediaUrl } from "@/lib/security";
 
 export function initCmsEditorEngine() {
   const shell = document.querySelector(".cms-shell");
@@ -61,7 +62,7 @@ function toast(msg) {
   toastEl.textContent = msg;
   toastEl.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toastEl.hidden = true), 2300);
+  toastTimer = setTimeout(() => (toastEl.hidden = true), 2600);
 }
 
 function el(tag, attrs = {}, children = []) {
@@ -93,6 +94,155 @@ function fieldInput(label, val, onChange, { area = false, rows = 3, type = "text
   });
   inp.addEventListener("blur", () => (rec = false));
   return el("div", { className: "cms-field" }, [el("label", { text: label }), inp]);
+}
+
+function compressUploadedImage(file, spec) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\/(png|jpe?g|webp)$/i.test(file.type)) {
+      reject(new Error("Please upload a JPG, PNG, or WEBP image."));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read selected image."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file."));
+      img.onload = () => {
+        const maxW = spec?.maxW || 1200;
+        const maxH = spec?.maxH || 800;
+        const scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const usePng = Boolean(spec?.preservePng || file.type === "image/png");
+        const dataUrl = usePng
+          ? canvas.toDataURL("image/png")
+          : canvas.toDataURL("image/jpeg", 0.84);
+        resolve({ dataUrl, width: w, height: h });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function fieldImage(label, val, spec, onChange, { photoKey = "" } = {}) {
+  const safeVal = safeMediaUrl(val, "");
+  const thumb = el("img", {
+    className: "cms-img-thumb",
+    src: safeVal || CMS_GALLERY_ASSETS[0].src,
+    alt: label
+  });
+  const liveDim = el("span", {
+    className: "cms-img-live-dim",
+    text: safeVal ? "Reading current size…" : "No photo set (using color swatch)"
+  });
+  thumb.addEventListener("load", () => {
+    if (safeVal && thumb.naturalWidth && thumb.naturalHeight) {
+      liveDim.textContent = `Current: ${thumb.naturalWidth} × ${thumb.naturalHeight} px`;
+    }
+  });
+
+  const fileInput = el("input", {
+    type: "file",
+    accept: "image/png,image/jpeg,image/webp",
+    hidden: "true"
+  });
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      const { dataUrl, width, height } = await compressUploadedImage(file, spec);
+      onChange(dataUrl, true);
+      toast(`Photo replaced (${width} × ${height} px)`);
+    } catch (err) {
+      toast(err.message || "Photo upload failed");
+    } finally {
+      fileInput.value = "";
+    }
+  });
+
+  const urlInp = el("input", {
+    className: "cms-input",
+    type: "text",
+    placeholder: "Paste image URL (https://... or /assets/...)"
+  });
+  urlInp.value = safeVal.startsWith("data:") ? "(Uploaded local photo — paste URL to override)" : safeVal;
+  urlInp.addEventListener("change", () => {
+    const raw = urlInp.value.trim();
+    if (!raw || raw.startsWith("(Uploaded")) return;
+    const cleaned = safeMediaUrl(raw, "");
+    if (!cleaned) {
+      toast("Invalid image URL. Use https:// or /assets/...");
+      return;
+    }
+    onChange(cleaned, true);
+    toast("Photo URL updated");
+  });
+
+  const galleryGrid = el("div", { className: "cms-gallery-grid", hidden: "true" });
+  CMS_GALLERY_ASSETS.forEach((asset) => {
+    const btn = el(
+      "button",
+      {
+        type: "button",
+        className: `cms-gallery-thumb${safeVal === asset.src ? " is-active" : ""}`,
+        title: `Use ${asset.label}`,
+        onClick: () => {
+          onChange(asset.src, true);
+          toast(`Selected "${asset.label}"`);
+        }
+      },
+      [el("img", { src: asset.src, alt: asset.label, loading: "lazy" }), el("span", { text: asset.label })]
+    );
+    galleryGrid.appendChild(btn);
+  });
+
+  const btnGallery = el("button", {
+    type: "button",
+    className: "cms-btn",
+    text: "🖼 Gallery",
+    onClick: () => {
+      galleryGrid.hidden = !galleryGrid.hidden;
+    }
+  });
+
+  const btnUpload = el("button", {
+    type: "button",
+    className: "cms-btn cms-btn-dark",
+    text: "📤 Upload Photo",
+    onClick: () => fileInput.click()
+  });
+
+  const box = el(
+    "div",
+    {
+      className: "cms-img-editor",
+      ...(photoKey ? { "data-photo-editor": photoKey } : {})
+    },
+    [
+      el("div", { className: "cms-img-preview-row" }, [
+        thumb,
+        el("div", { className: "cms-img-meta" }, [
+          el("div", {
+            className: "cms-img-spec-badge",
+            text: `📐 Recommended: ${spec?.recommended || "1200 × 800 px (3:2) · JPG/WEBP · Max 300 KB"}`
+          }),
+          liveDim
+        ])
+      ]),
+      el("div", { className: "cms-img-btn-row" }, [btnUpload, btnGallery]),
+      urlInp,
+      galleryGrid,
+      fileInput
+    ]
+  );
+
+  return el("div", { className: "cms-field" }, [el("label", { text: label }), box]);
 }
 
 function fieldSeg(label, val, opts, onChange) {
@@ -287,6 +437,17 @@ function renderBrandForm() {
   const b = store.data.brand;
   brandFormEl.innerHTML = "";
   brandFormEl.appendChild(
+    fieldGroup("Company Logo & Brand Media", [
+      fieldImage(
+        "Header & Footer Logo",
+        b.logo || CMS_GALLERY_ASSETS[13].src,
+        CMS_PHOTO_SPECS.logo,
+        (v, r) => store.updateBrand({ logo: v }, r, true),
+        { photoKey: "brand-logo" }
+      )
+    ])
+  );
+  brandFormEl.appendChild(
     fieldGroup("Namho Galaxy Signage Details", [
       fieldInput("Company Name", b.name, (v, r) => store.updateBrand({ name: v }, r)),
       fieldInput("Header Tagline", b.tagline, (v, r) => store.updateBrand({ tagline: v }, r)),
@@ -305,12 +466,26 @@ function renderBrandForm() {
 // =========================================================================
 // RENDER LIVE CANVAS WITH ELEMENTOR-STYLE STICKY SECTION HANDLES
 // =========================================================================
-function focusInspectorEditor(itemIdx = null) {
+function focusInspectorEditor(itemIdx = null, { focusPhotoKey = null, openFileDialog = false } = {}) {
   if (activeInspTab !== "content") {
     const contentTabBtn = document.querySelector('[data-insp="content"]');
     if (contentTabBtn) contentTabBtn.click();
   }
   requestAnimationFrame(() => {
+    if (focusPhotoKey) {
+      const photoBox = inspBody.querySelector(`[data-photo-editor="${focusPhotoKey}"]`);
+      if (photoBox) {
+        photoBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        const parentCard = photoBox.closest(".cms-rep-card") || photoBox;
+        parentCard.classList.add("is-flash");
+        setTimeout(() => parentCard.classList.remove("is-flash"), 1200);
+        if (openFileDialog) {
+          const fInp = photoBox.querySelector('input[type="file"]');
+          if (fInp) fInp.click();
+        }
+        return;
+      }
+    }
     if (itemIdx !== null) {
       const repCard = inspBody.querySelector(`[data-rep-idx="${itemIdx}"]`);
       if (repCard) {
@@ -322,7 +497,8 @@ function focusInspectorEditor(itemIdx = null) {
         return;
       }
     }
-    const firstInput = inspBody.querySelector("input, textarea");
+    inspBody.scrollTop = 0;
+    const firstInput = inspBody.querySelector("input:not([type='file']), textarea");
     if (firstInput) {
       firstInput.focus();
       firstInput.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -337,13 +513,13 @@ function renderCanvas() {
   canvasEl.innerHTML = "";
   const headerWrap = document.createElement("div");
   headerWrap.className = "cms-brand-clickable";
-  headerWrap.title = "Click to edit Header & Site Info";
+  headerWrap.title = "Click to edit Header, Logo & Site Info";
   headerWrap.innerHTML = renderHeaderHTML(store.data, page.slug);
   headerWrap.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
   headerWrap.addEventListener("click", () => {
     const brandBtn = document.querySelector('[data-left-tab="brand"]');
     if (brandBtn) brandBtn.click();
-    toast("Editing Header & Site Info");
+    toast("Editing Header Logo & Site Info (Recommended Logo: 480×140 px PNG)");
   });
   canvasEl.appendChild(headerWrap);
 
@@ -382,7 +558,7 @@ function renderCanvas() {
       if (act === "up") store.moveSection(idx, idx - 1);
       if (act === "down") store.moveSection(idx, idx + 1);
       if (act === "hide") {
-        store.toggleHidden(sec.id);
+        store.toggleSectionVisibility(sec.id);
         toast(sec.hidden ? "Section shown" : "Section hidden");
       }
       if (act === "dup") {
@@ -422,23 +598,53 @@ function renderCanvas() {
       });
     });
 
+    // Direct canvas photo replace buttons (Hero Poster & Card Photos)
+    content.querySelectorAll("[data-replace-photo]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const key = btn.dataset.replacePhoto;
+        store.selectSection(sec.id);
+        focusInspectorEditor(null, { focusPhotoKey: key, openFileDialog: false });
+        toast("Upload or choose photo in right panel (Recommended: 1920×1080 px)");
+      });
+    });
+
+    content.querySelectorAll("[data-replace-item-photo]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const itemIdx = Number(btn.dataset.replaceItemPhoto);
+        store.selectSection(sec.id);
+        focusInspectorEditor(itemIdx, { focusPhotoKey: `item-photo-${itemIdx}`, openFileDialog: false });
+        toast(`Replace photo for Item ${itemIdx + 1} in right panel`);
+      });
+    });
+
     // Click any card/item directly inside a section to select & jump straight to its editor card
-    const cardSelector = "article.feature-card, .trust-card, .step-card, details.faq-item";
+    const cardSelector = "article.feature-card, article.project-card, .trust-card, .step-card, details.faq-item";
     const cards = Array.from(content.querySelectorAll(cardSelector));
     cards.forEach((cardNode, cardIdx) => {
       cardNode.addEventListener("click", (ev) => {
-        if (ev.target.closest("[data-inline-field]")) return;
+        if (ev.target.closest("[data-inline-field]") || ev.target.closest("[data-replace-item-photo]")) return;
         ev.stopPropagation();
         store.selectSection(sec.id);
-        if (Array.isArray(sec.data?.items) && cardIdx < sec.data.items.length) {
-          focusInspectorEditor(cardIdx);
+        const explicitIdx = cardNode.dataset.cmsItemIdx !== undefined ? Number(cardNode.dataset.cmsItemIdx) : cardIdx;
+        if (Array.isArray(sec.data?.items) && explicitIdx < sec.data.items.length) {
+          focusInspectorEditor(explicitIdx);
+          toast(`Editing Item ${explicitIdx + 1} in ${getSectionLabel(sec.type)}`);
+        } else {
+          focusInspectorEditor();
         }
       });
     });
 
     wrap.addEventListener("click", (ev) => {
-      if (ev.target.closest("[data-inline-field]")) return;
+      if (ev.target.closest("[data-inline-field]") || ev.target.closest("[data-replace-photo]") || ev.target.closest("[data-replace-item-photo]")) return;
+      const changed = store.selectedSectionId !== sec.id;
       store.selectSection(sec.id);
+      if (changed) {
+        focusInspectorEditor();
+        toast(`Editing ${getSectionLabel(sec.type)}`);
+      }
     });
     wrap.appendChild(rail);
     wrap.appendChild(content);
@@ -448,13 +654,13 @@ function renderCanvas() {
 
   const footerWrap = document.createElement("div");
   footerWrap.className = "cms-brand-clickable";
-  footerWrap.title = "Click to edit Footer & Site Info";
+  footerWrap.title = "Click to edit Footer, Logo & Site Info";
   footerWrap.innerHTML = renderFooterHTML(store.data);
   footerWrap.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
   footerWrap.addEventListener("click", () => {
     const brandBtn = document.querySelector('[data-left-tab="brand"]');
     if (brandBtn) brandBtn.click();
-    toast("Editing Footer & Site Info");
+    toast("Editing Footer, Logo & Site Info");
   });
   canvasEl.appendChild(footerWrap);
 }
@@ -467,7 +673,7 @@ function renderInspector() {
   inspBody.innerHTML = "";
   if (!sec) {
     inspHeading.textContent = "No Section Selected";
-    inspBody.appendChild(el("p", { style: "color:#78808e;font-size:12px;", text: "Click any section on the canvas or left outline to customize it." }));
+    inspBody.appendChild(el("p", { style: "color:#78808e;font-size:12px;", text: "Click any section on the scrollable preview or left outline to customize it." }));
     return;
   }
   inspHeading.textContent = `Edit ${getSectionLabel(sec.type)}`;
@@ -503,8 +709,35 @@ function renderInspector() {
     }
     if (textFields.length) inspBody.appendChild(fieldGroup("Copy & Links", textFields));
 
-    // Repeatable Items Editor (Products, Projects, Testimonials, FAQs, Trust Stats)
+    // Hero Background Poster & Video Media
+    if (sec.type === "hero-video") {
+      inspBody.appendChild(
+        fieldGroup("Hero Background Media", [
+          fieldImage(
+            "Hero Background / Poster Photo",
+            d.posterSrc,
+            CMS_PHOTO_SPECS.heroPoster,
+            (v, r) => setD({ posterSrc: v }, r, true),
+            { photoKey: "posterSrc" }
+          ),
+          fieldInput("Background Video URL (.mp4)", d.videoSrc, (v, r) => setD({ videoSrc: v }, r))
+        ])
+      );
+    }
+
+    // Repeatable Items Editor (Products, Projects, ACP Finishes, Testimonials, FAQs, Trust Stats)
     if (Array.isArray(d.items)) {
+      const itemPhotoSpec =
+        sec.type === "projects-gallery"
+          ? CMS_PHOTO_SPECS.project
+          : sec.type === "acp-finishes"
+            ? CMS_PHOTO_SPECS.material
+            : CMS_PHOTO_SPECS.product;
+      const supportsPhoto =
+        sec.type === "products-grid" ||
+        sec.type === "projects-gallery" ||
+        sec.type === "acp-finishes";
+
       const addBtn = el("button", {
         type: "button",
         className: "cms-link-btn",
@@ -520,10 +753,27 @@ function renderInspector() {
 
       const cards = d.items.map((item, i) => {
         const rows = [];
+        if (supportsPhoto) {
+          rows.push(
+            fieldImage(
+              itemPhotoSpec.label,
+              item.image || "",
+              itemPhotoSpec,
+              (v, r) => {
+                const n = [...d.items];
+                n[i] = { ...item, image: v };
+                setD({ items: n }, r, true);
+              },
+              { photoKey: `item-photo-${i}` }
+            )
+          );
+        }
         if ("value" in item) rows.push(fieldInput("Value", item.value, (v, r) => { const n = [...d.items]; n[i] = { ...item, value: v }; setD({ items: n }, r); }));
         if ("label" in item) rows.push(fieldInput("Label", item.label, (v, r) => { const n = [...d.items]; n[i] = { ...item, label: v }; setD({ items: n }, r); }));
         if ("title" in item) rows.push(fieldInput("Title", item.title, (v, r) => { const n = [...d.items]; n[i] = { ...item, title: v }; setD({ items: n }, r); }));
         if ("name" in item) rows.push(fieldInput("Finish Name", item.name, (v, r) => { const n = [...d.items]; n[i] = { ...item, name: v }; setD({ items: n }, r); }));
+        if ("spec" in item) rows.push(fieldInput("Dimensions & Spec", item.spec, (v, r) => { const n = [...d.items]; n[i] = { ...item, spec: v }; setD({ items: n }, r); }));
+        if ("city" in item) rows.push(fieldInput("City / Location", item.city, (v, r) => { const n = [...d.items]; n[i] = { ...item, city: v }; setD({ items: n }, r); }));
         if ("price" in item) rows.push(fieldInput("Highlight / Quote Tag", item.price, (v, r) => { const n = [...d.items]; n[i] = { ...item, price: v }; setD({ items: n }, r); }));
         if ("description" in item) rows.push(fieldInput("Description", item.description, (v, r) => { const n = [...d.items]; n[i] = { ...item, description: v }; setD({ items: n }, r); }, { area: true, rows: 2 }));
         if ("desc" in item) rows.push(fieldInput("Spec Details", item.desc, (v, r) => { const n = [...d.items]; n[i] = { ...item, desc: v }; setD({ items: n }, r); }));
@@ -668,6 +918,7 @@ function renderInspector() {
 // =========================================================================
 let prevSelId = null;
 let prevPageId = null;
+const stageEl = document.querySelector(".cms-stage");
 
 store.subscribe((data, activePageId, selectedSectionId, meta) => {
   btnUndo.disabled = store.history.length === 0;
@@ -675,7 +926,21 @@ store.subscribe((data, activePageId, selectedSectionId, meta) => {
 
   renderPageSelector();
   renderSectionsOutline();
-  renderCanvas();
+
+  if (meta.source === "selection" && activePageId === prevPageId && canvasEl.children.length > 0) {
+    // Fast in-place selection update: zero scroll jump, zero flicker!
+    canvasEl.querySelectorAll(".cms-canvas-wrap").forEach((w) => {
+      w.classList.toggle("is-selected", w.dataset.cmsSec === selectedSectionId);
+    });
+  } else {
+    const savedScroll = stageEl ? stageEl.scrollTop : 0;
+    renderCanvas();
+    if (stageEl && activePageId === prevPageId) {
+      stageEl.scrollTop = savedScroll;
+    } else if (stageEl && activePageId !== prevPageId) {
+      stageEl.scrollTop = 0;
+    }
+  }
 
   const selChanged = selectedSectionId !== prevSelId || activePageId !== prevPageId;
   prevSelId = selectedSectionId;
@@ -685,7 +950,7 @@ store.subscribe((data, activePageId, selectedSectionId, meta) => {
     renderInspector();
     renderPagesPanel();
   }
-  if (["reset", "history", "init"].includes(meta.source)) {
+  if (["reset", "history", "init"].includes(meta.source) || meta.rebuildBrand) {
     renderBrandForm();
   }
 });
@@ -746,8 +1011,12 @@ btnInspDel.addEventListener("click", () => {
 
 // Save & Publish to Live Website (localStorage live sync)
 btnPublish.addEventListener("click", () => {
-  store.publishToStorage();
-  toast("Published live! Open Live Site to view your updated pages.");
+  try {
+    store.publishToStorage();
+    toast("Published live! Open Live Site to view your updated pages.");
+  } catch {
+    toast("Storage limit reached — try smaller photo sizes or use image URLs.");
+  }
 });
 
 // Add New Page Modal

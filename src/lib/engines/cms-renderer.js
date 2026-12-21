@@ -43,6 +43,7 @@ export function pageHref(page) {
 
 export function renderHeaderHTML(siteData, activeSlug) {
   const { brand, pages } = siteData;
+  const logoSrc = safeMediaUrl(brand.logo, `${BP}/assets/brand/namho-logo.png`);
   const navLinks = pages
     .filter((p) => p.navVisible)
     .map(
@@ -56,7 +57,7 @@ export function renderHeaderHTML(siteData, activeSlug) {
     <div class="header-inner">
       <a href="${BP}/" class="brand-logo" aria-label="${esc(brand.name)} Home">
         <span class="brand-logo-pill">
-          <img src="${BP}/assets/brand/namho-logo.png" alt="${esc(brand.name)}" class="brand-logo-img" />
+          <img src="${esc(logoSrc)}" alt="${esc(brand.name)}" class="brand-logo-img" />
         </span>
       </a>
       <nav class="nav-links" aria-label="Main navigation">
@@ -78,13 +79,14 @@ export function renderHeaderHTML(siteData, activeSlug) {
 
 export function renderFooterHTML(siteData) {
   const { brand, pages } = siteData;
+  const logoSrc = safeMediaUrl(brand.logo, `${BP}/assets/brand/namho-logo.png`);
   const pageLinks = pages.map((p) => `<li><a href="${pageHref(p)}">${esc(p.title)}</a></li>`).join("");
   return `
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <img src="${BP}/assets/brand/namho-logo.png" alt="${esc(brand.name)}" class="footer-brand-logo-img" />
+          <img src="${esc(logoSrc)}" alt="${esc(brand.name)}" class="footer-brand-logo-img" />
           <p style="margin:0 0 8px;font-size:13.5px;max-width:32ch;">Signage is more than brand identification — it is a vital business asset. Est. 2009 · GST: ${esc(brand.gst)}</p>
           <div class="social-links-bar social-links-dark">
             <a href="https://www.instagram.com/namhogalaxysignage/" target="_blank" rel="noopener noreferrer" class="social-pill social-instagram" title="Instagram">IG</a>
@@ -153,6 +155,16 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           </video>
           <div class="hero-video-scrim"></div>
         </div>
+        ${
+          editable
+            ? `<div class="cms-hero-photo-bar">
+                 <button type="button" class="cms-photo-replace-btn" data-replace-photo="posterSrc">
+                   📷 Replace Hero Photo
+                 </button>
+                 <span class="cms-photo-size-pill">1920×1080 px (16:9)</span>
+               </div>`
+            : ""
+        }
         <div class="container hero-center">
           <p class="hero-kicker"${ed(editable, "kicker")}>${esc(data.kicker)}</p>
           <h1${ed(editable, "headline")}>${esc(data.headline)}</h1>
@@ -273,9 +285,23 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           <div class="cards-3">
             ${(data.items || [])
               .map(
-                (it) => `
-              <article class="feature-card ${glassCls}" style="border-radius:${Math.max(0, Math.min(48, Number(style.radius ?? 16) || 16))}px">
-                <div class="swatch-bar" style="background:${esc(safeCssColor(it.swatchBg, "#141619"))};color:${esc(safeCssColor(it.swatchColor, "#fff"))};">${esc(it.badge)}</div>
+                (it, itemIdx) => `
+              <article class="feature-card ${glassCls}" data-cms-item-idx="${itemIdx}" style="border-radius:${Math.max(0, Math.min(48, Number(style.radius ?? 16) || 16))}px">
+                ${
+                  it.image
+                    ? `<div class="cms-photo-box" style="margin-bottom:12px;">
+                         <img src="${esc(safeMediaUrl(it.image, `${BP}/assets/products/acp-led-showroom.jpg`))}" alt="${esc(it.title)}" loading="lazy" />
+                         ${
+                           editable
+                             ? `<div class="cms-photo-overlay">
+                                  <button type="button" class="cms-photo-replace-btn" data-replace-item-photo="${itemIdx}">📷 Replace Photo</button>
+                                  <span class="cms-photo-size-pill">1200×800 px (3:2)</span>
+                                </div>`
+                             : ""
+                         }
+                       </div>`
+                    : `<div class="swatch-bar" style="background:${esc(safeCssColor(it.swatchBg, "#141619"))};color:${esc(safeCssColor(it.swatchColor, "#fff"))};">${esc(it.badge)}</div>`
+                }
                 <h3>${esc(it.title)}</h3>
                 <p>${esc(it.description)}</p>
                 <div class="card-foot">
@@ -330,9 +356,23 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           <div class="steps-4">
             ${(data.items || [])
               .map(
-                (it) => `
-              <article class="feature-card ${glassCls}">
-                <div class="swatch-bar" style="background:${esc(safeCssColor(it.bg, "#141619"))};color:${esc(safeCssColor(it.color, "#fff"))};">${esc(it.badge)}</div>
+                (it, itemIdx) => `
+              <article class="feature-card ${glassCls}" data-cms-item-idx="${itemIdx}">
+                ${
+                  it.image
+                    ? `<div class="cms-photo-box" style="margin-bottom:10px;">
+                         <img src="${esc(safeMediaUrl(it.image, `${BP}/assets/products/acp-building-elevation.jpg`))}" alt="${esc(it.name)}" style="height:120px;" loading="lazy" />
+                         ${
+                           editable
+                             ? `<div class="cms-photo-overlay">
+                                  <button type="button" class="cms-photo-replace-btn" data-replace-item-photo="${itemIdx}">📷 Replace Photo</button>
+                                  <span class="cms-photo-size-pill">800×500 px</span>
+                                </div>`
+                             : ""
+                         }
+                       </div>`
+                    : `<div class="swatch-bar" style="background:${esc(safeCssColor(it.bg, "#141619"))};color:${esc(safeCssColor(it.color, "#fff"))};">${esc(it.badge)}</div>`
+                }
                 <h3>${esc(it.name)}</h3>
                 <p>${esc(it.desc)}</p>
                 <div class="card-foot"><a href="${BP}/contact/" style="color:var(--gold);">Get Quote →</a></div>
@@ -364,9 +404,19 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           <div class="cards-3">
             ${(data.items || [])
               .map(
-                (it) => `
-              <article class="project-card ${glassCls}" data-category="${esc(it.category || "retail")}">
-                <img src="${esc(safeMediaUrl(it.image, `${BP}/assets/jewellery-board.jpg`))}" alt="${esc(it.title)}" loading="lazy" />
+                (it, itemIdx) => `
+              <article class="project-card ${glassCls}" data-category="${esc(it.category || "retail")}" data-cms-item-idx="${itemIdx}">
+                <div class="cms-photo-box" style="border-radius:0;">
+                  <img src="${esc(safeMediaUrl(it.image, `${BP}/assets/jewellery-board.jpg`))}" alt="${esc(it.title)}" loading="lazy" />
+                  ${
+                    editable
+                      ? `<div class="cms-photo-overlay">
+                           <button type="button" class="cms-photo-replace-btn" data-replace-item-photo="${itemIdx}">📷 Replace Photo</button>
+                           <span class="cms-photo-size-pill">1200×800 px (3:2)</span>
+                         </div>`
+                      : ""
+                  }
+                </div>
                 <div class="project-body">
                   <span class="project-spec">${esc(it.spec)}</span>
                   <h3>${esc(it.title)}</h3>
