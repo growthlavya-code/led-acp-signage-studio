@@ -9,13 +9,15 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const DATA_DIR = path.join(process.cwd(), "data");
+const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 const CMS_LIVE_FILE = path.join(DATA_DIR, "cms-live.json");
 const CMS_AUTH_FILE = path.join(DATA_DIR, "cms-auth.json");
 const CMS_SECRET_FILE = path.join(DATA_DIR, ".cms-session-secret");
 
 const SESSION_COOKIE = "namho_cms_sid";
-const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
-const MAX_PAYLOAD_BYTES = 4_500_000; // 4.5 MB (supports multiple uploaded photos cleanly)
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const MAX_PAYLOAD_BYTES = 12_000_000; // 12 MB (allows one-time compaction of legacy base64 payloads)
+const DATA_IMAGE_RE = /^data:image\/(png|jpe?g|webp);base64,([a-z0-9+/=\s]+)$/i;
 
 const DEFAULT_PBKDF2_SALT = "namho-galaxy-signage-pbkdf2-v2-salt-2009";
 const DEFAULT_PBKDF2_HASH =
@@ -24,6 +26,56 @@ const PBKDF2_ITERATIONS = 120_000;
 
 function ensureDataDir() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+function ensureUploadsDir() {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+function saveBase64ImageToDisk(dataUrl: string): string | null {
+  const match = DATA_IMAGE_RE.exec(dataUrl.trim());
+  if (!match) return null;
+  const rawMime = match[1].toLowerCase();
+  const ext = rawMime === "png" ? "png" : rawMime === "webp" ? "webp" : "jpg";
+  const b64 = match[2].replace(/\s+/g, "");
+  const buf = Buffer.from(b64, "base64");
+  if (!buf.length || buf.length > 4_000_000) return null;
+
+  ensureUploadsDir();
+  const hash = crypto.createHash("sha256").update(buf).digest("hex").slice(0, 32);
+  const filename = `${hash}.${ext}`;
+  const fullPath = path.join(UPLOADS_DIR, filename);
+  if (!fs.existsSync(fullPath)) {
+    const tmpPath = `${fullPath}.${crypto.randomBytes(4).toString("hex")}.tmp`;
+    fs.writeFileSync(tmpPath, buf);
+    fs.renameSync(tmpPath, fullPath);
+  }
+  return `/api/cms/media/${filename}`;
+}
+
+function extractInlineImages<T>(input: T, tracker = { changed: false }, depth = 0): T {
+  if (depth > 12 || input === null || input === undefined) return input;
+  if (typeof input === "string") {
+    if (input.startsWith("data:image/") && input.length > 256) {
+      const url = saveBase64ImageToDisk(input);
+      if (url) {
+        tracker.changed = true;
+        return url as unknown as T;
+      }
+    }
+    return input;
+  }
+  if (Array.isArray(input)) {
+    return input.map((item) => extractInlineImages(item, tracker, depth + 1)) as unknown as T;
+  }
+  if (typeof input === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
+      out[k] = extractInlineImages(v, tracker, depth + 1);
+    }
+    return out as T;
+  }
+  return input;
 }
 
 function getSigningSecret(): string {
@@ -116,27 +168,42 @@ function validateStrongPassword(pw: string): string | null {
   return null;
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const session = verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value);
+  const authed = Boolean(session);
+
   try {
     if (!fs.existsSync(CMS_LIVE_FILE)) {
       return NextResponse.json(
-        { published: false, data: null },
-        { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+        { serverCms: true, authed, published: false, data: null },
+        { headers: { "Cache-Control": "no-store, no-cache, must-revalidate, private" } }
       );
     }
     const raw = fs.readFileSync(CMS_LIVE_FILE, "utf8");
     const parsed = stripDangerousKeys(JSON.parse(raw));
+    // Auto-migrate any existing inline base64 images out of cms-live.json into data/uploads/
+    const tracker = { changed: false };
+    const compacted = extractInlineImages(parsed, tracker);
+    if (tracker.changed) {
+      try {
+        atomicWriteJson(CMS_LIVE_FILE, compacted);
+      } catch {
+        // best-effort compaction
+      }
+    }
     return NextResponse.json(
       {
+        serverCms: true,
+        authed,
         published: true,
-        publishedAt: parsed?.publishedAt || 0,
-        data: parsed,
+        publishedAt: compacted?.publishedAt || 0,
+        data: compacted,
       },
-      { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+      { headers: { "Cache-Control": "no-store, no-cache, must-revalidate, private" } }
     );
   } catch {
     return NextResponse.json(
-      { published: false, data: null },
+      { serverCms: true, authed, published: false, data: null },
       { headers: { "Cache-Control": "no-store" } }
     );
   }
@@ -172,7 +239,7 @@ export async function POST(req: NextRequest) {
     const rawBody = await req.text();
     if (rawBody.length > MAX_PAYLOAD_BYTES) {
       return NextResponse.json(
-        { ok: false, error: "Published data exceeds 4.5MB limit. Try compressing photos." },
+        { ok: false, error: "Published payload is too large. Please try uploading smaller photos." },
         { status: 413 }
       );
     }
@@ -184,6 +251,7 @@ export async function POST(req: NextRequest) {
       currentPassword?: string;
       newAdminId?: string;
       newPassword?: string;
+      dataUrl?: string;
       data?: Record<string, unknown>;
     };
 
@@ -231,7 +299,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. PUBLISH — persist live CMS JSON to server disk & revalidate live pages
+    // 2B. UPLOAD SINGLE IMAGE — persist binary file to data/uploads/ and return tiny URL
+    if (body.action === "upload-image") {
+      const url = saveBase64ImageToDisk(String(body.dataUrl || ""));
+      if (!url) {
+        return NextResponse.json(
+          { ok: false, error: "Invalid image format (JPG, PNG, or WEBP up to 4MB required)." },
+          { status: 400 }
+        );
+      }
+      return NextResponse.json({ ok: true, url });
+    }
+
+    // 3. PUBLISH — extract any inline base64 images to disk, persist tiny CMS JSON & revalidate
     if (body.action === "publish") {
       const cmsData = body.data;
       if (
@@ -249,7 +329,8 @@ export async function POST(req: NextRequest) {
       }
 
       const publishedAt = Date.now();
-      const toStore = { ...cmsData, publishedAt, publishedBy: session.adminId };
+      const compacted = extractInlineImages(cmsData);
+      const toStore = { ...compacted, publishedAt, publishedBy: session.adminId };
       atomicWriteJson(CMS_LIVE_FILE, toStore);
 
       try {
@@ -258,7 +339,7 @@ export async function POST(req: NextRequest) {
         // ignore if called outside revalidate context
       }
 
-      return NextResponse.json({ ok: true, publishedAt });
+      return NextResponse.json({ ok: true, publishedAt, data: toStore });
     }
 
     // 4. RESET — remove live override and restore factory default website

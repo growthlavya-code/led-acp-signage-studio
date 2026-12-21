@@ -62,22 +62,27 @@ function readLocalCms(): PublishedCmsData | null {
   return null;
 }
 
-async function fetchServerCms(): Promise<PublishedCmsData | null> {
+async function fetchServerCms(): Promise<{ available: boolean; data: PublishedCmsData | null }> {
   try {
-    const res = await fetch(withBasePath("/api/cms/"), {
+    const res = await fetch(withBasePath(`/api/cms/?t=${Date.now()}`), {
       method: "GET",
       cache: "no-store",
       credentials: "same-origin",
     });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { published?: boolean; data?: PublishedCmsData | null };
+    if (!res.ok) return { available: false, data: null };
+    const json = (await res.json()) as {
+      serverCms?: boolean;
+      published?: boolean;
+      data?: PublishedCmsData | null;
+    };
     if (json?.published && json.data && json.data.brand && Array.isArray(json.data.pages)) {
-      return stripDangerousKeys(json.data);
+      return { available: true, data: stripDangerousKeys(json.data) };
     }
+    return { available: Boolean(json?.serverCms), data: null };
   } catch {
     // Static hosts (e.g. GitHub Pages) don't have /api/cms — gracefully fall back to localStorage
   }
-  return null;
+  return { available: false, data: null };
 }
 
 export function invalidateCmsLiveCache() {
@@ -91,12 +96,13 @@ export function invalidateCmsLiveCache() {
 /**
  * Loads the latest published CMS snapshot for live pages, Header, and Footer.
  * - On Hostinger Node.js (namhogalaxysignage.com): fetches live server-persisted CMS JSON
- *   so ALL visitors globally immediately see published CMS edits.
- * - Also compares with browser localStorage so instant edits work on static hosts too.
+ *   (with cache-buster and compact /api/cms/media/ URLs) so ALL visitors globally immediately
+ *   see published CMS edits without reverting.
+ * - On static hosts (GitHub Pages): falls back cleanly to browser localStorage.
  */
 export async function fetchPublishedCmsData(force = false): Promise<PublishedCmsData | null> {
   const now = Date.now();
-  if (!force && cachedData !== undefined && now - cachedAt < 3000) {
+  if (!force && cachedData !== undefined && now - cachedAt < 1500) {
     return cachedData;
   }
   if (!force && inFlight) {
@@ -104,13 +110,28 @@ export async function fetchPublishedCmsData(force = false): Promise<PublishedCms
   }
 
   inFlight = (async () => {
-    const [serverData, localData] = await Promise.all([
+    const [serverRes, localData] = await Promise.all([
       fetchServerCms(),
       Promise.resolve(readLocalCms()),
     ]);
 
+    const serverData = serverRes.data;
     let winner: PublishedCmsData | null = null;
-    if (serverData && localData) {
+
+    if (serverRes.available) {
+      // On real Node.js host (Hostinger), serverData is the single source of truth for all visitors.
+      winner = serverData;
+      if (serverData) {
+        try {
+          const serialized = JSON.stringify(serverData);
+          if (serialized.length < 2_400_000) {
+            localStorage.setItem(CMS_STORAGE_KEY, serialized);
+          }
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+    } else if (serverData && localData) {
       const sTs = Number(serverData.publishedAt || 0);
       const lTs = Number(localData.publishedAt || 0);
       winner = sTs >= lTs ? serverData : localData;

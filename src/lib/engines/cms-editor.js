@@ -59,12 +59,31 @@ const toastEl = document.getElementById("cms-toast");
 let activeInspTab = "content";
 let dragFromIdx = null;
 let toastTimer = null;
+let userHasEdited = false;
 
-function toast(msg) {
+function toast(msg, ms = 2800) {
   toastEl.textContent = msg;
   toastEl.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toastEl.hidden = true), 2600);
+  toastTimer = setTimeout(() => (toastEl.hidden = true), ms);
+}
+
+async function uploadImageToServer(dataUrl) {
+  try {
+    const res = await fetch(withBasePath("/api/cms/"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ action: "upload-image", dataUrl })
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.ok && json.url) return json.url;
+    }
+  } catch {
+    // Static host fallback — keep compressed data URL
+  }
+  return dataUrl;
 }
 
 function el(tag, attrs = {}, children = []) {
@@ -159,11 +178,13 @@ function fieldImage(label, val, spec, onChange, { photoKey = "" } = {}) {
     const file = fileInput.files?.[0];
     if (!file) return;
     try {
+      toast("Uploading photo…", 4000);
       const { dataUrl, width, height } = await compressUploadedImage(file, spec);
-      onChange(dataUrl, true);
-      toast(`Photo replaced (${width} × ${height} px)`);
+      const finalUrl = await uploadImageToServer(dataUrl);
+      onChange(finalUrl, true);
+      toast(`✓ Photo replaced (${width} × ${height} px)`);
     } catch (err) {
-      toast(err.message || "Photo upload failed");
+      toast(err.message || "Photo upload failed", 4500);
     } finally {
       fileInput.value = "";
     }
@@ -1125,6 +1146,9 @@ let prevPageId = null;
 const stageEl = document.querySelector(".cms-stage");
 
 store.subscribe((data, activePageId, selectedSectionId, meta) => {
+  if (["live", "inline-live", "structure", "brand", "history"].includes(meta.source)) {
+    userHasEdited = true;
+  }
   btnUndo.disabled = store.history.length === 0;
   btnRedo.disabled = store.future.length === 0;
 
@@ -1217,22 +1241,17 @@ btnInspDel.addEventListener("click", () => {
   toast("Section deleted");
 });
 
-// Real Live Publish helper: persists to server /api/cms (for ALL visitors) + localStorage (instant preview)
+// Real Live Publish helper: persists to server /api/cms FIRST (for ALL visitors),
+// receives compacted JSON with /api/cms/media/ URLs, and syncs localStorage cleanly.
 async function publishLive(customMsg = null) {
   const prevText = btnPublish.textContent;
   btnPublish.disabled = true;
   btnPublish.textContent = "Publishing…";
   try {
-    store.data.publishedAt = Date.now();
-    try {
-      store.publishToStorage();
-    } catch {
-      // localStorage quota hit — server publish can still succeed up to 4.5MB
-    }
-    invalidateCmsLiveCache();
-
     let serverMode = "static";
     let serverErr = "";
+    let serverData = null;
+
     try {
       const res = await fetch(withBasePath("/api/cms/"), {
         method: "POST",
@@ -1241,30 +1260,63 @@ async function publishLive(customMsg = null) {
         body: JSON.stringify({ action: "publish", data: store.data })
       });
       if (res.ok) {
+        const json = await res.json().catch(() => ({}));
         serverMode = "live";
+        if (json?.data && json.data.brand && Array.isArray(json.data.pages)) {
+          serverData = json.data;
+        } else if (json?.publishedAt) {
+          store.data.publishedAt = json.publishedAt;
+        }
       } else if (res.status === 401) {
         serverMode = "auth-expired";
-      } else if (res.status === 413) {
-        serverMode = "too-large";
-        const j = await res.json().catch(() => ({}));
-        serverErr = j.error || "Photos too large (max 4.5MB total).";
-      } else if (res.status >= 500) {
+      } else if (res.status === 403 || res.status === 413 || res.status === 429 || res.status >= 500) {
         serverMode = "error";
         const j = await res.json().catch(() => ({}));
-        serverErr = j.error || "Server publish failed.";
+        serverErr = j.error || `Server publish failed (HTTP ${res.status}).`;
+      } else if (res.status === 404 || res.status === 405) {
+        serverMode = "static";
+      } else {
+        serverMode = "error";
+        const j = await res.json().catch(() => ({}));
+        serverErr = j.error || `Publish failed (HTTP ${res.status}).`;
       }
     } catch {
       serverMode = "static";
     }
 
     if (serverMode === "live") {
-      toast(customMsg || "✓ Published LIVE on website! Sabhi visitors ko ab updated site dikhegi.");
+      if (serverData) {
+        store.data = serverData;
+      } else {
+        store.data.publishedAt = Date.now();
+      }
+      userHasEdited = false;
+      try {
+        store.publishToStorage();
+      } catch {
+        // ignore storage quota errors
+      }
+      invalidateCmsLiveCache();
+      toast(customMsg || "✓ Published LIVE on website! Sabhi visitors ko ab updated site dikhegi.", 4500);
     } else if (serverMode === "auth-expired") {
-      toast("Session expired — please Logout & Sign In again to publish live to all visitors.");
-    } else if (serverMode === "too-large" || serverMode === "error") {
-      toast(serverErr || "Saved locally, but live server publish failed.");
+      try {
+        store.publishToStorage();
+      } catch {
+        // ignore
+      }
+      toast("Session expired — please sign in again & click Save & Publish (your draft is safe).", 5500);
+      setTimeout(() => window.dispatchEvent(new Event("namho-cms-reauth")), 1200);
+    } else if (serverMode === "error") {
+      toast(`Publish failed: ${serverErr}`, 6000);
     } else {
-      toast(customMsg || "✓ Published in this browser! Global live deploy ke liye namhogalaxysignage.com/admin-cms/ par Publish karein.");
+      store.data.publishedAt = Date.now();
+      try {
+        store.publishToStorage();
+      } catch {
+        // ignore
+      }
+      invalidateCmsLiveCache();
+      toast(customMsg || "✓ Saved in this browser! Global live deploy ke liye namhogalaxysignage.com/admin-cms/ par Publish karein.", 4500);
     }
   } finally {
     btnPublish.disabled = false;
@@ -1400,20 +1452,35 @@ store.notify({ source: "init" });
 
 (async () => {
   try {
-    const res = await fetch(withBasePath("/api/cms/"), {
+    const res = await fetch(withBasePath(`/api/cms/?t=${Date.now()}`), {
       method: "GET",
       cache: "no-store",
       credentials: "same-origin"
     });
     if (!res.ok) return;
     const json = await res.json();
-    if (json?.published && json.data) {
+    if (json?.serverCms && json.authed === false) {
+      window.dispatchEvent(new Event("namho-cms-reauth"));
+      return;
+    }
+    if (json?.published && json.data && !userHasEdited) {
       const serverTs = Number(json.data.publishedAt || 0);
       const localTs = Number(store.data?.publishedAt || 0);
-      if (serverTs > localTs) {
-        store.importJSON(json.data);
+      if (serverTs >= localTs) {
+        store.data = json.data;
+        if (!store.getActivePage()) store.activePageId = store.data.pages[0]?.id || "home";
+        if (!store.getSelectedSection()) store.selectedSectionId = store.getActivePage()?.sections[0]?.id || null;
+        try {
+          store.publishToStorage();
+        } catch {
+          // ignore
+        }
+        store.notify({ source: "init" });
         renderBrandForm();
-        toast("Loaded latest live published website into CMS");
+        renderPagesPanel();
+        if (serverTs > localTs) {
+          toast("Loaded latest live published website into CMS");
+        }
       }
     }
   } catch {

@@ -51,7 +51,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 // Bounded in-memory rate limiter (prevents memory exhaustion under spoofed-IP DDoS)
 const RATE_WINDOW_MS = 60_000;
 const GENERAL_LIMIT = 150;
-const ADMIN_LIMIT = 20;
+const ADMIN_LIMIT = 40;
 const MAX_TRACKED_KEYS = 2000;
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 

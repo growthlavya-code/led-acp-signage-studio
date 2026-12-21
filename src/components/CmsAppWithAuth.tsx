@@ -223,21 +223,59 @@ export default function CmsAppWithAuth() {
   const [pwMsg, setPwMsg] = useState("");
 
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { ok?: boolean; lastActive?: number };
-        if (parsed.ok && parsed.lastActive && Date.now() - parsed.lastActive < SESSION_IDLE_MS) {
-          setAuthed(true);
-        } else {
-          sessionStorage.removeItem(AUTH_SESSION_KEY);
+    let active = true;
+    const initAuth = async () => {
+      try {
+        const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { ok?: boolean; lastActive?: number };
+          if (parsed.ok && parsed.lastActive && Date.now() - parsed.lastActive < SESSION_IDLE_MS) {
+            // Verify real server-side HttpOnly session cookie so Publish never fails with 401
+            let serverOk = true;
+            try {
+              const res = await fetch(withBasePath(`/api/cms/?t=${Date.now()}`), {
+                method: "GET",
+                cache: "no-store",
+                credentials: "same-origin",
+              });
+              if (res.ok) {
+                const json = (await res.json()) as { serverCms?: boolean; authed?: boolean };
+                if (json.serverCms && json.authed === false) {
+                  serverOk = false;
+                }
+              }
+            } catch {
+              // Static host fallback (no /api/cms server)
+            }
+            if (!active) return;
+            if (serverOk) {
+              setAuthed(true);
+            } else {
+              sessionStorage.removeItem(AUTH_SESSION_KEY);
+              setError("Session expired after server restart/redeploy. Please sign in once to publish live.");
+            }
+          } else {
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+          }
         }
+      } catch {
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+      } finally {
+        if (active) setChecking(false);
       }
-    } catch {
+    };
+    initAuth();
+
+    const onReauth = () => {
       sessionStorage.removeItem(AUTH_SESSION_KEY);
-    } finally {
-      setChecking(false);
-    }
+      setAuthed(false);
+      setError("Your draft is saved in this browser, but your live server session expired. Sign in again and click Save & Publish.");
+    };
+    window.addEventListener("namho-cms-reauth", onReauth);
+    return () => {
+      active = false;
+      window.removeEventListener("namho-cms-reauth", onReauth);
+    };
   }, []);
 
   // Auto-logout after 30 minutes of inactivity
