@@ -37,7 +37,7 @@ function getTrustIcon(name) {
 
 export function pageHref(page) {
   if (page.slug === "home") return `${BP}/`;
-  if (["materials", "projects", "contact"].includes(page.slug)) return `${BP}/${page.slug}/`;
+  if (["products", "materials", "projects", "contact"].includes(page.slug)) return `${BP}/${page.slug}/`;
   return `${BP}/page/?p=${encodeURIComponent(page.slug)}`;
 }
 
@@ -582,6 +582,148 @@ export function renderSectionMarkup(section, brand, { editable = false } = {}) {
           </div>
         </div>
       </section>`;
+
+    case "products-catalog": {
+      const items = Array.isArray(data.items) ? data.items : [];
+      const cats = Array.from(new Set(items.map((it) => it.category).filter(Boolean)));
+      const waDigits = String(brand?.whatsappDigits || "917688817000").replace(/\D/g, "") || "917688817000";
+      const showSearch = data.showSearch !== false;
+      const showFilters = data.showFilters !== false;
+      const showSpecTable = data.showSpecTable !== false;
+      const curYear = new Date().getFullYear();
+
+      const cardsHTML = items
+        .map((it, itemIdx) => {
+          const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hi ${brand?.name || "Namho Galaxy Signage"}, I want a custom quote & samples for "${it.name || "Signboard"}".`)}`;
+          const specsList = Array.isArray(it.specs) ? it.specs : [];
+          const searchBlob = `${it.name || ""} ${it.category || ""} ${it.badge || ""} ${it.description || ""} ${it.bestFor || ""}`.toLowerCase();
+          return `
+            <article class="feature-card ${glassCls}" data-cms-item-idx="${itemIdx}" data-prod-cat="${esc(it.category || "")}" data-prod-search="${esc(searchBlob)}" style="display:flex;flex-direction:column;border-radius:${Math.max(0, Math.min(48, Number(style.radius ?? 16) || 16))}px">
+              <div class="product-photo-wrap cms-photo-box" style="margin-bottom:14px;">
+                <img src="${esc(safeMediaUrl(it.image, `${BP}/assets/products/acp-led-showroom.jpg`))}" alt="${esc(it.name || "Signage Product")}" loading="lazy" />
+                <span class="product-photo-badge"${edItem(editable, "items", itemIdx, "badge")}>${esc(it.badge || "CUSTOM")}</span>
+                <span class="product-photo-cat">${esc(it.category || "Signage")}</span>
+                ${
+                  editable
+                    ? `<div class="cms-photo-overlay">
+                         <button type="button" class="cms-photo-replace-btn" data-replace-item-photo="${itemIdx}">📷 Replace Photo</button>
+                         <span class="cms-photo-size-pill">1200×800 px (3:2)</span>
+                       </div>`
+                    : ""
+                }
+              </div>
+              <h3 style="margin:0 0 6px;"${edItem(editable, "items", itemIdx, "name")}>${esc(it.name)}</h3>
+              <p style="margin:0 0 12px;font-size:13.8px;line-height:1.55;"${edItem(editable, "items", itemIdx, "description")}>${esc(it.description)}</p>
+              <ul style="list-style:none;margin:0 0 14px;padding:10px 12px;border-radius:10px;background:${isDark ? "rgba(255,255,255,0.06)" : "rgba(17,19,24,0.035)"};display:grid;gap:6px;font-size:12.5px;">
+                ${specsList
+                  .map(
+                    (s) =>
+                      `<li style="display:flex;align-items:flex-start;gap:6px;"><span style="color:#d99b18;font-weight:800;">✓</span><span><strong>${esc(s.label)}:</strong> ${esc(s.value)}</span></li>`
+                  )
+                  .join("")}
+                <li style="display:flex;align-items:center;gap:6px;opacity:0.82;">
+                  <span>⏱</span>
+                  <span><strong>Dispatch:</strong> <span${edItem(editable, "items", itemIdx, "delivery")}>${esc(it.delivery || "3–5 Working Days")}</span></span>
+                </li>
+              </ul>
+              <div style="margin-top:auto;display:flex;padding-top:10px;border-top:1px solid ${isDark ? "rgba(255,255,255,0.12)" : "var(--border-light)"};">
+                ${
+                  editable
+                    ? `<span class="btn btn-whatsapp btn-sm" style="flex:1 1 auto;">Request Custom Quote</span>`
+                    : `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="flex:1 1 auto;">Request Custom Quote</a>`
+                }
+              </div>
+            </article>`;
+        })
+        .join("");
+
+      const matrixHTML = showSpecTable
+        ? `
+        <section class="section section-soft" style="padding-top:64px;padding-bottom:64px;">
+          <div class="container">
+            <div class="section-head" style="${headAlign}">
+              <p class="eyebrow"${ed(editable, "matrixEyebrow")}>${esc(data.matrixEyebrow || `${curYear} COMPLETE SIGNAGE MATRIX`)}</p>
+              <h2${ed(editable, "matrixHeading")}>${esc(data.matrixHeading || `Namho Galaxy Signage Product Specifications (${curYear})`)}</h2>
+            </div>
+            <div class="pricing-table-wrap glass-light">
+              <table class="pricing-table">
+                <thead>
+                  <tr>
+                    <th>Product / Signage Type</th>
+                    <th>Category</th>
+                    <th>Quotation</th>
+                    <th>Dispatch Time</th>
+                    <th>Best Suited For</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${items
+                    .map(
+                      (p) => `
+                    <tr>
+                      <td><strong>${esc(p.name)}</strong></td>
+                      <td>${esc(p.category)}</td>
+                      <td class="pricing-price-cell">Custom Quote</td>
+                      <td style="white-space:nowrap;">${esc(p.delivery || "3–5 Working Days")}</td>
+                      <td>${esc(p.bestFor || "")}</td>
+                    </tr>`
+                    )
+                    .join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>`
+        : "";
+
+      return `
+      <section class="${secCls}"${anchorAttr} style="${inlineCss}" data-catalog-section="1">
+        <div class="container">
+          ${
+            editable || data.eyebrow || data.heading || data.subheading
+              ? `<div class="section-head" style="${headAlign}">
+                   ${editable || data.eyebrow ? `<p class="eyebrow"${ed(editable, "eyebrow")}>${esc(data.eyebrow)}</p>` : ""}
+                   ${editable || data.heading ? `<h2${ed(editable, "heading")}>${esc(data.heading)}</h2>` : ""}
+                   ${editable || data.subheading ? `<p${ed(editable, "subheading")}>${esc(data.subheading)}</p>` : ""}
+                 </div>`
+              : ""
+          }
+          ${
+            showSearch || showFilters
+              ? `<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:24px;">
+                   ${
+                     showSearch
+                       ? `<div style="position:relative;flex:1 1 280px;max-width:420px;">
+                            <input type="text" class="city-finder-input" data-catalog-search="1" style="width:100%;" placeholder="Search ${items.length} signage products, materials or services..." aria-label="Search signage products" ${editable ? "disabled" : ""} />
+                          </div>`
+                       : ""
+                   }
+                   ${
+                     showFilters
+                       ? `<div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="Filter by product category">
+                            <button type="button" class="btn btn-sm btn-black" data-catalog-cat="All">All (${items.length})</button>
+                            ${cats
+                              .map(
+                                (cat) =>
+                                  `<button type="button" class="btn btn-sm btn-outline-dark" data-catalog-cat="${esc(cat)}">${esc(cat)}</button>`
+                              )
+                              .join("")}
+                          </div>`
+                       : ""
+                   }
+                 </div>`
+              : ""
+          }
+          <div class="cards-3" data-catalog-grid="1">
+            ${cardsHTML}
+          </div>
+          <div class="glass-light" data-catalog-empty="1" hidden style="padding:32px;text-align:center;margin-top:18px;">
+            <p style="margin:0 0 12px;">No product matched your search. We also manufacture 100% custom signage designs!</p>
+            <a href="https://wa.me/${esc(waDigits)}?text=${encodeURIComponent(`Hi ${brand?.name || "Namho Galaxy Signage"}, I am looking for a custom signboard.`)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">Ask Factory on WhatsApp</a>
+          </div>
+        </div>
+      </section>${matrixHTML}`;
+    }
 
     default:
       return "";

@@ -887,6 +887,12 @@ body {
 }
 
 /* Canvas Photo Replace Hover Overlay & Size Badge */
+.cms-rep-card[hidden],
+.cms-gallery-grid[hidden],
+.cms-catalog-grid[hidden] {
+  display: none !important;
+}
+
 .cms-photo-box {
   position: relative;
   overflow: hidden;
@@ -900,9 +906,14 @@ body {
   display: block;
 }
 
+.product-photo-wrap.cms-photo-box img {
+  height: 100%;
+}
+
 .cms-photo-overlay {
   position: absolute;
   inset: 0;
+  z-index: 4;
   background: linear-gradient(180deg, rgba(10, 12, 16, 0.12) 0%, rgba(10, 12, 16, 0.72) 100%);
   opacity: 0;
   transition: opacity 0.16s ease;

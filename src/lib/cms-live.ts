@@ -158,6 +158,25 @@ export function attachCmsLiveInteractions(
 ): () => void {
   if (!root) return () => {};
 
+  const applyCatalogFilter = (section: HTMLElement) => {
+    const searchVal = (section.querySelector<HTMLInputElement>("[data-catalog-search]")?.value || "")
+      .trim()
+      .toLowerCase();
+    const activeCat = section.dataset.activeCat || "All";
+    let visibleCount = 0;
+    section.querySelectorAll<HTMLElement>("[data-prod-cat]").forEach((card) => {
+      const cat = card.dataset.prodCat || "";
+      const blob = card.dataset.prodSearch || "";
+      const catOk = activeCat === "All" || cat === activeCat;
+      const qOk = !searchVal || blob.includes(searchVal);
+      const show = catOk && qOk;
+      card.style.display = show ? "flex" : "none";
+      if (show) visibleCount += 1;
+    });
+    const emptyBox = section.querySelector<HTMLElement>("[data-catalog-empty]");
+    if (emptyBox) emptyBox.hidden = visibleCount > 0;
+  };
+
   const onClick = (ev: MouseEvent) => {
     const target = ev.target as HTMLElement | null;
     if (!target) return;
@@ -192,7 +211,31 @@ export function attachCmsLiveInteractions(
           card.style.display = filter === "all" || cat === filter ? "" : "none";
         });
       }
+      return;
     }
+
+    // 3. Products Catalogue category filter buttons
+    const catBtn = target.closest<HTMLElement>("[data-catalog-cat]");
+    if (catBtn) {
+      const section = catBtn.closest<HTMLElement>("[data-catalog-section]");
+      const cat = catBtn.dataset.catalogCat || "All";
+      if (section) {
+        section.dataset.activeCat = cat;
+        section.querySelectorAll<HTMLElement>("[data-catalog-cat]").forEach((b) => {
+          const on = b === catBtn;
+          b.classList.toggle("btn-black", on);
+          b.classList.toggle("btn-outline-dark", !on);
+        });
+        applyCatalogFilter(section);
+      }
+    }
+  };
+
+  const onInput = (ev: Event) => {
+    const inp = (ev.target as HTMLElement | null)?.closest<HTMLInputElement>("[data-catalog-search]");
+    if (!inp) return;
+    const section = inp.closest<HTMLElement>("[data-catalog-section]");
+    if (section) applyCatalogFilter(section);
   };
 
   const onSubmit = (ev: Event) => {
@@ -215,9 +258,11 @@ export function attachCmsLiveInteractions(
   };
 
   root.addEventListener("click", onClick);
+  root.addEventListener("input", onInput);
   root.addEventListener("submit", onSubmit);
   return () => {
     root.removeEventListener("click", onClick);
+    root.removeEventListener("input", onInput);
     root.removeEventListener("submit", onSubmit);
   };
 }

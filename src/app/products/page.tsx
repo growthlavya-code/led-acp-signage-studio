@@ -12,6 +12,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WhatsAppFab from "@/components/WhatsAppFab";
 import ProductsCatalogClient from "@/components/ProductsCatalogClient";
+import CmsPublishedPageWrapper from "@/components/CmsPublishedPageWrapper";
 import { DynamicYear } from "@/components/DynamicYear";
 import { safeJsonLd } from "@/lib/security";
 
@@ -82,67 +83,69 @@ export default function ProductsPage() {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(productGraph) }}
       />
 
-      <SiteHeader />
+      <CmsPublishedPageWrapper slug="products">
+        <SiteHeader />
 
-      <main>
-        <section className="page-banner">
-          <div className="container">
-            <p className="eyebrow">
-              <Sparkles size={13} /> NAMHO GALAXY SIGNAGE · <DynamicYear />{" "}
-              PRODUCT CATALOGUE
-            </p>
-            <h1>
-              All Signage Products &amp; Services (<DynamicYear />)
-            </h1>
-            <p style={{ maxWidth: "66ch" }}>
-              Browse all <strong>{FULL_PRODUCTS_CATALOG.length} verified signage &amp; printing solutions</strong>{" "}
-              manufactured by <strong>{SITE_INFO.brandName}</strong> — from 4mm
-              PVDF ACP LED boards, building ACP elevations, and 3D Acrylic / SS
-              304 Gold letters to Neon signs, P10 Pixel LED display screens,
-              Flex &amp; UV printing, LED name plates, and outdoor media.
-            </p>
+        <main>
+          <section className="page-banner">
+            <div className="container">
+              <p className="eyebrow">
+                <Sparkles size={13} /> NAMHO GALAXY SIGNAGE · <DynamicYear />{" "}
+                PRODUCT CATALOGUE
+              </p>
+              <h1>
+                All Signage Products &amp; Services (<DynamicYear />)
+              </h1>
+              <p style={{ maxWidth: "66ch" }}>
+                Browse all <strong>{FULL_PRODUCTS_CATALOG.length} verified signage &amp; printing solutions</strong>{" "}
+                manufactured by <strong>{SITE_INFO.brandName}</strong> — from 4mm
+                PVDF ACP LED boards, building ACP elevations, and 3D Acrylic / SS
+                304 Gold letters to Neon signs, P10 Pixel LED display screens,
+                Flex &amp; UV printing, LED name plates, and outdoor media.
+              </p>
 
-            <div
-              className="hero-actions"
-              style={{ justifyContent: "flex-start", marginTop: 22 }}
-            >
-              <a
-                href={buildWhatsAppUrl(
-                  `Hi Namho Galaxy Signage, please share your product brochure & custom quote for my shop.`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-whatsapp"
+              <div
+                className="hero-actions"
+                style={{ justifyContent: "flex-start", marginTop: 22 }}
               >
-                Request Custom Quote on WhatsApp
-              </a>
-              <Link href="/contact/" className="btn btn-outline-light">
-                Contact Our Factory
-              </Link>
+                <a
+                  href={buildWhatsAppUrl(
+                    `Hi Namho Galaxy Signage, please share your product brochure & custom quote for my shop.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-whatsapp"
+                >
+                  Request Custom Quote on WhatsApp
+                </a>
+                <Link href="/contact/" className="btn btn-outline-light">
+                  Contact Our Factory
+                </Link>
+              </div>
+
+              <div className="city-hero-meta">
+                <span className="city-meta-pill">
+                  <ShieldCheck size={14} color="#f5b832" /> Est. 2009 · GST{" "}
+                  {SITE_INFO.gstNumber}
+                </span>
+                <span className="city-meta-pill">
+                  <Truck size={14} color="#f5b832" /> 3–5 Days Dispatch · Pan-India
+                </span>
+                <span className="city-meta-pill">
+                  <Sparkles size={14} color="#f5b832" />{" "}
+                  {FULL_PRODUCTS_CATALOG.length} Verified Products · Custom Factory
+                  Quotes
+                </span>
+              </div>
             </div>
+          </section>
 
-            <div className="city-hero-meta">
-              <span className="city-meta-pill">
-                <ShieldCheck size={14} color="#f5b832" /> Est. 2009 · GST{" "}
-                {SITE_INFO.gstNumber}
-              </span>
-              <span className="city-meta-pill">
-                <Truck size={14} color="#f5b832" /> 3–5 Days Dispatch · Pan-India
-              </span>
-              <span className="city-meta-pill">
-                <Sparkles size={14} color="#f5b832" />{" "}
-                {FULL_PRODUCTS_CATALOG.length} Verified Products · Custom Factory
-                Quotes
-              </span>
-            </div>
-          </div>
-        </section>
+          <ProductsCatalogClient />
+        </main>
 
-        <ProductsCatalogClient />
-      </main>
-
-      <SiteFooter />
-      <WhatsAppFab message="Hi Namho Galaxy Signage, I saw your Products Catalogue and want a quote for my shop signboard!" />
+        <SiteFooter />
+        <WhatsAppFab message="Hi Namho Galaxy Signage, I saw your Products Catalogue and want a quote for my shop signboard!" />
+      </CmsPublishedPageWrapper>
     </>
   );
 }

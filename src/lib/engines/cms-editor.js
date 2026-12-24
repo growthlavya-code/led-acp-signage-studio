@@ -3,7 +3,14 @@
  * Namho Galaxy Signage — Shopify Theme Editor + Elementor Visual CMS Controller
  */
 
-import { CMSStore, SECTION_TYPES, CMS_GALLERY_ASSETS, CMS_PHOTO_SPECS } from "./cms-data";
+import {
+  CMSStore,
+  SECTION_TYPES,
+  CMS_GALLERY_ASSETS,
+  CMS_PHOTO_SPECS,
+  PRODUCT_CATEGORIES,
+  ensureRequiredPages
+} from "./cms-data";
 import {
   exportPageToStandaloneHTML,
   getSectionLabel,
@@ -118,6 +125,21 @@ function fieldInput(label, val, onChange, { area = false, rows = 3, type = "text
   return el("div", { className: "cms-field" }, [el("label", { text: label }), inp]);
 }
 
+function fieldSelect(label, val, opts, onChange) {
+  const sel = el("select", { className: "cms-select" });
+  const normalizedOpts = opts.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
+  if (val && !normalizedOpts.some((o) => o.value === val)) {
+    normalizedOpts.unshift({ value: val, label: val });
+  }
+  normalizedOpts.forEach((o) => {
+    const opt = el("option", { value: o.value, text: o.label });
+    if (String(o.value) === String(val)) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener("change", () => onChange(sel.value, true));
+  return el("div", { className: "cms-field" }, [el("label", { text: label }), sel]);
+}
+
 function compressUploadedImage(file, spec) {
   return new Promise((resolve, reject) => {
     if (!file || !/^image\/(png|jpe?g|webp)$/i.test(file.type)) {
@@ -163,11 +185,13 @@ function fieldImage(label, val, spec, onChange, { photoKey = "" } = {}) {
     className: "cms-img-live-dim",
     text: safeVal ? "Reading current size…" : "No photo set (using color swatch)"
   });
-  thumb.addEventListener("load", () => {
+  const syncLiveDim = () => {
     if (safeVal && thumb.naturalWidth && thumb.naturalHeight) {
       liveDim.textContent = `Current: ${thumb.naturalWidth} × ${thumb.naturalHeight} px`;
     }
-  });
+  };
+  thumb.addEventListener("load", syncLiveDim);
+  if (thumb.complete) syncLiveDim();
 
   const fileInput = el("input", {
     type: "file",
@@ -505,6 +529,13 @@ function focusInspectorEditor(itemIdx = null, { focusPhotoKey = null, openFileDi
     if (contentTabBtn) contentTabBtn.click();
   }
   requestAnimationFrame(() => {
+    if (focusPhotoKey || itemIdx !== null) {
+      const searchInp = inspBody.querySelector("[data-insp-item-search]");
+      if (searchInp && searchInp.value) {
+        searchInp.value = "";
+        inspBody.querySelectorAll(".cms-rep-card").forEach((c) => (c.hidden = false));
+      }
+    }
     if (focusPhotoKey) {
       const photoBox = inspBody.querySelector(`[data-photo-editor="${focusPhotoKey}"]`);
       if (photoBox) {
@@ -892,7 +923,29 @@ function renderInspector() {
       );
     }
 
-    // Repeatable Items or Layers Editor (Products, Projects, ACP Finishes, Lighting, Anatomy Layers, Testimonials, FAQs, Trust Stats)
+    // Products Catalogue display toggles & matrix headings
+    if (sec.type === "products-catalog") {
+      const mkToggle = (label, checked, key) => {
+        const cb = el("input", { type: "checkbox" });
+        cb.checked = checked;
+        cb.addEventListener("change", () => setD({ [key]: cb.checked }, true, false));
+        return el("label", { style: "display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;cursor:pointer;" }, [
+          el("span", { text: label }),
+          cb
+        ]);
+      };
+      inspBody.appendChild(
+        fieldGroup("Catalogue Display & Specs Matrix", [
+          mkToggle("Show Live Search Bar", d.showSearch !== false, "showSearch"),
+          mkToggle("Show Category Filter Buttons", d.showFilters !== false, "showFilters"),
+          mkToggle("Show Specs Comparison Table", d.showSpecTable !== false, "showSpecTable"),
+          fieldInput("Matrix Eyebrow", d.matrixEyebrow || "COMPLETE SIGNAGE MATRIX", (v, r) => setD({ matrixEyebrow: v }, r), { inspKey: "field:matrixEyebrow" }),
+          fieldInput("Matrix Heading", d.matrixHeading || "Namho Galaxy Signage Product Specifications", (v, r) => setD({ matrixHeading: v }, r), { area: true, rows: 2, inspKey: "field:matrixHeading" })
+        ])
+      );
+    }
+
+    // Repeatable Items or Layers Editor (Full Products Catalogue, Products Grid, Projects, ACP Finishes, Lighting, Anatomy Layers, Testimonials, FAQs, Trust Stats)
     const listKey =
       Array.isArray(d.items) || sec.type === "lighting-diagram"
         ? "items"
@@ -914,14 +967,22 @@ function renderInspector() {
             : CMS_PHOTO_SPECS.product;
       const supportsPhoto =
         listKey === "items" &&
-        (sec.type === "products-grid" ||
+        (sec.type === "products-catalog" ||
+          sec.type === "products-grid" ||
           sec.type === "projects-gallery" ||
           sec.type === "acp-finishes");
+
+      const itemUnitLabel =
+        listKey === "layers"
+          ? "Layer"
+          : sec.type === "products-catalog"
+            ? "Product"
+            : "Item";
 
       const addBtn = el("button", {
         type: "button",
         className: "cms-link-btn",
-        text: listKey === "layers" ? "+ Add Layer" : "+ Add Item",
+        text: `+ Add ${itemUnitLabel}`,
         onClick: () => {
           store.mutateSectionById(
             secId,
@@ -930,10 +991,31 @@ function renderInspector() {
                 s.data.items = JSON.parse(JSON.stringify(DEFAULT_LIGHTING_FALLBACK));
               }
               const cur = Array.isArray(s.data[listKey]) ? s.data[listKey] : [];
-              const sample = cur[0] ? JSON.parse(JSON.stringify(cur[0])) : { title: "New Item" };
+              const sample = cur[0]
+                ? JSON.parse(JSON.stringify(cur[0]))
+                : sec.type === "products-catalog"
+                  ? {
+                      id: `prod-${Date.now().toString(36)}`,
+                      name: "New Custom Signage Product",
+                      category: PRODUCT_CATEGORIES[0],
+                      badge: "NEW PRODUCT",
+                      delivery: "3–5 Working Days",
+                      description: "Custom engineered LED & ACP signage manufactured at Namho Galaxy Signage.",
+                      bestFor: "Showrooms, Shops & Commercial Spaces",
+                      image: CMS_GALLERY_ASSETS[0].src,
+                      specs: [
+                        { label: "Material", value: "4mm PVDF ACP + Cast Acrylic" },
+                        { label: "Protection", value: "IP67 Waterproof LED" },
+                        { label: "Warranty", value: "3–5 Years" }
+                      ]
+                    }
+                  : { title: "New Item" };
               if (sample.title) sample.title = `${sample.title} (New)`;
               if (sample.name) sample.name = `${sample.name} (New)`;
               if (sample.question) sample.question = "New Question?";
+              if (sec.type === "products-catalog") {
+                sample.id = `prod-${Date.now().toString(36)}`;
+              }
               if (listKey === "layers") {
                 sample.id = `layer-${cur.length + 1}`;
                 sample.num = String(cur.length + 1).padStart(2, "0");
@@ -942,7 +1024,15 @@ function renderInspector() {
             },
             { recordHistory: true, rebuildInspector: true }
           );
-          toast(listKey === "layers" ? "Added layer" : "Added item");
+          toast(`Added new ${itemUnitLabel.toLowerCase()} — scroll down to edit`);
+          requestAnimationFrame(() => {
+            const lastCard = inspBody.querySelector(`[data-rep-idx="${liveList.length}"]`);
+            if (lastCard) {
+              lastCard.scrollIntoView({ behavior: "smooth", block: "center" });
+              lastCard.classList.add("is-flash");
+              setTimeout(() => lastCard.classList.remove("is-flash"), 1200);
+            }
+          });
         }
       });
 
@@ -962,12 +1052,48 @@ function renderInspector() {
         if ("value" in item) rows.push(fieldInput("Value", item.value, (v, r) => setListItem(listKey, i, { value: v }, r), { inspKey: `${listKey}:${i}:value` }));
         if ("label" in item) rows.push(fieldInput("Label", item.label, (v, r) => setListItem(listKey, i, { label: v }, r), { inspKey: `${listKey}:${i}:label` }));
         if ("title" in item) rows.push(fieldInput("Title", item.title, (v, r) => setListItem(listKey, i, { title: v }, r), { inspKey: `${listKey}:${i}:title` }));
-        if ("name" in item) rows.push(fieldInput("Finish Name", item.name, (v, r) => setListItem(listKey, i, { name: v }, r), { inspKey: `${listKey}:${i}:name` }));
+        if ("name" in item) {
+          rows.push(
+            fieldInput(
+              sec.type === "products-catalog" ? "Product Name" : "Finish Name",
+              item.name,
+              (v, r) => setListItem(listKey, i, { name: v }, r),
+              { inspKey: `${listKey}:${i}:name` }
+            )
+          );
+        }
+        if (sec.type === "products-catalog" && "category" in item) {
+          rows.push(
+            fieldSelect("Category", item.category || PRODUCT_CATEGORIES[0], PRODUCT_CATEGORIES, (v, r) =>
+              setListItem(listKey, i, { category: v }, r)
+            )
+          );
+        } else if (sec.type === "projects-gallery" && "category" in item) {
+          rows.push(
+            fieldSelect(
+              "Filter Category",
+              item.category || "retail",
+              [
+                { value: "jewellery", label: "Jewellery" },
+                { value: "cafe", label: "Cafe & Food" },
+                { value: "retail", label: "Retail & Clinics" }
+              ],
+              (v, r) => setListItem(listKey, i, { category: v }, r)
+            )
+          );
+        }
+        if (sec.type === "products-catalog" && "badge" in item) {
+          rows.push(fieldInput("Badge Tag", item.badge, (v, r) => setListItem(listKey, i, { badge: v }, r), { inspKey: `${listKey}:${i}:badge` }));
+        }
+        if ("delivery" in item) {
+          rows.push(fieldInput("Dispatch Time", item.delivery, (v, r) => setListItem(listKey, i, { delivery: v }, r), { inspKey: `${listKey}:${i}:delivery` }));
+        }
         if ("spec" in item) rows.push(fieldInput("Dimensions & Spec", item.spec, (v, r) => setListItem(listKey, i, { spec: v }, r), { inspKey: `${listKey}:${i}:spec` }));
         if ("city" in item) rows.push(fieldInput("City / Location", item.city, (v, r) => setListItem(listKey, i, { city: v }, r), { inspKey: `${listKey}:${i}:city` }));
         if ("price" in item) rows.push(fieldInput("Highlight / Quote Tag", item.price, (v, r) => setListItem(listKey, i, { price: v }, r), { inspKey: `${listKey}:${i}:price` }));
         if ("linkLabel" in item) rows.push(fieldInput("Link Text", item.linkLabel, (v, r) => setListItem(listKey, i, { linkLabel: v }, r), { inspKey: `${listKey}:${i}:linkLabel` }));
         if ("description" in item) rows.push(fieldInput("Description", item.description, (v, r) => setListItem(listKey, i, { description: v }, r), { area: true, rows: 2, inspKey: `${listKey}:${i}:description` }));
+        if ("bestFor" in item) rows.push(fieldInput("Best Suited For", item.bestFor, (v, r) => setListItem(listKey, i, { bestFor: v }, r), { inspKey: `${listKey}:${i}:bestFor` }));
         if ("desc" in item) rows.push(fieldInput("Spec Details", item.desc, (v, r) => setListItem(listKey, i, { desc: v }, r), { area: true, rows: 2, inspKey: `${listKey}:${i}:desc` }));
         if ("quote" in item) rows.push(fieldInput("Review Quote", item.quote, (v, r) => setListItem(listKey, i, { quote: v }, r), { area: true, rows: 2, inspKey: `${listKey}:${i}:quote` }));
         if ("author" in item) rows.push(fieldInput("Client Name", item.author, (v, r) => setListItem(listKey, i, { author: v }, r), { inspKey: `${listKey}:${i}:author` }));
@@ -975,10 +1101,39 @@ function renderInspector() {
         if ("question" in item) rows.push(fieldInput("Question", item.question, (v, r) => setListItem(listKey, i, { question: v }, r), { inspKey: `${listKey}:${i}:question` }));
         if ("answer" in item) rows.push(fieldInput("Answer", item.answer, (v, r) => setListItem(listKey, i, { answer: v }, r), { area: true, rows: 2, inspKey: `${listKey}:${i}:answer` }));
 
-        return el("div", { className: "cms-rep-card", "data-rep-idx": i }, [
+        if (Array.isArray(item.specs) && item.specs.length > 0) {
+          item.specs.forEach((sp, spIdx) => {
+            rows.push(
+              fieldInput(
+                `Spec ${spIdx + 1}: ${sp.label || "Detail"}`,
+                sp.value || "",
+                (v, r) => {
+                  store.mutateSectionById(
+                    secId,
+                    (s) => {
+                      const cur = Array.isArray(s.data[listKey]) ? s.data[listKey] : [];
+                      if (!cur[i]) return;
+                      const next = [...cur];
+                      const nextSpecs = Array.isArray(cur[i].specs) ? [...cur[i].specs] : [];
+                      nextSpecs[spIdx] = { ...(nextSpecs[spIdx] || { label: `Spec ${spIdx + 1}` }), value: v };
+                      next[i] = { ...cur[i], specs: nextSpecs };
+                      s.data[listKey] = next;
+                    },
+                    { recordHistory: r }
+                  );
+                }
+              )
+            );
+          });
+        }
+
+        const cardTitle = `${itemUnitLabel} ${i + 1}${item.name || item.title ? ` · ${String(item.name || item.title).slice(0, 22)}` : ""}`;
+        const searchBlob = `${item.name || ""} ${item.title || ""} ${item.category || ""} ${item.badge || ""}`.toLowerCase();
+
+        return el("div", { className: "cms-rep-card", "data-rep-idx": i, "data-rep-search": searchBlob }, [
           el("div", { className: "cms-rep-top" }, [
-            el("span", { text: `${listKey === "layers" ? "Layer" : "Item"} ${i + 1}` }),
-            el("div", { style: "display:flex;gap:8px;align-items:center;" }, [
+            el("span", { text: cardTitle, style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:155px;" }),
+            el("div", { style: "display:flex;gap:8px;align-items:center;flex-shrink:0;" }, [
               el("button", {
                 type: "button",
                 className: "cms-link-btn",
@@ -993,13 +1148,16 @@ function renderInspector() {
                       const cur = Array.isArray(s.data[listKey]) ? s.data[listKey] : [];
                       if (!cur[i]) return;
                       const clone = JSON.parse(JSON.stringify(cur[i]));
+                      if (sec.type === "products-catalog") {
+                        clone.id = `prod-${Date.now().toString(36)}`;
+                      }
                       const next = [...cur];
                       next.splice(i + 1, 0, clone);
                       s.data[listKey] = next;
                     },
                     { recordHistory: true, rebuildInspector: true }
                   );
-                  toast(`Duplicated ${listKey === "layers" ? "Layer" : "Item"} ${i + 1}`);
+                  toast(`Duplicated ${itemUnitLabel} ${i + 1}`);
                 }
               }),
               el("button", {
@@ -1026,8 +1184,31 @@ function renderInspector() {
         ]);
       });
 
+      const groupChildren = [];
+      if (liveList.length >= 8) {
+        const filterInp = el("input", {
+          type: "search",
+          className: "cms-input",
+          "data-insp-item-search": "1",
+          placeholder: `Filter ${liveList.length} ${itemUnitLabel.toLowerCase()}s by name or category…`
+        });
+        filterInp.addEventListener("input", () => {
+          const q = filterInp.value.trim().toLowerCase();
+          cards.forEach((c) => {
+            const blob = c.getAttribute("data-rep-search") || "";
+            c.hidden = Boolean(q) && !blob.includes(q);
+          });
+        });
+        groupChildren.push(filterInp);
+      }
+      groupChildren.push(...cards);
+
       inspBody.appendChild(
-        fieldGroup(`${listKey === "layers" ? "Anatomy Layers" : "Items"} (${liveList.length})`, cards, addBtn)
+        fieldGroup(
+          `${listKey === "layers" ? "Anatomy Layers" : sec.type === "products-catalog" ? "Products" : "Items"} (${liveList.length})`,
+          groupChildren,
+          addBtn
+        )
       );
     }
     return;
@@ -1474,10 +1655,11 @@ store.notify({ source: "init" });
       return;
     }
     if (json?.published && json.data && !userHasEdited) {
-      const serverTs = Number(json.data.publishedAt || 0);
+      const normalized = ensureRequiredPages(json.data);
+      const serverTs = Number(normalized.publishedAt || 0);
       const localTs = Number(store.data?.publishedAt || 0);
       if (serverTs >= localTs) {
-        store.data = json.data;
+        store.data = normalized;
         if (!store.getActivePage()) store.activePageId = store.data.pages[0]?.id || "home";
         if (!store.getSelectedSection()) store.selectedSectionId = store.getActivePage()?.sections[0]?.id || null;
         try {

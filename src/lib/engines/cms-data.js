@@ -5,6 +5,9 @@ const BP = process.env.NEXT_PUBLIC_BASE_PATH || "";
  * Pre-populated with authentic Namho Galaxy Signage business details (Est. 2009, Jodhpur / Pali / Mumbai).
  */
 
+import { FULL_PRODUCTS_CATALOG, PRODUCT_CATEGORIES } from "@/data/products";
+
+export { PRODUCT_CATEGORIES };
 export const CMS_STORAGE_KEY = "namho_galaxy_cms_v3";
 
 let uidSeq = 1;
@@ -417,6 +420,35 @@ export const SECTION_TYPES = [
         secondaryHref: "tel:+917688817000"
       }
     })
+  },
+  {
+    type: "products-catalog",
+    label: "Full Products Catalogue (28+)",
+    desc: "Searchable, category-filterable 28+ product catalogue with photos, specs, dispatch & comparison matrix",
+    defaults: () => ({
+      style: defaultSectionStyle("white", { paddingY: 72 }),
+      data: {
+        eyebrow: "COMPLETE PRODUCT CATALOGUE",
+        heading: "All Signage Products & Services",
+        subheading: "Search or filter by category — edit photos, specs, dispatch times, or add new signage products anytime.",
+        showSearch: true,
+        showFilters: true,
+        showSpecTable: true,
+        matrixEyebrow: "COMPLETE SIGNAGE MATRIX",
+        matrixHeading: "Namho Galaxy Signage Product Specifications",
+        items: FULL_PRODUCTS_CATALOG.map((p) => ({
+          id: p.id,
+          name: p.name,
+          category: p.category,
+          badge: p.badge,
+          delivery: p.delivery,
+          description: p.description,
+          bestFor: p.bestFor,
+          image: p.image.startsWith("http") ? p.image : `${BP}${p.image}`,
+          specs: (p.specs || []).map((s) => ({ label: s.label, value: s.value }))
+        }))
+      }
+    })
   }
 ];
 
@@ -429,6 +461,40 @@ export function createSection(type, overrides = {}) {
     hidden: false,
     style: { ...base.style, ...(overrides.style || {}) },
     data: { ...base.data, ...(overrides.data || {}) }
+  };
+}
+
+export function createDefaultProductsPage() {
+  const year = new Date().getFullYear();
+  return {
+    id: "products",
+    slug: "products",
+    title: "Products",
+    navVisible: true,
+    seoTitle: `Products & Services (${year}) — LED Sign Boards, ACP Elevation, 3D Acrylic, SS Gold, Neon, P10 LED & Printing`,
+    seoDescription: `Explore all ${FULL_PRODUCTS_CATALOG.length} verified signage & printing solutions from Namho Galaxy Signage (Est. 2009): ACP LED Boards, Commercial ACP Elevation, 3D Acrylic & SS 304 Gold Letters, Neon Signs, P10 Pixel LED Displays, Flex & UV Printing.`,
+    sections: [
+      createSection("page-banner", {
+        data: {
+          eyebrow: `NAMHO GALAXY SIGNAGE · ${year} PRODUCT CATALOGUE`,
+          headline: `All Signage Products & Services (${year})`,
+          subtitle: `Browse all ${FULL_PRODUCTS_CATALOG.length} verified signage & printing solutions manufactured by Namho Galaxy Signage — from 4mm PVDF ACP LED boards, building elevations, and 3D Acrylic / SS 304 Gold letters to Neon signs, P10 Pixel LED screens, and Flex & UV printing.`
+        }
+      }),
+      createSection("products-catalog"),
+      createSection("cta-band", {
+        style: defaultSectionStyle("black", { paddingY: 76, align: "center" }),
+        data: {
+          eyebrow: "DIRECT FACTORY MANUFACTURING · GST 08CPSPS4961P3ZJ",
+          heading: "Need Bulk Franchise or Custom Commercial Signage?",
+          body: "Share your shop dimensions, logo, or elevation drawings on WhatsApp for a custom factory quote and turnkey pan-India delivery.",
+          primaryLabel: "Request Custom Quote →",
+          primaryHref: `${BP}/contact/`,
+          secondaryLabel: "Call +91 76888 17000",
+          secondaryHref: "tel:+917688817000"
+        }
+      })
+    ]
   };
 }
 
@@ -469,6 +535,7 @@ export function createDefaultSiteData() {
           createSection("cta-band")
         ]
       },
+      createDefaultProductsPage(),
       {
         id: "materials",
         slug: "materials",
@@ -533,36 +600,48 @@ export function createDefaultSiteData() {
 
 import { stripDangerousKeys } from "@/lib/security";
 
+export function ensureRequiredPages(siteData) {
+  if (!siteData || !Array.isArray(siteData.pages)) return siteData;
+  if (!siteData.brand) siteData.brand = createDefaultSiteData().brand;
+  if (!siteData.brand.logo) {
+    siteData.brand.logo = `${BP}/assets/brand/namho-logo.png`;
+  }
+  const hasProducts = siteData.pages.some((p) => p && p.slug === "products");
+  if (!hasProducts) {
+    const homeIdx = siteData.pages.findIndex((p) => p && p.slug === "home");
+    const insertAt = homeIdx >= 0 ? homeIdx + 1 : 0;
+    siteData.pages.splice(insertAt, 0, createDefaultProductsPage());
+  }
+  const defaultProductImgs = [
+    `${BP}/assets/products/acp-led-showroom.jpg`,
+    `${BP}/assets/products/acrylic-3d-letters.jpg`,
+    `${BP}/assets/products/ss-gold-halo.jpg`,
+    `${BP}/assets/products/neon-sign-lounge.jpg`,
+    `${BP}/assets/products/uv-flex-printing.jpg`,
+    `${BP}/assets/products/pixel-led-display.jpg`
+  ];
+  for (const page of siteData.pages) {
+    if (!Array.isArray(page.sections)) continue;
+    for (const sec of page.sections) {
+      if (sec.type === "products-grid" && Array.isArray(sec.data?.items)) {
+        sec.data.items.forEach((it, idx) => {
+          if (!it.image) {
+            it.image = defaultProductImgs[idx % defaultProductImgs.length];
+          }
+        });
+      }
+    }
+  }
+  return siteData;
+}
+
 export function loadSavedSiteData() {
   try {
     const raw = localStorage.getItem(CMS_STORAGE_KEY);
     if (!raw || raw.length > 4_500_000) return null;
     const parsed = stripDangerousKeys(JSON.parse(raw));
     if (parsed && parsed.brand && Array.isArray(parsed.pages) && parsed.pages.length) {
-      if (!parsed.brand.logo) {
-        parsed.brand.logo = `${BP}/assets/brand/namho-logo.png`;
-      }
-      const defaultProductImgs = [
-        `${BP}/assets/products/acp-led-showroom.jpg`,
-        `${BP}/assets/products/acrylic-3d-letters.jpg`,
-        `${BP}/assets/products/ss-gold-halo.jpg`,
-        `${BP}/assets/products/neon-sign-lounge.jpg`,
-        `${BP}/assets/products/uv-flex-printing.jpg`,
-        `${BP}/assets/products/pixel-led-display.jpg`
-      ];
-      for (const page of parsed.pages) {
-        if (!Array.isArray(page.sections)) continue;
-        for (const sec of page.sections) {
-          if (sec.type === "products-grid" && Array.isArray(sec.data?.items)) {
-            sec.data.items.forEach((it, idx) => {
-              if (!it.image) {
-                it.image = defaultProductImgs[idx % defaultProductImgs.length];
-              }
-            });
-          }
-        }
-      }
-      return parsed;
+      return ensureRequiredPages(parsed);
     }
   } catch {
     // Ignore invalid storage
@@ -846,7 +925,7 @@ export class CMSStore {
       throw new Error("CMS JSON backup exceeds safe 4.5MB size limit.");
     }
     this.pushHistory();
-    this.data = clean;
+    this.data = ensureRequiredPages(clean);
     this.activePageId = this.data.pages[0]?.id || "home";
     this.selectedSectionId = this.data.pages[0]?.sections[0]?.id || null;
     this.notify({ source: "structure" });
